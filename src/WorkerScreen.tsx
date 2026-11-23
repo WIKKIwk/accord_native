@@ -47,6 +47,7 @@ import { WorkerPeremotkaButton, WorkerPeremotkaSheet } from './components/Worker
 import { useWorkerPeremotka } from './components/useWorkerPeremotka';
 import { WorkerCutToolbar } from './components/WorkerCutToolbar';
 import { openWorkerCutPanel } from './workerPeremotka';
+import { useRoleDrawerState } from './shared/navigation/roleDrawerContext';
 
 type Props = { session: Session; onLogout: () => void; nativeNavigation?: boolean; onNavigate?: (id: 'profile' | 'chat' | 'daily') => void; onOpenDrawer?: () => void };
 type ActiveOrder = { apparatusId: string; orderId: string; preview?: QueueOrder; readOnly?: boolean; initialAction?: 'complete' | 'astatka' | 'resume' | 'detach_roll'; initialScanQr?: string; initialSwitchQr?: string };
@@ -87,7 +88,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const nativeActions = useRef<ActionOrder | null>(null);
   const [section, setSection] = useState<'home' | 'profile' | 'daily' | 'instructions' | 'paddons'>('home');
   const [paddonApparatus, setPaddonApparatus] = useState('');
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRoleDrawerState();
   const [scannerOpen, setScannerOpen] = useState(false);
   const pendingScannedOrder = useRef<{ target: ActiveOrder; scope: string; witness: SessionWitness | null; window: string } | null>(null);
   const pendingQrSwitch = useRef<{ apparatusId: string; qr: string; scope: string; window: string; witness: SessionWitness | null; committed: boolean } | null>(null);
@@ -224,7 +225,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const canWorkMachine = (id: string) => canWorkOnApparatus(queue?.machines.find(machine => machine.id === id), session.assigned_apparatus);
   const scannerMachineId = selectedMachine && canWorkMachine(selectedMachine.id) ? selectedMachine.id : '';
   const paddonMachine = workerPaddonApparatus(queue?.machines ?? [], machineId, session.assigned_apparatus);
-  const cutVisible = section === 'home' && loadedScope === windowScope && !drawerOpen && !scannerOpen && !activeOrder && !actionOrder && !nativeOverlayOpen;
+  const cutVisible = section === 'home' && loadedScope === windowScope && !drawer.visible && !scannerOpen && !activeOrder && !actionOrder && !nativeOverlayOpen;
   const peremotka = useWorkerPeremotka(session, paddonMachine?.id ?? '', cutVisible);
   const activePaddon = useWorkerActivePaddon(session, paddonMachine?.id ?? '',
     cutVisible && peremotka.state.phase === 'closed',
@@ -382,7 +383,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     if (action.confirmation) setAlert({ ...action.confirmation, onConfirm: () => { void run(); } });
     else void run();
   }
-  const openDrawer = onOpenDrawer ?? (() => setDrawerOpen(true));
+  const openDrawer = onOpenDrawer ?? drawer.onOpen;
   const cutActions = paddonMachine && section === 'home' ? <WorkerCutToolbar>
     <WorkerPeremotkaButton {...peremotka} disabled={activePaddon.state.busy} onOpen={() => openWorkerCutPanel('peremotka', activePaddon.controller, peremotka.controller)} />
     <WorkerActivePaddonButton {...activePaddon} onOpen={() => openWorkerCutPanel('paddon', activePaddon.controller, peremotka.controller)} />
@@ -466,7 +467,10 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     </SafeAreaView>
   );
   if (nativeNavigation) return content;
-  return <WorkerDrawer visible={drawerOpen} onOpen={() => setDrawerOpen(true)} onClose={() => setDrawerOpen(false)} onSelect={selectDestination} displayName={String(session.profile.display_name ?? '')} canTransfer={session.capabilities.includes('inventory.movement.manage')} active={section === 'home' ? 'queue' : section}>{content}</WorkerDrawer>;
+  return <WorkerDrawer {...drawer} onSelect={selectDestination} displayName={String(session.profile.display_name ?? '')}
+    canTransfer={session.capabilities.includes('inventory.movement.manage')} active={section === 'home' ? 'queue' : section}>
+    {content}
+  </WorkerDrawer>;
 }
 const styles = StyleSheet.create({
   safe: { flex: 1 },

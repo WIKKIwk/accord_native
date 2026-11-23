@@ -63,7 +63,7 @@ src/<domain>/
 | Dialogs | `AlertDialog` with its slots | `WorkerAlert.android.tsx` |
 | Bottom sheets | `useNativeSheet` from `src/nativeSheet.tsx`, which renders `ModalBottomSheet` plus `RNHostView` | `WorkerOrderSheet.android.tsx` |
 | FAB and FAB menu | `FloatingActionButton`, with the AndroidX motion constants | `WorkerFab.android.tsx` |
-| Tabs, drawer, bottom bar | Existing worker components | `WorkerTabs.android.tsx`, `WorkerDrawer.android.tsx`, `WorkerBottomBar.android.tsx` |
+| Tabs, drawer, bottom bar | Existing navigation components | `WorkerTabs.android.tsx`, `src/shared/navigation/RoleDrawer.android.tsx`, `WorkerBottomBar.android.tsx` |
 | Long, scroll-linked lists | Reanimated `FlatList` with `RefreshControl` | `WorkerQueueList.android.tsx` |
 | Colours | `useMaterialColors`, through `useWorkerColors.android.ts` | |
 | Icons | `Icon` with a drawable, or `SymbolView` with `{ android: 'name' }` from `expo-symbols` | `WorkerFab.android.tsx` |
