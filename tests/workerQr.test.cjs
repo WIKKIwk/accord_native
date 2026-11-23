@@ -36,7 +36,7 @@ function functions(sourceName, names, context) {
 test('iOS camera dismissal precedes opening the order and keeps the original QR', () => {
   let scope = 'first'; const opened = [], pendingScannedOrder = { current: null }, screenMounted = { current: true };
   const h = functions('WorkerScreen.tsx', ['finishQrScan', 'scannerDismissed'], { nativeNavigation: true, Platform: { OS: 'ios' },
-    pendingScannedOrder, pendingQrSwitch: { current: null }, qrLocation: { current: { machine: 'apparatus', window: 'window' } }, windowScope: 'window', captureSessionWitness: () => ({}), isSessionWitnessCurrent: () => true, screenMounted, session: {}, activeSessionToken: () => 'token', sessionReadScope: () => scope,
+    pendingScannedOrder, qrLocation: { current: { machine: 'apparatus', window: 'window' } }, windowScope: 'window', captureSessionWitness: () => ({}), isSessionWitnessCurrent: () => true, screenMounted, session: {}, activeSessionToken: () => 'token', sessionReadScope: () => scope,
     setMachineId: () => {}, setScannerOpen: () => {}, openOrder: target => opened.push(target) });
   h.finishQrScan('apparatus', 'order', '00001'); assert.deepEqual(opened, []);
   h.scannerDismissed(); assert.deepEqual(opened, [{ apparatusId: 'apparatus', orderId: 'order', initialScanQr: '00001' }]);
@@ -46,7 +46,7 @@ test('iOS camera dismissal precedes opening the order and keeps the original QR'
 test('Android camera handoff passes QR directly to the order', () => {
   const opened = [];
   const h = functions('WorkerScreen.tsx', ['finishQrScan'], { nativeNavigation: false, Platform: { OS: 'android' },
-    pendingQrSwitch: { current: null }, setMachineId: () => {}, setScannerOpen: () => {}, openOrder: target => opened.push(target) });
+    setMachineId: () => {}, setScannerOpen: () => {}, openOrder: target => opened.push(target) });
   h.finishQrScan('apparatus', 'order', 'QR'); assert.equal(opened[0].initialScanQr, 'QR');
 });
 
@@ -86,7 +86,7 @@ test('order dismissal replays QR only after a confirmed stop, with a fresh read 
     sessionReadScope: () => 'scope', isSessionWitnessCurrent: () => valid, queueRef: { current: { machines: [{ id: 'apparatus' }], snapshot: {} } }, p: key => key,
     workerFabQrReads: (_s, _a, _get, current) => ({ current }), prepareWorkerFabQr: async (_s, _a, qr) => { reads.push(qr); await new Promise(resolve => { release = resolve; }); return { orderId: 'target', switching: false }; },
     workerFabErrorText: error => error.message, finishQrScan: (...args) => opened.push(args), setAlert: value => alerts.push(value) });
-  const pending = committed => ({ apparatusId: 'apparatus', qr: '00001', scope: 'scope', window: 'window', witness: {}, committed });
+  const pending = committed => ({ target: { apparatusId: 'apparatus' }, qr: '00001', scope: 'scope', window: 'window', witness: {}, committed });
   pendingQrSwitch.current = pending(false); h.finishQrOrderDismissal(); assert.deepEqual(reads, []);
   pendingQrSwitch.current = pending(true); h.finishQrOrderDismissal(); assert.deepEqual(opened, []); assert.deepEqual(reads, ['00001']);
   release(); await new Promise(setImmediate); assert.deepEqual(opened, [['apparatus', 'target', '00001', false, true]]);

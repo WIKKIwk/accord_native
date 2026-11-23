@@ -1,7 +1,7 @@
 import { workerPaddonListRoute } from './workerPaddonNavigation';
 import { ListItem, Spacer } from '@expo/ui';
 import { useFonts } from 'expo-font';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { router, type Href } from 'expo-router';
 import { Modal, Platform, StyleSheet, ToastAndroid, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ import { WorkerOrderListItem } from './components/WorkerOrderListItem';
 import { useWorkerColors } from './components/useWorkerColors';
 import { workerQueueLimitFilter } from './components/workerQueueFilterProps';
 import { WorkerOrderSheet } from './components/WorkerOrderSheet';
+import { WorkerSheetCloseContext } from './components/workerSheetContext';
 import { WorkerOrderDetails, WorkerOrderFreezeDetails } from './components/WorkerOrderDetails';
 import { WorkerWipHistory, WorkerWipHistorySheet, type WorkerWipHistorySheetHandle } from './components/WorkerWipHistory';
 import { WorkerLongPressActions, type WorkerActionChoice } from './components/WorkerLongPressActions';
@@ -51,6 +52,13 @@ import { useRoleDrawerState } from './shared/navigation/roleDrawerContext';
 
 type Props = { session: Session; onLogout: () => void; nativeNavigation?: boolean; onNavigate?: (id: 'profile' | 'chat' | 'daily') => void; onOpenDrawer?: () => void };
 type ActiveOrder = { apparatusId: string; orderId: string; preview?: QueueOrder; readOnly?: boolean; initialAction?: 'complete' | 'astatka' | 'resume' | 'detach_roll'; initialScanQr?: string; initialSwitchQr?: string };
+type QueueLocation = { machine: string; window: string };
+type InlineOrderPresentation = { id: number; target: ActiveOrder };
+type InlineOrderState = {
+  id: number;
+  phase: 'idle' | 'open' | 'closing';
+  next: { target: ActiveOrder; location: QueueLocation; witness: SessionWitness | null } | null;
+};
 type ActionScope = { window: string; scope: string };
 type ActionOrder = { apparatusId: string; order: QueueOrder; completed: boolean };
 const statusLabel: Record<string, string> = {
@@ -59,6 +67,15 @@ const statusLabel: Record<string, string> = {
   print_preflight: 'Rang moslash', print_preflight_passed: 'Rang chiqarildi',
   waiting_next_stage: 'Keyingi bosqich kutilmoqda', issue: 'Muammoli',
 };
+
+function InlineOrderContent({ children, onCloseRequest }: { children: (close: () => void) => ReactNode; onCloseRequest: () => void }) {
+  const dismiss = useContext(WorkerSheetCloseContext);
+  const close = () => {
+    onCloseRequest();
+    dismiss?.();
+  };
+  return <WorkerSheetCloseContext.Provider value={close}>{children(close)}</WorkerSheetCloseContext.Provider>;
+}
 
 export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNavigate, onOpenDrawer }: Props) {
   const colors = useWorkerColors();
@@ -77,7 +94,9 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     return () => clearTimeout(timer);
   }, [orderNotice]);
   const [machineId, setMachineId] = useState('');
-  const [activeOrder, setActiveOrder] = useState<ActiveOrder | null>(null);
+  const [activeOrder, setActiveOrder] = useState<InlineOrderPresentation | null>(null);
+  // Native close events and list taps can arrive before React commits either update.
+  const inlineOrder = useRef<InlineOrderState>({ id: 0, phase: 'idle', next: null });
   const [nativeOverlayOpen, setNativeOverlayOpen] = useState(false);
   const historySheet = useRef<WorkerWipHistorySheetHandle>(null);
   const [actionOrder, setActionOrder] = useState<ActionOrder | null>(null);
@@ -91,8 +110,8 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const drawer = useRoleDrawerState();
   const [scannerOpen, setScannerOpen] = useState(false);
   const pendingScannedOrder = useRef<{ target: ActiveOrder; scope: string; witness: SessionWitness | null; window: string } | null>(null);
-  const pendingQrSwitch = useRef<{ apparatusId: string; qr: string; scope: string; window: string; witness: SessionWitness | null; committed: boolean } | null>(null);
-  const qrLocation = useRef({ machine: '', window: '' });
+  const pendingQrSwitch = useRef<{ target: ActiveOrder; qr: string; scope: string; window: string; witness: SessionWitness | null; committed: boolean } | null>(null);
+  const qrLocation = useRef<QueueLocation>({ machine: '', window: '' });
   const [navBarHeight, setNavBarHeight] = useState(80);
   const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
@@ -154,7 +173,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
       order={target.preview} queueCursor={queueRef.current?.snapshot ?? null} onClose={onClose} />;
     return <OrderScreen key={`${target.apparatusId}:${target.orderId}`} session={session} apparatusId={target.apparatusId} orderId={target.orderId} preview={target.preview}
       initialScanQr={target.initialScanQr} initialSwitchQr={target.initialSwitchQr}
-      onSwitchCommitted={() => { const pending = pendingQrSwitch.current; if (pending && isSessionWitnessCurrent(pending.witness)) pending.committed = true; }}
+      onSwitchCommitted={() => { const pending = pendingQrSwitch.current; if (pending?.target === target && isSessionWitnessCurrent(pending.witness)) pending.committed = true; }}
       queueCursor={queueRef.current?.snapshot ?? null} busyOrderTitle={workerOrderBusyTitle(queueRef.current, target.apparatusId, target.orderId)}
       apparatusCatalog={queueRef.current?.catalog} apparatus={queueRef.current?.machines.find(machine => machine.id === target.apparatusId)} initialAction={target.initialAction}
       onNotice={setOrderNotice} onClose={onClose} onChanged={() => { void latestReload.current(); }} />;
@@ -162,13 +181,29 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   useEffect(() => {
     if (nativeOrder.current) orderRoute.update(renderOrderRoute(nativeOrder.current));
   }, [queue, orderRoute, renderOrderRoute]);
+  function trackQrSwitch(target: ActiveOrder) {
+    const qr = target.initialSwitchQr;
+    pendingQrSwitch.current = qr ? { target, qr, scope: sessionReadScope(session), window: windowScope, witness: captureSessionWitness(session), committed: false } : null;
+  }
   function openOrder(target: ActiveOrder) {
-    if (Platform.OS !== 'android') { setActiveOrder(target); return; }
+    if (Platform.OS !== 'android') {
+      const sheet = inlineOrder.current;
+      if (sheet.phase === 'closing') {
+        sheet.next = { target, location: qrLocation.current, witness: captureSessionWitness(session) };
+        return;
+      }
+      if (sheet.phase === 'open') return;
+      trackQrSwitch(target);
+      sheet.phase = 'open';
+      setActiveOrder({ id: ++sheet.id, target });
+      return;
+    }
     if (workerOrderIsFrozen(queueRef.current?.snapshot, target.orderId)) {
       ToastAndroid.show('Buyurtma muzlatilgan. Adminga xabar bering.', ToastAndroid.LONG);
       return;
     }
     if (orderRoute.isOpen()) return;
+    trackQrSwitch(target);
     preflightCheck.current++;
     nativeOrder.current = target;
     setNativeOverlayOpen(true);
@@ -178,6 +213,23 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
       preflightCheck.current++;
       finishQrOrderDismissal();
     } });
+  }
+  function startInlineOrderDismissal(id: number) {
+    const sheet = inlineOrder.current;
+    if (sheet.id === id && sheet.phase === 'open') sheet.phase = 'closing';
+  }
+  function dismissInlineOrder(id: number) {
+    const sheet = inlineOrder.current;
+    if (!screenMounted.current || sheet.id !== id || sheet.phase === 'idle') return;
+    const next = sheet.next;
+    sheet.phase = 'idle';
+    sheet.next = null;
+    if (next && next.location === qrLocation.current && isSessionWitnessCurrent(next.witness)) {
+      openOrder(next.target);
+      return;
+    }
+    setActiveOrder(null);
+    finishQrOrderDismissal(() => sheet.id === id);
   }
   function openHistory(order: CompletedOrder) {
     preflightCheck.current++;
@@ -233,7 +285,6 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   useEffect(() => { preflightCheck.current++; }, [activePaddon.state.busy]);
   function finishQrScan(apparatusId: string, orderId: string, qr: string, switching = false, cameraDismissed = false) {
     const target: ActiveOrder = { apparatusId, orderId, ...(switching ? { initialSwitchQr: qr } : { initialScanQr: qr }) };
-    pendingQrSwitch.current = switching ? { apparatusId, qr, scope: sessionReadScope(session), window: windowScope, witness: captureSessionWitness(session), committed: false } : null;
     setMachineId(apparatusId);
     if (!cameraDismissed && nativeNavigation && Platform.OS === 'ios') pendingScannedOrder.current = { target, scope: sessionReadScope(session), witness: captureSessionWitness(session), window: windowScope };
     else openOrder(target);
@@ -245,14 +296,15 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     if (pending && screenMounted.current && activeSessionToken(session) && pending.scope === sessionReadScope(session) && isSessionWitnessCurrent(pending.witness) &&
         pending.window === qrLocation.current.window && pending.target.apparatusId === qrLocation.current.machine) openOrder(pending.target);
   }
-  function finishQrOrderDismissal() {
+  function finishQrOrderDismissal(canReplay = () => true) {
     const pending = pendingQrSwitch.current;
     pendingQrSwitch.current = null;
     if (!pending?.committed) return;
-    const current = () => screenMounted.current && isSessionWitnessCurrent(pending.witness) &&
-      pending.scope === sessionReadScope(session) && qrLocation.current.machine === pending.apparatusId && qrLocation.current.window === pending.window;
+    const { apparatusId } = pending.target;
+    const current = () => canReplay() && screenMounted.current && isSessionWitnessCurrent(pending.witness) &&
+      pending.scope === sessionReadScope(session) && qrLocation.current.machine === apparatusId && qrLocation.current.window === pending.window;
     if (!current()) return;
-    const apparatus = queueRef.current?.machines.find(machine => machine.id === pending.apparatusId);
+    const apparatus = queueRef.current?.machines.find(machine => machine.id === apparatusId);
     if (!apparatus) return;
     const reads = workerFabQrReads(session, apparatus.id, () => queueRef.current?.snapshot ?? null, current);
     void prepareWorkerFabQr(session, apparatus, pending.qr, reads, p, id => (queueRef.current?.catalog ?? queueRef.current?.machines)?.find(machine => machine.id === id)?.name ?? id)
@@ -452,8 +504,10 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
         <WorkerBottomBar active={section} onSelect={selectDestination} onScan={openScanner} />
       </View>}
       {section !== 'daily' && section !== 'instructions' && section !== 'paddons' ? <WorkerFab onSelect={selectDestination} onScan={openScanner} bottomOffset={nativeNavigation ? 88 : navBarHeight + insets.bottom + 16} /> : null}
-      {activeOrder ? <WorkerOrderSheet onClose={() => { setActiveOrder(null); finishQrOrderDismissal(); }}>
-        {renderOrderRoute(activeOrder, () => setActiveOrder(null))}
+      {activeOrder ? <WorkerOrderSheet key={activeOrder.id} onClose={() => dismissInlineOrder(activeOrder.id)}>
+        <InlineOrderContent onCloseRequest={() => startInlineOrderDismissal(activeOrder.id)}>
+          {close => renderOrderRoute(activeOrder.target, close)}
+        </InlineOrderContent>
       </WorkerOrderSheet> : null}
       {Platform.OS !== 'android' && <WorkerWipHistorySheet ref={historySheet} session={session} onDismiss={() => { setNativeOverlayOpen(false); preflightCheck.current++; }} />}
       {actionOrder ? <WorkerOrderSheet dismissible compact onClose={closeOrderActions}>
