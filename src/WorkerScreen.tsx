@@ -5,7 +5,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { router, type Href } from 'expo-router';
 import { Modal, Platform, StyleSheet, ToastAndroid, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSharedValue } from 'react-native-reanimated';
 import { activeSessionToken, captureSessionWitness, isSessionWitnessCurrent, updateSessionAssignments, type Session, type SessionWitness } from './auth';
 import { prepareWorkerFabQr, workerFabErrorText } from './workerFabQr';
 import { workerFabQrReads } from './workerFabQrReads';
@@ -18,7 +17,7 @@ import { subscribeWorkerLive } from './workerLive';
 import { readWorkerActionControl, runWorkerMenuAction, workerLongPressMenu } from './workerLongPress';
 import { WorkerHeader } from './components/WorkerHeader';
 import { WorkerDrawer } from './components/WorkerDrawer';
-import { WorkerTabs } from './components/WorkerTabs';
+import { getWorkerTabs } from './components/workerTabModel';
 import { WorkerBottomBar } from './components/WorkerBottomBar';
 import { WorkerFab } from './components/WorkerFab';
 import { WorkerQrScanner } from './components/WorkerQrScanner';
@@ -27,8 +26,7 @@ import { ProfileScreen } from './shared/profile/ProfileScreen';
 import { DailyWorkScreen } from './components/DailyWorkScreen';
 import { WorkerOrderListItem } from './components/WorkerOrderListItem';
 import { useWorkerColors } from './components/useWorkerColors';
-import { WorkerQueueList } from './components/WorkerQueueList';
-import { WorkerQueueFilter } from './components/WorkerQueueFilter';
+import { workerQueueLimitFilter } from './components/workerQueueFilterProps';
 import { WorkerOrderSheet } from './components/WorkerOrderSheet';
 import { WorkerOrderDetails, WorkerOrderFreezeDetails } from './components/WorkerOrderDetails';
 import { WorkerWipHistory, WorkerWipHistorySheet, type WorkerWipHistorySheetHandle } from './components/WorkerWipHistory';
@@ -43,6 +41,7 @@ import { useWorkerActivePaddon } from './components/useWorkerActivePaddon';
 import { WorkerActivePaddonButton, WorkerActivePaddonPicker } from './components/WorkerActivePaddon';
 import { WorkerPaddonFeedback } from './components/WorkerPaddonFeedback';
 import { WorkerPaddons } from './components/WorkerPaddons';
+import { FilteredList, type FilteredListProps } from './shared/lists/FilteredList';
 import { OrdersHeader } from './shared/orders/OrdersHeader';
 import { WorkerPeremotkaButton, WorkerPeremotkaSheet } from './components/WorkerPeremotka';
 import { useWorkerPeremotka } from './components/useWorkerPeremotka';
@@ -63,9 +62,6 @@ const statusLabel: Record<string, string> = {
 export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNavigate, onOpenDrawer }: Props) {
   const colors = useWorkerColors();
   const { p } = useWorkerOrderText();
-  const headerOffset = useSharedValue(0);
-  const headerHeight = useSharedValue(70);
-  const [headerSize, setHeaderSize] = useState(70);
   const [orderFontLoaded] = useFonts({
     'GoogleSans-Regular': require('../assets/fonts/GoogleSans-Regular.ttf'),
     'GoogleSans-Medium': require('../assets/fonts/GoogleSans-Medium.ttf'),
@@ -124,9 +120,6 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     void loadQueueLimit(session).then(limit => { if (mounted) { setQueueLimit(limit); setLimitReady(true); } });
     return () => { mounted = false; };
   }, [session]);
-  useEffect(() => {
-    if (section !== 'home') headerOffset.set(0);
-  }, [section, headerOffset]);
   const reload = useCallback(async (showLoading = false) => {
     if (!limitReady) return;
     const generation = ++requestGeneration.current;
@@ -394,66 +387,66 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     <WorkerPeremotkaButton {...peremotka} disabled={activePaddon.state.busy} onOpen={() => openWorkerCutPanel('peremotka', activePaddon.controller, peremotka.controller)} />
     <WorkerActivePaddonButton {...activePaddon} onOpen={() => openWorkerCutPanel('paddon', activePaddon.controller, peremotka.controller)} />
   </WorkerCutToolbar> : undefined;
-  const header = <View onLayout={event => {
-    const height = event.nativeEvent.layout.height;
-    if (height > 0) { headerHeight.set(height); setHeaderSize(height); }
-  }}>
-    {Platform.OS === 'android' ? <OrdersHeader search={search} onSearchChange={setSearch} onMenu={openDrawer} onProfile={() => selectDestination('profile')}
-      actions={cutActions} />
-      : <WorkerHeader search={search} onSearchChange={setSearch} onMenu={openDrawer} onProfile={() => selectDestination('profile')} />}
-  </View>;
+  const openProfile = () => selectDestination('profile');
+
+  function changeQueueLimit(limit: QueueLimit) {
+    if (limit === queueLimit) return;
+    requestGeneration.current++;
+    queueRef.current = null;
+    queueScopeRef.current = null;
+    setLoadedScope(null);
+    setLoading(true);
+    setQueueLimit(limit);
+    void saveQueueLimit(session, limit).catch(() => {});
+  }
+
+  const renderQueueRows: FilteredListProps['renderRows'] = ({ tabId, active }) => {
+    const pageMachine = queue?.machines.find(machine => machine.id === tabId);
+    const canWork = canWorkMachine(tabId);
+    const pageOrders = queue?.orders[tabId] ?? [];
+    return [
+      error ? <ListItem key="queue-error" supportingText={error} onPress={() => { void reload(true); }}>Qayta urinish</ListItem> : null,
+      queue && !queue.machines.length ? <ListItem key="queue-no-apparatus" supportingText="Administrator aparatni hisobingizga biriktirishi kerak.">Bosma aparati topilmadi</ListItem> : null,
+      tabId === 'completed' && !completed.length && !loading ? <ListItem key="queue-no-completed">Tugallangan buyurtmalar yo‘q</ListItem> : null,
+      tabId === 'completed' ? completed.map((order, index) => (
+        <WorkerOrderListItem key={`${order.apparatusId}:${order.id}`} last={index === completed.length - 1} fontFamily={orderFontFamily} headlineFontFamily={orderHeadlineFontFamily}
+          session={session} orderId={order.id} imageId={order.imageId} imageActive={active} cardTone={order.cardTone}
+          headline={[order.code, order.title].filter(Boolean).join(' · ')}
+          supportingText={[order.customer, order.completedAt ? new Date(order.completedAt * 1000).toLocaleString() : ''].filter(Boolean).join(' · ')}
+          onPress={() => openHistory(order)}
+          onLongPress={!order.issueNote.trim() && canWorkMachine(order.apparatusId) ? () => openOrderActions(order.apparatusId, order, true) : undefined} />
+      )) : null,
+      pageMachine && !pageOrders.length && !loading ? <ListItem key="queue-empty">Buyurtmalar topilmadi</ListItem> : null,
+      tabId !== 'completed' ? pageOrders.map((order, index) => (
+        <WorkerOrderListItem key={order.id} last={index === pageOrders.length - 1} fontFamily={orderFontFamily} headlineFontFamily={orderHeadlineFontFamily}
+          session={session} orderId={order.id} imageId={order.imageId} imageActive={active} cardTone={order.cardTone}
+          headline={[order.code, order.title].filter(Boolean).join(' · ')}
+          supportingText={[order.customer, statusLabel[order.state] ?? order.state].filter(Boolean).join(' · ')}
+          statusText={statusLabel[order.state] ?? order.state} statusDetail={order.customer}
+          onLongPress={canWork ? () => openOrderActions(tabId, order, false) : undefined}
+          onPress={() => {
+            if (loadedScope !== windowScope) { setAlert({ title: 'Navbat yangilanmoqda', message: 'Buyurtmani ochishdan avval yangilanishini kuting.' }); return; }
+            openOrder({ apparatusId: tabId, orderId: order.id, preview: order, readOnly: !canWork });
+          }} />
+      )) : null,
+      Platform.OS !== 'ios' ? <Spacer key="queue-footer" size={88} /> : null,
+    ];
+  };
+
   const content = (
     <SafeAreaView edges={nativeNavigation ? [] : Platform.OS === 'android' || Platform.OS === 'ios' ? ['top', 'left', 'right'] : undefined} style={[styles.safe, { backgroundColor: colors.background }]}>
-      {!nativeNavigation && section !== 'daily' && section !== 'instructions' && section !== 'paddons' && (Platform.OS !== 'android' || section === 'profile') ? header : null}
+      {!nativeNavigation && section === 'profile' ? (Platform.OS === 'android'
+        ? <OrdersHeader search={search} onSearchChange={setSearch} onMenu={openDrawer} onProfile={openProfile} />
+        : <WorkerHeader search={search} onSearchChange={setSearch} onMenu={openDrawer} onProfile={openProfile} />) : null}
       {section === 'paddons' ? <WorkerPaddons key={paddonApparatus} session={session} apparatus={paddonApparatus} onBack={() => setSection('home')} /> : section === 'instructions' ? <WorkerWorkInstructions session={session} onBack={() => setSection('home')} /> : section === 'profile' ? <ProfileScreen session={session} onLogout={onLogout} onDailyWork={() => setSection('daily')} /> : section === 'daily'
-        ? <DailyWorkScreen session={session} onOpenDrawer={openDrawer} onBack={() => setSection('home')} /> : <>
-      <WorkerTabs session={session} machines={queue?.machines ?? []} selected={machineId} onSelect={setMachineId} loading={loading && !queue} header={Platform.OS === 'android' ? header : undefined} headerOffset={headerOffset} fontFamily={orderHeadlineFontFamily} search={search} onSearchChange={setSearch} onMenu={openDrawer} onProfile={() => selectDestination('profile')}
-        toolbarActions={cutActions}>
-        {(tabId, pagerGesture, machinePicker) => {
-          const pageMachine = queue?.machines.find(machine => machine.id === tabId);
-          const canWork = canWorkMachine(tabId);
-          const pageOrders = queue?.orders[tabId] ?? [];
-          const pageActive = tabId === (machineId || 'completed');
-          return <WorkerQueueList active={pageActive} pagerGesture={pagerGesture} headerOffset={headerOffset} headerHeight={headerHeight} topInset={headerSize + 48} onRefresh={async () => { await reload(); }}>
-          <WorkerQueueFilter key="queue-filter" machinePicker={machinePicker} value={queueLimit} enabled={limitReady} loading={!!queue && loading && loadedScope !== windowScope} backgroundColor={colors.surface} onChange={limit => {
-            if (limit === queueLimit) return;
-            requestGeneration.current++;
-            queueRef.current = null;
-            queueScopeRef.current = null;
-            setLoadedScope(null);
-            setLoading(true);
-            setQueueLimit(limit);
-            void saveQueueLimit(session, limit).catch(() => {});
-          }} />
-          {error ? <ListItem supportingText={error} onPress={() => { void reload(true); }}>Qayta urinish</ListItem> : null}
-          {queue && !queue.machines.length ? <ListItem supportingText="Administrator aparatni hisobingizga biriktirishi kerak.">Bosma aparati topilmadi</ListItem> : null}
-          {tabId === 'completed' && !completed.length && !loading ? <ListItem>Tugallangan buyurtmalar yo‘q</ListItem> : null}
-          {tabId === 'completed' ? completed.map((order, index) => (
-            <WorkerOrderListItem key={`${order.apparatusId}:${order.id}`} last={index === completed.length - 1} fontFamily={orderFontFamily} headlineFontFamily={orderHeadlineFontFamily}
-              session={session} orderId={order.id} imageId={order.imageId} imageActive={pageActive} cardTone={order.cardTone}
-              headline={[order.code, order.title].filter(Boolean).join(' · ')}
-              supportingText={[order.customer, order.completedAt ? new Date(order.completedAt * 1000).toLocaleString() : ''].filter(Boolean).join(' · ')}
-              onPress={() => openHistory(order)}
-              onLongPress={!order.issueNote.trim() && canWorkMachine(order.apparatusId) ? () => openOrderActions(order.apparatusId, order, true) : undefined} />
-          )) : null}
-          {pageMachine && !pageOrders.length && !loading ? <ListItem>Buyurtmalar topilmadi</ListItem> : null}
-          {tabId !== 'completed' ? pageOrders.map((order, index) => (
-            <WorkerOrderListItem key={order.id} last={index === pageOrders.length - 1} fontFamily={orderFontFamily} headlineFontFamily={orderHeadlineFontFamily}
-              session={session} orderId={order.id} imageId={order.imageId} imageActive={pageActive} cardTone={order.cardTone}
-              headline={[order.code, order.title].filter(Boolean).join(' · ')}
-              supportingText={[order.customer, statusLabel[order.state] ?? order.state].filter(Boolean).join(' · ')}
-              statusText={statusLabel[order.state] ?? order.state} statusDetail={order.customer}
-              onLongPress={canWork ? () => openOrderActions(tabId, order, false) : undefined}
-              onPress={() => {
-                if (loadedScope !== windowScope) { setAlert({ title: 'Navbat yangilanmoqda', message: 'Buyurtmani ochishdan avval yangilanishini kuting.' }); return; }
-                openOrder({ apparatusId: tabId, orderId: order.id, preview: order, readOnly: !canWork });
-              }} />
-          )) : null}
-          {Platform.OS !== 'ios' && <Spacer size={88} />}
-          </WorkerQueueList>;
-        }}
-      </WorkerTabs>
-      </>}
+        ? <DailyWorkScreen session={session} onOpenDrawer={openDrawer} onBack={() => setSection('home')} />
+        : <FilteredList session={session} title={Platform.OS === 'ios' ? 'Buyurtmalar' : undefined}
+          search={search} searchPlaceholder="Buyurtmani izlash" onSearchChange={setSearch}
+          onMenu={openDrawer} onProfile={openProfile} toolbarActions={cutActions}
+          tabs={{ items: getWorkerTabs(queue?.machines ?? []), selectedId: machineId || 'completed', onSelect: setMachineId, label: 'Apparat' }}
+          filters={[workerQueueLimitFilter({ value: queueLimit, enabled: limitReady,
+            loading: !!queue && loading && loadedScope !== windowScope, onChange: changeQueueLimit })]}
+          fontFamily={orderHeadlineFontFamily} loading={loading && !queue} onRefresh={() => reload()} renderRows={renderQueueRows} />}
       {!nativeNavigation && section !== 'paddons' && <View onLayout={event => setNavBarHeight(event.nativeEvent.layout.height)}>
         <WorkerBottomBar active={section} onSelect={selectDestination} onScan={openScanner} />
       </View>}

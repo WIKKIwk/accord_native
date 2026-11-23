@@ -1,6 +1,6 @@
 # V4 UI katalogi
 
-Yangi sahifa yoki komponent yozishdan oldin katalogdan mos UI qismini toping. Jadvalda import modullari loyiha ildiziga nisbatan ko‘rsatilgan. Sahifani ulashda loyihadagi route misolidan foydalaning.
+Yangi sahifa yoki komponent yozishdan oldin katalogdan mos UI qismini toping. Jadvalda import modullari loyiha ildiziga nisbatan ko‘rsatilgan. Ulanishda V4’dagi misollardan foydalaning.
 
 ## Sahifalar
 
@@ -28,6 +28,19 @@ Yangi sahifa yoki komponent yozishdan oldin katalogdan mos UI qismini toping. Ja
 
 Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunlik ishga o‘tish uchun `onDailyWork`ni, Admin faol sessiyani tekshirish uchun `isCurrent`ni uzatadi. Qolgan ixtiyoriy parametrlar `ProfileScreenProps`da ko‘rsatilgan. [Tayyorlov iOS](../src/app/ios-preparation/profile.tsx), [Admin Android](../src/admin/AdminProfileRoute.android.tsx), [ProfileScreenProps](../src/shared/profile/ProfileScreen.tsx)
 
+## Komponentlar
+
+| Nomi | Vazifasi | Import moduli | Platformalar | Holati |
+| --- | --- | --- | --- | --- |
+| `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
+
+### FilteredList
+
+- `session`, `search`, `onSearchChange`, `onRefresh`, `renderRows` va menyu yoki ortga qaytish amalini uzating. `title` sarlavhani, `onProfile` esa profil tugmasini chiqaradi. [Props va turlar](../src/shared/lists/filteredListTypes.ts)
+- Har bir `filters` yozuviga `id`, `label`, tanlangan `value`, variantlar `options` va `onChange` bering. Masalan, `Holat` filtri `all` va `open` qiymatlariga ega bo‘lishi mumkin. Ekran qidiruv yoki filtr o‘zgarganda ma’lumotini yangilaydi, komponent esa kelgan tanlov va qatorlarni ko‘rsatadi.
+- Apparat yoki bo‘lim tanlovi kerak bo‘lsa, `tabs` orqali variantlar va tanlangan ID’ni bering. iOS tanlovni ro‘yxat boshidagi picker’da chiqaradi, Android suriladigan tablarda ko‘rsatadi. `renderRows`ga tab ID’si va faolligi uzatiladi. Qatorlarni massiv shaklida qaytaring, shunda Android ularni alohida chizadi. Buyurtma rasmi, nomi va holati uchun mavjud qator komponentini ishlating. [OrderListItem iOS](../src/shared/orders/OrderListItem.ios.tsx), [OrderListItem Android](../src/shared/orders/OrderListItem.android.tsx)
+- Worker bosh sahifasi shu komponentni apparat tablari va `Ko‘rsatish` filtri bilan ishlatadi. Worker ekrani limitni saqlash, navbatni qayta yuklash va buyurtma amallarini boshqaradi. [Worker ulanishi](../src/WorkerScreen.tsx), [Worker limit filtri](../src/components/workerQueueFilterProps.ts)
+
 ## Tuzatish qayerda qilinadi
 
 | O‘zgarish | Tahrir joyi |
@@ -35,6 +48,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | Chat sahifalarining umumiy ulanishi va navigatsiyasi | [ChatPages](../src/shared/chat/ChatPages.native.tsx), [Chat navigatsiyasi](../src/shared/chat/chatNavigation.ts) |
 | Suhbatlar ro‘yxati, foydalanuvchi qidiruvi va xabar yuborish | [useChatConversations](../src/shared/chat/useChatConversations.ts), [useChatDirectory](../src/shared/chat/useChatDirectory.ts), [useChatThread](../src/useChatThread.ts) |
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
+| Filtrli ro‘yxatning tanlov qoidasi va top bar bilan ulanishi | [Umumiy filtr tanlovi](../src/shared/lists/filteredListTypes.ts), [FilteredList iOS](../src/shared/lists/FilteredList.ios.tsx), [FilteredList Android](../src/shared/lists/FilteredList.android.tsx) |
 | iOS ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.ios.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.ios.tsx), [Suhbat](../src/components/ChatThreadScreen.ios.tsx), [Profil](../src/components/ProfileView.ios.tsx) |
 | Android ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.android.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.android.tsx), [Suhbat](../src/components/ChatThreadScreen.android.tsx), [Profil](../src/components/ProfileView.android.tsx), [Chat stack sarlavhasi](../src/shared/chat/useChatStackOptions.android.ts) |
 | Rolga tegishli ruxsat, navigatsiya yoki amal | Shu rolning route’i yoki rol moduli. Rol sessiya va callbacklarni umumiy sahifaga uzatadi. |
@@ -43,7 +57,7 @@ Umumiy tuzatishni katalogdagi modul yoki u ishlatadigan umumiy hook ichida bir m
 
 ## Katalogni yangilash
 
-- Butun route sifatida ishlatiladigan ekranlarni **Sahifalar** bo‘limida yozing. Sahifa ichida qayta ishlatiladigan qismlar uchun **Komponentlar** bo‘limini oching. Expo Router route fayllari `src/app/`da, umumiy sahifalar `src/shared/`da tegishli mavzu papkasida saqlanadi.
+- Butun route sifatida ishlatiladigan ekranlarni **Sahifalar** bo‘limida yozing. Sahifa ichida qayta ishlatiladigan qismlarni **Komponentlar** bo‘limida yozing. Expo Router route fayllari `src/app/`da, umumiy sahifalar `src/shared/`da tegishli mavzu papkasida saqlanadi.
 - iOS va Android uchun bir xil eksport nomini ishlating. Ko‘rinish platformaga bog‘liq bo‘lsa, `.ios.tsx` va `.android.tsx` fayllarini bir xil asosiy nom bilan saqlang. Ikkala mobil platformaga umumiy native modul kerak bo‘lsa, `.native.tsx`dan foydalaning. Importda platforma suffiksini yozmang. [Expo Router qo‘llanmasi](https://docs.expo.dev/router/basics/core-concepts/)
 - Har yozuvda eksport nomi, vazifasi, import moduli, platformalari va holatini bering. Majburiy props yoki provider va V4 ichidagi kamida bitta ulanish misolini yozing. Umumiy eksport amaldagi route’da ishlatilganda `Tayyor` deb belgilang.
 - Umumiy UI kodi va ulanish usuli o‘zgarsa, shu katalogdagi yozuvni ham yangilang.

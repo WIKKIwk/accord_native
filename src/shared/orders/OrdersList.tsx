@@ -5,7 +5,7 @@ import type { SharedValue } from 'react-native-reanimated';
 
 type Props = {
   children: ReactNode; onRefresh: () => Promise<void>; active: boolean; pagerGesture?: PanGesture;
-  headerOffset: SharedValue<number>; headerHeight: SharedValue<number>;
+  headerOffset?: SharedValue<number>; headerHeight?: SharedValue<number>;
   topInset: number; onEndReached?: () => void; passthrough?: (item: ReactNode) => boolean;
 };
 

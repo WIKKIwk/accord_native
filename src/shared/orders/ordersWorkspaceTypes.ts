@@ -3,6 +3,7 @@ import type { PanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Session } from '../../auth';
 
+export const ORDERS_TAB_HEIGHT = 48;
 export type OrdersTab = { id: string; name: string };
 export type OrdersWorkspaceProps = {
   session: Session;
@@ -16,10 +17,13 @@ export type OrdersWorkspaceProps = {
   headerOffset?: SharedValue<number>;
   fontFamily?: string;
   distributeTabs?: boolean;
+  showTabs?: boolean;
+  tabPickerLabel?: string;
   search?: string;
   onSearchChange?: (value: string) => void;
   onMenu?: () => void;
   onProfile?: () => void;
+  showProfile?: boolean;
   toolbarActions?: ReactNode;
   children: (id: string, pagerGesture?: PanGesture, machinePicker?: ReactNode) => ReactNode;
 };

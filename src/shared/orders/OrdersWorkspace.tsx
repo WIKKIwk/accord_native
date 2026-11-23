@@ -4,7 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { visibleOrdersTabs, type OrdersWorkspaceProps } from './ordersWorkspaceTypes';
 
 /** Non-Android pager; Android uses Expo UI's native Compose HorizontalPager. */
-export function OrdersWorkspace({ tabs: tabsInput, selected, onSelect, loading, children, fontFamily }: OrdersWorkspaceProps) {
+export function OrdersWorkspace({ tabs: tabsInput, selected, onSelect, loading, children, fontFamily, showTabs = true }: OrdersWorkspaceProps) {
   const tabs = visibleOrdersTabs(tabsInput);
   const selectedIndex = Math.max(0, tabs.findIndex(tab => tab.id === selected));
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -21,7 +21,7 @@ export function OrdersWorkspace({ tabs: tabsInput, selected, onSelect, loading, 
   }, [selectedIndex, pageWidth]);
 
   return <View style={styles.container}>
-    <View style={styles.tabBar}>
+    {showTabs ? <View style={styles.tabBar}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
         {tabs.map(tab => <View key={tab.id} style={[styles.tab, selected === tab.id && styles.selected]}>
           <Host matchContents colorScheme="light" seedColor="#294e3e">
@@ -31,7 +31,7 @@ export function OrdersWorkspace({ tabs: tabsInput, selected, onSelect, loading, 
           </Host>
         </View>)}
       </ScrollView>
-    </View>
+    </View> : null}
     {loading ? <ActivityIndicator style={styles.loading} /> : null}
     <ScrollView ref={pager} style={styles.pager} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
       onLayout={event => setPageWidth(event.nativeEvent.layout.width)}

@@ -5,14 +5,16 @@ import { GestureDetector, useNativeGesture, type PanGesture } from 'react-native
 import Animated, { scrollTo, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { OrderListItem } from './OrderListItem';
 import { WorkerOrderPalette } from '../../components/workerOrderPalette';
+import { ORDERS_TAB_HEIGHT } from './ordersWorkspaceTypes';
 
 type Props = {
   children: ReactNode; onRefresh: () => Promise<void>; active: boolean; pagerGesture?: PanGesture;
   headerOffset: SharedValue<number>; headerHeight: SharedValue<number>;
-  topInset: number; onEndReached?: () => void; passthrough?: (item: ReactNode) => boolean;
+  topInset: number; collapsibleHeaderInset?: number; onEndReached?: () => void; passthrough?: (item: ReactNode) => boolean;
 };
 
-export function OrdersList({ children, onRefresh, active, pagerGesture, headerOffset, headerHeight, topInset, passthrough, onEndReached }: Props) {
+export function OrdersList({ children, onRefresh, active, pagerGesture, headerOffset, headerHeight, topInset,
+  collapsibleHeaderInset = topInset - ORDERS_TAB_HEIGHT, passthrough, onEndReached }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const [imagesReady, setImagesReady] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(0);
@@ -77,7 +79,8 @@ export function OrdersList({ children, onRefresh, active, pagerGesture, headerOf
     },
   });
 
-  return <WorkerOrderPalette.Provider value={colors}><GestureDetector gesture={scrollGesture}><Animated.FlatList ref={listRef} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: topInset, minHeight: viewportHeight + Math.max(0, topInset - 48) }} data={Children.toArray(children)}
+  return <WorkerOrderPalette.Provider value={colors}><GestureDetector gesture={scrollGesture}><Animated.FlatList ref={listRef} style={{ flex: 1 }}
+    contentContainerStyle={{ paddingTop: topInset, minHeight: viewportHeight + Math.max(0, collapsibleHeaderInset) }} data={Children.toArray(children)}
     onLayout={event => { const height = event.nativeEvent.layout.height; setViewportHeight(height); viewHeight.set(height); }}
     onEndReached={onEndReached} onEndReachedThreshold={0.5}
     onContentSizeChange={(_width, height) => { contentHeight.set(height); }}
