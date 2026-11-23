@@ -240,17 +240,17 @@ for (const platform of ['ios', 'android']) {
 
 }
 
-test('the shared WorkerDrawer composes the role menu and forwards selections after closing', () => {
+test('the shared Drawer composes the Worker menu and forwards selections after closing', () => {
   const calls = [];
   let confirm;
-  const { WorkerDrawer } = load('components/WorkerDrawer.native.tsx', {
+  const { Drawer } = load('components/Drawer.native.tsx', {
     '../shared/navigation/RoleDrawer': { RoleDrawer: 'SharedRoleDrawer' },
     '../shared/navigation/roleDrawerLogout': { confirmRoleDrawerLogout: callback => { confirm = callback; } },
     './useWorkerPaddonNavigation': {
       useWorkerPaddonNavigation: visible => visible ? [{ id: 'paddons:cut', label: 'Paddon · Cut' }] : [],
     },
   });
-  const tree = WorkerDrawer({ visible: true, onOpen() {}, onClose: () => calls.push('close'), onSelect: id => calls.push(id),
+  const tree = Drawer({ visible: true, onOpen() {}, onClose: () => calls.push('close'), onSelect: id => calls.push(id),
     displayName: 'Worker', canTransfer: true, active: 'queue', children: 'worker screens' });
   assert.equal(tree.type, 'SharedRoleDrawer');
   assert.equal(tree.props.children, 'worker screens');
@@ -281,7 +281,7 @@ test('iOS Worker opens the drawer around native tabs and routes Paddon selection
     'react-native': { Platform: { OS: 'ios' }, View: 'View', ActivityIndicator: 'Spinner', useColorScheme: () => 'light' },
     '../../auth': { loadSession: async () => session },
     '../../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' },
-    '../../components/WorkerDrawer': { WorkerDrawer: 'WorkerDrawer' },
+    '../../components/Drawer': { Drawer: 'Drawer' },
     '../../components/WorkerSession': { WorkerSessionContext: { Provider: 'WorkerSessionProvider' } },
     '../../components/WorkerSecurity': { WorkerSecurityProvider: 'WorkerSecurityProvider' },
     '../../appLock': {},
@@ -292,16 +292,16 @@ test('iOS Worker opens the drawer around native tabs and routes Paddon selection
     render();
     await tick();
     const home = render();
-    assert.equal(nodes(home, 'WorkerDrawer')[0].props.visible, false);
+    assert.equal(nodes(home, 'Drawer')[0].props.visible, false);
     nodes(home, 'WorkerSessionProvider')[0].props.value.onOpenDrawer();
-    const drawer = nodes(render(), 'WorkerDrawer')[0];
+    const drawer = nodes(render(), 'Drawer')[0];
     assert.equal(drawer.props.visible, true);
     assert.equal(drawer.props.active, 'queue');
     assert.equal(nodes(drawer, NativeTabs).length, 1);
     drawer.props.onClose();
     drawer.props.onSelect('paddons:apparatus:cut');
     assert.deepEqual(calls, ['/ios-worker/paddons?apparatus=apparatus%3Acut&name=']);
-    assert.equal(nodes(render(), 'WorkerDrawer')[0].props.visible, false);
+    assert.equal(nodes(render(), 'Drawer')[0].props.visible, false);
   } finally {
     runner.dispose();
   }

@@ -34,7 +34,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | --- | --- | --- | --- | --- |
 | `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
 | `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
-| `WorkerDrawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/WorkerDrawer](../src/components/WorkerDrawer.native.tsx) | iOS, Android | Tayyor |
+| `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
 
 ### FilteredList
 
@@ -46,7 +46,10 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 ### RoleDrawer
 
 - Yangi rol menyusi uchun `RoleDrawer`ni platforma suffiksisiz import qiling. Ekran yoki navigatorni uning ichiga joylang. `useRoleDrawerState()` bergan `visible`, `onOpen` va `onClose`ga qo‘shimcha ravishda `title`, `items`, `onSelect` va `closeAccessibilityLabel`ni uzating. `active` tanlangan bandni, `footerAction` pastki amalni belgilaydi. Ichki menyu tugmasi `useRoleDrawer().open()`ni chaqirishi mumkin. [Ulanish misoli](port/roles/role-drawer.md#using-it-for-another-role), [Props](../src/shared/navigation/roleDrawerModel.ts)
-- Worker menyusi kerak bo‘lsa, `WorkerDrawer`ga drawer holati, `displayName`, `active`, `onSelect` va kerak bo‘lsa `canTransfer`ni uzating. U ikkala platformaga bir xil bandlar va chiqish tasdig‘ini beradi. iOS’da Worker layouti route’larni, Android’da Worker ekrani ichki bo‘limlarni ochadi. [Worker iOS layouti](../src/app/ios-worker/_layout.tsx), [Worker Android ekrani](../src/WorkerScreen.tsx)
+
+### Drawer
+
+Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelect` va kerak bo‘lsa `canTransfer`ni uzating. U ikkala platformaga bir xil bandlar va chiqish tasdig‘ini beradi. iOS’da Worker layouti route’larni, Android’da Worker ekrani ichki bo‘limlarni ochadi. [Worker iOS layouti](../src/app/ios-worker/_layout.tsx), [Worker Android ekrani](../src/WorkerScreen.tsx)
 
 ## Tuzatish qayerda qilinadi
 
@@ -57,7 +60,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
 | Filtrli ro‘yxatning tanlov qoidasi va top bar bilan ulanishi | [Umumiy filtr tanlovi](../src/shared/lists/filteredListTypes.ts), [FilteredList iOS](../src/shared/lists/FilteredList.ios.tsx), [FilteredList Android](../src/shared/lists/FilteredList.android.tsx) |
 | Drawer ko‘rinishi va band tanlovi | [RoleDrawer iOS](../src/shared/navigation/RoleDrawer.ios.tsx), [RoleDrawer Android](../src/shared/navigation/RoleDrawer.android.tsx), [Umumiy tanlov qoidasi](../src/shared/navigation/roleDrawerModel.ts) |
-| Worker menyusining umumiy sozlamalari | [WorkerDrawer](../src/components/WorkerDrawer.native.tsx), [Worker bandlari](../src/components/workerDrawerModel.ts) |
+| Worker menyusining umumiy sozlamalari | [Drawer](../src/components/Drawer.native.tsx), [Worker bandlari](../src/components/workerDrawerModel.ts) |
 | iOS ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.ios.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.ios.tsx), [Suhbat](../src/components/ChatThreadScreen.ios.tsx), [Profil](../src/components/ProfileView.ios.tsx) |
 | Android ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.android.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.android.tsx), [Suhbat](../src/components/ChatThreadScreen.android.tsx), [Profil](../src/components/ProfileView.android.tsx), [Chat stack sarlavhasi](../src/shared/chat/useChatStackOptions.android.ts) |
 | Rolga tegishli ruxsat, navigatsiya yoki amal | Shu rolning route’i yoki rol moduli. Rol sessiya va callbacklarni umumiy sahifaga uzatadi. |

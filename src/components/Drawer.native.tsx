@@ -1,9 +1,9 @@
 import { RoleDrawer } from '../shared/navigation/RoleDrawer';
 import { confirmRoleDrawerLogout } from '../shared/navigation/roleDrawerLogout';
-import { workerDrawerItems, type WorkerDrawerProps } from './workerDrawerModel';
+import { workerDrawerItems, type DrawerProps } from './workerDrawerModel';
 import { useWorkerPaddonNavigation } from './useWorkerPaddonNavigation';
 
-export function WorkerDrawer({ displayName, canTransfer = false, onSelect, visible, ...props }: WorkerDrawerProps) {
+export function Drawer({ displayName, canTransfer = false, onSelect, visible, ...props }: DrawerProps) {
   const paddons = useWorkerPaddonNavigation(visible);
   const select = (id: string) => {
     if (id === 'logout') confirmRoleDrawerLogout(() => onSelect(id));

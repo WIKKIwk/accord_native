@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, useColorScheme, View } from 'react-native';
 import { loadSession, logout, type Session } from '../../auth';
 import { WorkerAlert } from '../../components/WorkerAlert';
-import { WorkerDrawer } from '../../components/WorkerDrawer';
+import { Drawer } from '../../components/Drawer';
 import { WorkerSessionContext } from '../../components/WorkerSession';
 import { WorkerSecurityProvider } from '../../components/WorkerSecurity';
 import { clearAppLock } from '../../appLock';
@@ -49,7 +49,7 @@ export default function IosWorkerLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <WorkerSecurityProvider key={session.imageCacheScope} session={session} onLogout={onLogout}>
       <View style={{ flex: 1 }}>
-        <WorkerDrawer {...drawer} onSelect={selectDestination}
+        <Drawer {...drawer} onSelect={selectDestination}
           displayName={String(session.profile.display_name ?? '')} canTransfer={session.capabilities.includes('inventory.movement.manage')}
           active={pathname === '/ios-worker/profile' ? 'profile' : pathname === '/ios-worker' ? 'queue' : pathname === '/ios-worker/daily' ? 'daily' : ''}>
           <NativeTabs hidden={pathname.startsWith('/ios-worker/chat/') && !chatClosing} disableHiddenAnimation>
@@ -66,7 +66,7 @@ export default function IosWorkerLayout() {
               <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
             </NativeTabs.Trigger>
           </NativeTabs>
-        </WorkerDrawer>
+        </Drawer>
         <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
       </View>
       </WorkerSecurityProvider>

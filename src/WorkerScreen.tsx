@@ -16,7 +16,7 @@ import { workerOrderBusyTitle } from './workerOrderBlocking';
 import { subscribeWorkerLive } from './workerLive';
 import { readWorkerActionControl, runWorkerMenuAction, workerLongPressMenu } from './workerLongPress';
 import { WorkerHeader } from './components/WorkerHeader';
-import { WorkerDrawer } from './components/WorkerDrawer';
+import { Drawer } from './components/Drawer';
 import { getWorkerTabs } from './components/workerTabModel';
 import { WorkerBottomBar } from './components/WorkerBottomBar';
 import { WorkerFab } from './components/WorkerFab';
@@ -467,10 +467,10 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     </SafeAreaView>
   );
   if (nativeNavigation) return content;
-  return <WorkerDrawer {...drawer} onSelect={selectDestination} displayName={String(session.profile.display_name ?? '')}
+  return <Drawer {...drawer} onSelect={selectDestination} displayName={String(session.profile.display_name ?? '')}
     canTransfer={session.capabilities.includes('inventory.movement.manage')} active={section === 'home' ? 'queue' : section}>
     {content}
-  </WorkerDrawer>;
+  </Drawer>;
 }
 const styles = StyleSheet.create({
   safe: { flex: 1 },

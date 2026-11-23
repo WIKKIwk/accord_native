@@ -31,7 +31,7 @@ return <RoleDrawer {...drawer}
 
 ## Existing consumers
 
-- The iOS Worker layout and Android `WorkerScreen` both use [`WorkerDrawer`](../../../src/components/WorkerDrawer.native.tsx). It supplies the [Worker entries](../../../src/components/workerDrawerModel.ts), assigned Paddon entries and logout confirmation. Each caller handles the destination ID, including `paddons:<apparatusId>`.
+- The iOS Worker layout and Android `WorkerScreen` both use [`Drawer`](../../../src/components/Drawer.native.tsx). It supplies the [Worker entries](../../../src/components/workerDrawerModel.ts), assigned Paddon entries and logout confirmation. Each caller handles the destination ID, including `paddons:<apparatusId>`.
 - Both `PreparationDrawer` adapters supply the role's V2 destinations and capability checks. `preparationDrawerModel.ts` holds the common order, icons, active IDs and platform route mappings.
 - The iOS preparation root wraps `NativeTabs`; its home stack uses the shared hamburger button instead of `PreparationMenu`.
 - Android preparation wraps its stack once; `PreparationPage` opens that drawer through the shared context instead of owning a second drawer.
