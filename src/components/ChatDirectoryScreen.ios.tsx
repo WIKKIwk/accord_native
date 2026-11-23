@@ -37,7 +37,7 @@ function DirectoryPageFooter({ onVisible }: { onVisible: () => void }) {
   </HStack>;
 }
 
-export function ChatDirectoryScreen({ session, onOpenConversation, onClose = router.back }: ChatDirectoryProps & { onClose?: () => void }) {
+export function ChatDirectoryScreen({ session, onOpenConversation, onClose = router.back }: ChatDirectoryProps) {
   const colors = useWorkerColors();
   const { items, query, queryRef, error, hasMore, nextOffset, loadingMore, openingKey, avatarToken, load, loadNextPage, search, open } = useChatDirectory(session, onOpenConversation);
   const nativeQuery = useNativeState(query);

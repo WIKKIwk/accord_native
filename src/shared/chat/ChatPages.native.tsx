@@ -10,12 +10,14 @@ import { ChatThreadScreen } from '../../components/ChatThreadScreen';
 import { useChatMetadata } from '../../components/ChatMetadata';
 import { WorkerSecurityProvider } from '../../components/WorkerSecurity';
 import { ChatRouteProvider, useChatRoute } from './ChatRouteContext';
+import { useChatStackOptions } from './useChatStackOptions';
 
 export function ChatRouteStack() {
   const { basePath, onClosingChange } = useChatRoute();
   const pathname = usePathname();
-  return <Stack>
-    <Stack.Screen name="index" listeners={{ focus: () => onClosingChange?.(false) }} />
+  const { screenOptions, indexOptions } = useChatStackOptions();
+  return <Stack screenOptions={screenOptions}>
+    <Stack.Screen name="index" options={indexOptions} listeners={{ focus: () => onClosingChange?.(false) }} />
     <Stack.Screen name="new" listeners={{ transitionStart: event => {
       if (!event.data.closing || pathname === `${basePath}/new`) onClosingChange?.(event.data.closing);
     }, gestureCancel: () => onClosingChange?.(false) }} />
@@ -30,8 +32,12 @@ export function ChatListPage() {
 }
 export function ChatDirectoryPage() {
   const { session, navigation, basePath } = useChatRoute();
-  return <ChatDirectoryScreen key={session.imageCacheScope} session={session} onOpenConversation={navigation.replaceConversation}
-    onClose={() => { if (router.canGoBack()) router.back(); else router.replace(basePath as Href); }} />;
+  const close = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace(basePath as Href);
+  };
+  return <ChatDirectoryScreen key={session.imageCacheScope} session={session}
+    onOpenConversation={navigation.replaceConversation} onClose={close} />;
 }
 export function ChatThreadPage() {
   const { session } = useChatRoute();
@@ -50,7 +56,7 @@ export function ChatThreadPage() {
     title={metadata?.title ?? title ?? ''} peer={metadata?.peer ?? null} />;
 }
 
-/** All logged-in roles can open this route without supplying a worker context. */
+/** Layout for the standalone routes that load their own session. */
 export function StandaloneChatLayout({ basePath }: { basePath: string }) {
   const [session, setSession] = useState<Session | null | undefined>();
   useEffect(() => {
