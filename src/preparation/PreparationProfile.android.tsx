@@ -2,7 +2,7 @@ import { useMaterialColors } from '@expo/ui/jetpack-compose';
 import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { usePreparationContext } from './PreparationContext.android';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import { PreparationDock, usePreparationText } from './PreparationUI.android';

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useMaterialColors } from '@expo/ui/jetpack-compose';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import type { SupplierStatusKind } from './supplierApi';
 import { SupplierDock } from './SupplierDock.android';

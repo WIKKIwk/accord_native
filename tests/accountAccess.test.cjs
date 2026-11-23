@@ -129,7 +129,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: the native access 
     [`@expo/ui/${platform === 'ios' ? 'swift-ui' : 'jetpack-compose'}/modifiers`]: modifiers,
     'react-native': { View: 'View', ScrollView: 'ScrollView' },
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
-    './BaseHost': { BaseHost: 'Host' }, './ProfileScreen': { ProfileScreen: 'Profile' },
+    './BaseHost': { BaseHost: 'Host' }, '../shared/profile/ProfileScreen': { ProfileScreen: 'Profile' },
     './WorkerProfileButton.ios': { WorkerProfileButton: 'ProfileButton' },
     '../shared/navigation/RoleHeader.android': { RoleHeader: 'Header' },
     '../shared/navigation/RoleHeaderButton': { RoleHeaderButton: 'ProfileButton' },

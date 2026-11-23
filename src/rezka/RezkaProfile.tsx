@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { isRezkaSessionCurrent, type RezkaSessionSnapshot } from './rezkaSessionGuard';
 import { useRezkaLocale } from './useRezkaShell';
 

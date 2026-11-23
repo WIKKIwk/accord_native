@@ -23,7 +23,7 @@ import { WorkerBottomBar } from './components/WorkerBottomBar';
 import { WorkerFab } from './components/WorkerFab';
 import { WorkerQrScanner } from './components/WorkerQrScanner';
 import { WorkerWorkInstructions } from './components/WorkerWorkInstructions';
-import { ProfileScreen } from './components/ProfileScreen';
+import { ProfileScreen } from './shared/profile/ProfileScreen';
 import { DailyWorkScreen } from './components/DailyWorkScreen';
 import { WorkerOrderListItem } from './components/WorkerOrderListItem';
 import { useWorkerColors } from './components/useWorkerColors';

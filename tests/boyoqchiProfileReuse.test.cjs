@@ -30,7 +30,7 @@ function fixture(platform) {
     '@expo/ui/jetpack-compose': { useMaterialColors: () => ({ surfaceContainerLow: 'white' }) },
     'expo-router': { useIsFocused: () => true, useNavigation: () => ({ dispatch() {} }) },
     'react-native': { View: 'View' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0 }) },
-    '../../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
+    '../../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
     '../../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' },
     '../../shared/navigation/roleDrawerContext': { useRoleDrawer: () => ({ open() {} }) },
     '../../boyoqchi/BoyoqchiDock.android': { BoyoqchiDock: 'BoyoqchiDock' },
@@ -41,7 +41,7 @@ function fixture(platform) {
   }).default : load('app/ios-boyoqchi/(tabs)/profile/index', {
     react: { useCallback: fn => fn }, '../../../../auth': auth,
     'react-native': { PlatformColor: value => value }, 'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
-    '../../../../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
+    '../../../../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
     '../../../../boyoqchi/BoyoqchiContext': { useBoyoqchiContext: () => context },
     '../../../../boyoqchi/BoyoqchiMessage': { BoyoqchiMessage: 'BoyoqchiMessage' },
     '../../../../boyoqchi/returnedPaintDemoGuard': { BOYOQCHI_DEMO_UNAVAILABLE: 'Demo unavailable' },

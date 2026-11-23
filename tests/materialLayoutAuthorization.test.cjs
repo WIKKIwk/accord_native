@@ -64,7 +64,7 @@ test('both Material Profile wrappers reuse ProfileScreen without a daily-work ca
     const mocks = { 'react/jsx-runtime': jsx, react: { useCallback: fn => fn }, 'react-native': { View: 'View', PlatformColor: () => 'color' },
       'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 0 }) },
       '@expo/ui/jetpack-compose': { useMaterialColors: () => ({}) }, 'expo-router': { router: { canGoBack: () => true, back() {}, navigate() {} } },
-      '../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' }, '../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' },
+      '../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' }, '../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' },
       './MaterialContext': { useMaterialContext: () => ({ session, witness, onLogout: logout }) },
       './materialProfileGuard': { materialProfileCurrent: (s, w) => current && s === session && w === witness } };
     const screen = load(`material/MaterialProfile.${platform}`, mocks, '.tsx').MaterialProfile();

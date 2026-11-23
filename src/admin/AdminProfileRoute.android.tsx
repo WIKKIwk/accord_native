@@ -3,7 +3,7 @@ import { Redirect, router, type Href } from 'expo-router';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { appRoutes } from '../shared/appRoutes';
 import { localizedGetter } from '../shared/localization';
 import { localeController } from '../shared/localization/runtime';

@@ -155,7 +155,7 @@ test('Android preparation profile goes back normally or returns home when opened
   const { PreparationProfileScreen } = load('preparation/PreparationProfile.android.tsx', {
     '@expo/ui/jetpack-compose': { useMaterialColors: () => ({}) }, 'expo-router': { router },
     'react-native': { View: 'View' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0 }) },
-    '../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
+    '../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
     './PreparationContext.android': { usePreparationContext: () => ({ session: {}, onLogout() {} }) },
     '../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' },
     './PreparationUI.android': { PreparationDock: 'PreparationDock', usePreparationText: () => value => value },

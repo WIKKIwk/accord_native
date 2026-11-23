@@ -4,7 +4,7 @@ import { Redirect, Stack, router, useLocalSearchParams, type Href } from 'expo-r
 import { useCallback, useState } from 'react';
 import { PlatformColor } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { RoleDrawerButton } from '../shared/navigation/RoleDrawerButton';
 import { useCustomerContext, useCustomerText } from './CustomerContext';
 import { CustomerDeliveryDetailScreen } from './CustomerDelivery';

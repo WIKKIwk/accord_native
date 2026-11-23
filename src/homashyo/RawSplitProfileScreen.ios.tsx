@@ -1,6 +1,6 @@
 import { PlatformColor } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { usePreparationText } from '../preparation/PreparationUI';
 import { useRawSplitContext } from './RawSplitContext';
 import { useRawSplitProfileGuard } from './useRawSplitProfileGuard';

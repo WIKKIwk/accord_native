@@ -1,4 +1,4 @@
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { usePreparationText } from '../preparation/PreparationUI.android';
 import { useRawSplitContext } from './RawSplitContext';
 import { RawSplitFrame } from './RawSplitFrame.android';

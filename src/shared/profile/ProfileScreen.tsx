@@ -3,21 +3,28 @@ import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
-import { activeSessionToken, type Session } from '../auth';
-import { AvatarUploadError, uploadProfileAvatar } from '../profileAvatarUpload';
-import { initialProfileSnapshot, profileDisplay, profileSnapshotFromResponse } from '../profileModel';
-import { updateProfileName } from '../profileNameUpdate';
-import { profile } from '../profileApi';
-import { profileNickname, saveProfileChanges } from '../shared/profileEditing';
-import { cachedProfileAvatar, ensureProfileAvatar, refreshProfileAvatar } from '../shared/profileAvatarRuntime';
-import { isProfileSessionCurrent, type ProfileSessionGuard } from '../shared/profileSessionGuard';
-import { localizedGetter } from '../shared/localization';
-import { localeController } from '../shared/localization/runtime';
-import { ProfileView } from './ProfileView';
-import type { AvatarSource } from './profileViewTypes';
+import { activeSessionToken, type Session } from '../../auth';
+import { ProfileView } from '../../components/ProfileView';
+import type { AvatarSource } from '../../components/profileViewTypes';
+import { profile } from '../../profileApi';
+import { AvatarUploadError, uploadProfileAvatar } from '../../profileAvatarUpload';
+import { initialProfileSnapshot, profileDisplay, profileSnapshotFromResponse } from '../../profileModel';
+import { updateProfileName } from '../../profileNameUpdate';
+import { localizedGetter } from '../localization';
+import { localeController } from '../localization/runtime';
+import { cachedProfileAvatar, ensureProfileAvatar, refreshProfileAvatar } from '../profileAvatarRuntime';
+import { profileNickname, saveProfileChanges } from '../profileEditing';
+import { isProfileSessionCurrent, type ProfileSessionGuard } from '../profileSessionGuard';
 
-type Props = { session: Session; onLogout: () => void; onDailyWork?: () => void; showDirectLogout?: boolean;
-  registerSettingsOpener?: (open: () => void) => () => void; isCurrent?: ProfileSessionGuard; settingsUnavailableMessage?: string };
+export type ProfileScreenProps = {
+  session: Session;
+  onLogout: () => void;
+  onDailyWork?: () => void;
+  showDirectLogout?: boolean;
+  registerSettingsOpener?: (open: () => void) => () => void;
+  isCurrent?: ProfileSessionGuard;
+  settingsUnavailableMessage?: string;
+};
 const subscribeLocale = (listener: () => void) => localeController.addListener(listener);
 const currentLocale = () => localeController.locale;
 
@@ -26,11 +33,11 @@ function showError(title: string, message: string) {
   else Alert.alert(title, message);
 }
 
-export function ProfileScreen(props: Props) {
+export function ProfileScreen(props: ProfileScreenProps) {
   return <ProfileContent key={props.session.imageCacheScope} {...props} />;
 }
 
-function ProfileContent({ session, onLogout, onDailyWork, showDirectLogout, registerSettingsOpener, isCurrent, settingsUnavailableMessage }: Props) {
+function ProfileContent({ session, onLogout, onDailyWork, showDirectLogout, registerSettingsOpener, isCurrent, settingsUnavailableMessage }: ProfileScreenProps) {
   const locale = useSyncExternalStore(subscribeLocale, currentLocale, currentLocale), hasGuard = isCurrent != null;
   const [snapshot, setSnapshot] = useState(() => initialProfileSnapshot(session));
   const [avatarToken, setAvatarToken] = useState(() => activeSessionToken(session));

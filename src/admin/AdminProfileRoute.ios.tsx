@@ -2,7 +2,7 @@ import { Redirect, Stack } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import { Platform, PlatformColor, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { appRoutes } from '../shared/appRoutes';
 import { localizedGetter } from '../shared/localization';
 import { localeController } from '../shared/localization/runtime';

@@ -8,7 +8,7 @@ const jsx = { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({
 test('master Profile reuses the shared guarded page and hides unguarded settings', () => {
   const calls = []; let current = true, locale = 'uz';
   const filename = path.resolve(__dirname, '../src/rezka/RezkaProfile.tsx'), mod = new Module(filename, module); mod.filename = filename; mod.paths = module.paths;
-  const mocks = { 'react/jsx-runtime': jsx, react: { useCallback: fn => fn }, '../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
+  const mocks = { 'react/jsx-runtime': jsx, react: { useCallback: fn => fn }, '../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
     './rezkaSessionGuard': { isRezkaSessionCurrent: (_snapshot, access) => current && access === 'master' }, './useRezkaShell': { useRezkaLocale: () => locale } };
   mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, filename);
