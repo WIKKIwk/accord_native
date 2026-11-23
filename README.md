@@ -2,6 +2,10 @@
 
 Expo SDK 58 asosidagi bosmachi ish joyi prototipi. Loyiha V2 backend API kontraktlaridan foydalanadi.
 
+## Dasturchi qo‘llanmasi
+
+Qayta ishlatiladigan iOS va Android sahifalari, import yo‘llari va loyihadagi misollar [V4 UI katalogida](docs/ui-catalog.md).
+
 ## Ishga tushirish
 
 ```sh

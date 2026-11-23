@@ -1,0 +1,55 @@
+# V4 UI katalogi
+
+Yangi sahifa yoki komponent yozishdan oldin katalogdan mos UI qismini toping. Jadvalda import modullari loyiha ildiziga nisbatan ko‘rsatilgan. Sahifani ulashda loyihadagi route misolidan foydalaning.
+
+## Sahifalar
+
+| Nomi | Vazifasi | Import moduli | Platformalar | Holati |
+| --- | --- | --- | --- | --- |
+| `ChatListPage` | Sessiyadagi foydalanuvchining suhbatlari ro‘yxatini ko‘rsatadi. | [src/shared/chat/ChatPages](../src/shared/chat/ChatPages.native.tsx) | iOS, Android | Tayyor |
+| `ChatDirectoryPage` | Suhbat boshlash uchun foydalanuvchini qidirish va tanlash imkonini beradi. | [src/shared/chat/ChatPages](../src/shared/chat/ChatPages.native.tsx) | iOS, Android | Tayyor |
+| `ChatThreadPage` | Tanlangan suhbatni ochadi. Xabarlar va ularni yuborish shu yerda. | [src/shared/chat/ChatPages](../src/shared/chat/ChatPages.native.tsx) | iOS, Android | Tayyor |
+| `ProfileScreen` | Joriy foydalanuvchi profilini ko‘rsatadi, ism va avatarni tahrirlashga imkon beradi. | [src/shared/profile/ProfileScreen](../src/shared/profile/ProfileScreen.tsx) | iOS, Android | Tayyor |
+
+### Chat
+
+1. Rolning Chat `_layout.tsx` faylida `ChatRouteStack`ni `ChatRouteProvider` bilan o‘rang. Providerga `session`, rolning Chat manzili `basePath` va kerakli callbacklarni bering. [Provider](../src/shared/chat/ChatRouteContext.tsx), [Tayyorlov iOS layouti](../src/app/ios-preparation/chat/_layout.tsx), [Tayyorlov Android layouti](../src/app/android-preparation/chat/_layout.tsx)
+2. `index.tsx`da `ChatListPage`, `new.tsx`da `ChatDirectoryPage`, `[conversationId].tsx`da `ChatThreadPage`ni ishlating. Rol o‘z tab panelini shu sahifa atrofida joylashtirishi mumkin. [Android ro‘yxat route’i](../src/app/android-preparation/chat/index.tsx), [Yangi suhbat route’i](../src/app/ios-preparation/chat/new.tsx), [Suhbat route’i](../src/app/ios-preparation/chat/[conversationId].tsx)
+
+   Tayyorlov iOS ro‘yxat route’i sahifani bir qatorda ulaydi. [Route fayli](../src/app/ios-preparation/chat/index.tsx)
+
+   ```tsx
+   export { ChatListPage as default } from '../../../shared/chat/ChatPages';
+   ```
+
+3. Rol layoutidan tashqaridagi Chat uchun sessiyani yuklaydigan `StandaloneChatLayout`dan foydalaning. Chatga kirish ruxsati rolning o‘zida belgilanadi. Customer Chat hozir rolning bosh sahifasiga qaytaradi. [Standalone layout](../src/app/android-chat/_layout.tsx), [Customer Chat](../src/app/android-customer/chat/_layout.tsx)
+
+### Profil
+
+Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunlik ishga o‘tish uchun `onDailyWork`ni, Admin faol sessiyani tekshirish uchun `isCurrent`ni uzatadi. Qolgan ixtiyoriy parametrlar `ProfileScreenProps`da ko‘rsatilgan. [Tayyorlov iOS](../src/app/ios-preparation/profile.tsx), [Admin Android](../src/admin/AdminProfileRoute.android.tsx), [ProfileScreenProps](../src/shared/profile/ProfileScreen.tsx)
+
+## Tuzatish qayerda qilinadi
+
+| O‘zgarish | Tahrir joyi |
+| --- | --- |
+| Chat sahifalarining umumiy ulanishi va navigatsiyasi | [ChatPages](../src/shared/chat/ChatPages.native.tsx), [Chat navigatsiyasi](../src/shared/chat/chatNavigation.ts) |
+| Suhbatlar ro‘yxati, foydalanuvchi qidiruvi va xabar yuborish | [useChatConversations](../src/shared/chat/useChatConversations.ts), [useChatDirectory](../src/shared/chat/useChatDirectory.ts), [useChatThread](../src/useChatThread.ts) |
+| Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
+| iOS ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.ios.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.ios.tsx), [Suhbat](../src/components/ChatThreadScreen.ios.tsx), [Profil](../src/components/ProfileView.ios.tsx) |
+| Android ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.android.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.android.tsx), [Suhbat](../src/components/ChatThreadScreen.android.tsx), [Profil](../src/components/ProfileView.android.tsx), [Chat stack sarlavhasi](../src/shared/chat/useChatStackOptions.android.ts) |
+| Rolga tegishli ruxsat, navigatsiya yoki amal | Shu rolning route’i yoki rol moduli. Rol sessiya va callbacklarni umumiy sahifaga uzatadi. |
+
+Umumiy tuzatishni katalogdagi modul yoki u ishlatadigan umumiy hook ichida bir marta qiling. Shu manbani ishlatgan barcha rol sahifalari tuzatishni oladi. Platformaga xos ko‘rinish tuzatishi o‘sha platformadagi barcha ishlatilgan joylarga tatbiq etiladi.
+
+## Katalogni yangilash
+
+- Butun route sifatida ishlatiladigan ekranlarni **Sahifalar** bo‘limida yozing. Sahifa ichida qayta ishlatiladigan qismlar uchun **Komponentlar** bo‘limini oching. Expo Router route fayllari `src/app/`da, umumiy sahifalar `src/shared/`da tegishli mavzu papkasida saqlanadi.
+- iOS va Android uchun bir xil eksport nomini ishlating. Ko‘rinish platformaga bog‘liq bo‘lsa, `.ios.tsx` va `.android.tsx` fayllarini bir xil asosiy nom bilan saqlang. Ikkala mobil platformaga umumiy native modul kerak bo‘lsa, `.native.tsx`dan foydalaning. Importda platforma suffiksini yozmang. [Expo Router qo‘llanmasi](https://docs.expo.dev/router/basics/core-concepts/)
+- Har yozuvda eksport nomi, vazifasi, import moduli, platformalari va holatini bering. Majburiy props yoki provider va V4 ichidagi kamida bitta ulanish misolini yozing. Umumiy eksport amaldagi route’da ishlatilganda `Tayyor` deb belgilang.
+- Umumiy UI kodi va ulanish usuli o‘zgarsa, shu katalogdagi yozuvni ham yangilang.
+
+## Tuzilma manbalari
+
+V4’da texnik qo‘llanmalar `docs/` ichida yuritiladi. Masalan, mavjud navigatsiya qo‘llanmasida ulanish va props misollari bor. [V4 RoleDrawer qo‘llanmasi](port/roles/role-drawer.md)
+
+React Native Paper `docs/` katalogini manba kodidan alohida yuritadi. Komponent hujjatida foydalanish misoli va props ro‘yxati beriladi. Storybook’ning React Native qo‘llanmasida komponent yonidagi `.stories.tsx` misollarini topish uchun sozlama ko‘rsatilgan. [React Native Paper repozitori](https://github.com/callstack/react-native-paper), [Paper Banner hujjati](https://oss.callstack.com/react-native-paper/docs/components/Banner), [Storybook sozlamalari](https://storybookjs.github.io/react-native/docs/intro/configuration/)
