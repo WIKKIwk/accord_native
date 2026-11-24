@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "moduleSuffixes": [".ios", ""] },
+  "compilerOptions": { "moduleSuffixes": [".ios", ".native", ""] },
   "exclude": ["node_modules", "dist", "**/*.android.ts", "**/*.android.tsx", "src/app/android-*/**"]
 }

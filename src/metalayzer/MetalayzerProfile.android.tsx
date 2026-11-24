@@ -1,4 +1,4 @@
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { useMetalayzerContext } from './MetalayzerContext';
 import { MetalayzerFrame } from './MetalayzerFrame.android';
 

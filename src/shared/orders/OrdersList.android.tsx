@@ -1,3 +1,4 @@
+import { ORDERS_TAB_BAR_HEIGHT } from './ordersWorkspaceTypes';
 import { Column } from '@expo/ui/jetpack-compose';
 import { Children, cloneElement, isValidElement, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RefreshControl, View, type FlatList } from 'react-native';
@@ -11,7 +12,7 @@ import { useBaseTheme } from '../../components/useBaseTheme';
 import type { OrdersListGeometry, OrdersListProps } from './OrdersList.types';
 
 export function OrdersList<T = never>({ children, footer, rows, renderRow, rowKey, onRefresh, refreshing, refreshEnabled, hideRefreshIndicator,
-  active, pagerGesture, headerOffset, headerHeight, topInset, passthrough, onEndReached, onScrollMetrics, onGeometryChange,
+  active, pagerGesture, headerOffset, headerHeight, topInset, collapsibleHeaderInset = topInset - ORDERS_TAB_BAR_HEIGHT, passthrough, onEndReached, onScrollMetrics, onGeometryChange,
   scrollEnabled, scrollResetKey, scrollEventThrottle, headerFollowsContent, userScrollPagination, keyboardShouldPersistTaps }: OrdersListProps<T>) {
   const [refreshPending, setRefreshPending] = useState(false);
   const [imagesReady, setImagesReady] = useState(false);
@@ -108,7 +109,7 @@ export function OrdersList<T = never>({ children, footer, rows, renderRow, rowKe
       : <BaseHost matchContents={{ vertical: true }} style={{ width: '100%' }}><Column>{element}</Column></BaseHost>}</View>;
   }, [headerItems.length, dataRows, renderRow, imagesReady, passthrough]);
 
-  return <WorkerOrderPalette.Provider value={colors}><GestureDetector gesture={scrollGesture}><Animated.FlatList ref={listRef} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: topInset, minHeight: viewportHeight + Math.max(0, topInset - 48) }} data={data} keyExtractor={keyExtractor}
+  return <WorkerOrderPalette.Provider value={colors}><GestureDetector gesture={scrollGesture}><Animated.FlatList ref={listRef} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: topInset, minHeight: viewportHeight + Math.max(0, collapsibleHeaderInset) }} data={data} keyExtractor={keyExtractor}
     onLayout={event => { const height = event.nativeEvent.layout.height; setViewportHeight(height); viewHeight.set(height);
       if (onGeometryChange) { const next = { ...geometry.current, viewportHeight: height }; geometry.current = next; onGeometryChange(next); } }}
     onEndReached={onEndReached} onEndReachedThreshold={0.5}

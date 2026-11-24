@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { PlatformColor } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { isSessionWitnessCurrent } from '../../../../auth';
-import { ProfileScreen } from '../../../../components/ProfileScreen';
+import { ProfileScreen } from '../../../../shared/profile/ProfileScreen';
 import { useBoyoqchiContext } from '../../../../boyoqchi/BoyoqchiContext';
 import { BoyoqchiMessage } from '../../../../boyoqchi/BoyoqchiMessage';
 import { BOYOQCHI_DEMO_UNAVAILABLE } from '../../../../boyoqchi/returnedPaintDemoGuard';

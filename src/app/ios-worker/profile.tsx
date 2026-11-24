@@ -1,7 +1,7 @@
 import { PlatformColor } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../../components/ProfileScreen';
+import { ProfileScreen } from '../../shared/profile/ProfileScreen';
 import { useWorkerSession } from '../../components/WorkerSession';
 
 export default function IosWorkerProfile() {

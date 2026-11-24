@@ -18,12 +18,16 @@ export type OrdersWorkspaceProps = {
   headerOffset?: SharedValue<number>;
   fontFamily?: string;
   distributeTabs?: boolean;
+  showTabs?: boolean;
+  showProfile?: boolean;
+  syncSearch?: boolean;
   tabPickerStyle?: 'menu' | 'segmented';
   tabPickerLabel?: string;
   swipeEnabled?: boolean;
   search?: string;
   onSearchChange?: (value: string) => void;
   onMenu?: () => void;
+  onBack?: () => void;
   onProfile?: () => void;
   toolbarActions?: ReactNode;
   children: (id: string, pagerGesture?: PanGesture, machinePicker?: ReactNode) => ReactNode;

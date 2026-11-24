@@ -7,6 +7,9 @@
 Import `RoleDrawer` without a platform suffix. Import `useRoleDrawerState` from `src/shared/navigation/roleDrawerContext.ts` and spread its controlled state into the component. Wrap the role's existing navigator, so the drawer also covers its native header and tabs.
 
 ```tsx
+import { RoleDrawer } from '@/shared/navigation/RoleDrawer';
+import { useRoleDrawerState } from '@/shared/navigation/roleDrawerContext';
+
 const drawer = useRoleDrawerState();
 return <RoleDrawer {...drawer}
   title={title}
@@ -28,7 +31,7 @@ return <RoleDrawer {...drawer}
 
 ## Existing consumers
 
-- Both native `WorkerDrawer` adapters retain the original props used by `WorkerScreen` and the native worker layout. Their item configuration lives in `components/workerDrawerModel.ts`.
+- The iOS Worker layout and Android `WorkerScreen` both use [`Drawer`](../../../src/components/Drawer.native.tsx). It supplies the [Worker entries](../../../src/components/workerDrawerModel.ts), assigned Paddon entries and logout confirmation. Each caller handles the destination ID, including `paddons:<apparatusId>`.
 - Both `PreparationDrawer` adapters supply the role's V2 destinations and capability checks. `preparationDrawerModel.ts` holds the common order, icons, active IDs and platform route mappings.
 - The iOS preparation root wraps `NativeTabs`; its home stack uses the shared hamburger button instead of `PreparationMenu`.
 - Android preparation wraps its stack once; `PreparationPage` opens that drawer through the shared context instead of owning a second drawer.

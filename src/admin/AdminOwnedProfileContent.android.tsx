@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { useAdminShellTheme } from './useAdminShellTheme';
 import { localizedGetter } from '../shared/localization';
 import { localeController } from '../shared/localization/runtime';

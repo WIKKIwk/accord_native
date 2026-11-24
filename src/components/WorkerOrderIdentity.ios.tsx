@@ -1,7 +1,7 @@
 import { Button, HStack, RNHostView, Text, VStack } from '@expo/ui/swift-ui';
-import { accessibilityIdentifier, accessibilityLabel, buttonBorderShape, buttonStyle, controlSize, fixedSize, font, foregroundStyle, frame, labelStyle, layoutPriority, lineLimit, monospacedDigit } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityIdentifier, accessibilityLabel, buttonStyle, fixedSize, font, foregroundStyle, frame, layoutPriority, lineLimit, monospacedDigit } from '@expo/ui/swift-ui/modifiers';
 import type { ComponentProps } from 'react';
-import { Platform } from 'react-native';
+import { StandardX } from '../shared/buttons/StandardX.ios';
 import { BaseHost as Host } from './BaseHost';
 import type { WorkerOrderHeader } from './WorkerOrderHeader';
 import { WorkerOrderThumbnail } from './WorkerOrderThumbnail';
@@ -13,7 +13,6 @@ import { WorkerHistoryButton } from './WorkerHistoryButton';
 export function WorkerOrderIdentity({ session, orderId, imageId, code, title, onOpenImage, onClose, onScannedWips }: ComponentProps<typeof WorkerOrderHeader>) {
   const colors = useWorkerColors();
   const { p } = useWorkerOrderText();
-  const glass = parseInt(String(Platform.Version), 10) >= 26;
   return <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
     <HStack spacing={layout.sectionGap} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), fixedSize({ horizontal: false, vertical: true })]}>
       <Button onPress={onOpenImage} modifiers={[buttonStyle('plain'), frame({ width: layout.thumbnailSize, height: layout.thumbnailSize }), accessibilityLabel('Buyurtma rasmini ochish'), accessibilityIdentifier('worker-order-image')]}>
@@ -26,9 +25,7 @@ export function WorkerOrderIdentity({ session, orderId, imageId, code, title, on
         {title ? <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle({ type: 'hierarchical', style: 'secondary' }), lineLimit(2)]}>{title}</Text> : null}
       </VStack>
       {onScannedWips && <WorkerHistoryButton icon="qr" label={p('worker.scanned_wip.title')} onPress={onScannedWips} testID="worker-order-scanned-wips" />}
-      <Button {...(glass ? { role: 'close' as const } : { label: 'Yopish', systemImage: 'xmark' as const })} onPress={onClose}
-        modifiers={[buttonStyle(glass ? 'glass' : 'bordered'), buttonBorderShape('circle'), controlSize('large'), frame({ width: layout.iconSize, height: layout.iconSize }), labelStyle('iconOnly'),
-          accessibilityLabel('Yopish'), accessibilityIdentifier('worker-order-close')]} />
+      <StandardX onPress={onClose} label="Yopish" testID="worker-order-close" size={layout.iconSize} inSwiftUIHost />
     </HStack>
   </Host>;
 }

@@ -36,7 +36,6 @@ function functions(sourceName, names, context) {
 test('dismissed scanner handoff opens the order and preserves its normalized QR', () => {
   const opened = [], hidden = [];
   const h = functions('WorkerScreen.tsx', ['finishQrScan'], {
-    pendingQrSwitch: { current: null }, windowScope: 'window', captureSessionWitness: () => ({}), session: {}, sessionReadScope: () => 'scope',
     setMachineId: () => {}, setScannerOpen: value => hidden.push(value), openOrder: target => opened.push(target) });
   h.finishQrScan('apparatus', 'order', '00001');
   assert.deepEqual(hidden, [false]);
@@ -62,7 +61,7 @@ test('order dismissal replays QR only after a confirmed stop, with a fresh read 
     sessionReadScope: () => 'scope', isSessionWitnessCurrent: () => valid, queueRef: { current: { machines: [{ id: 'apparatus' }], snapshot: {} } }, p: key => key,
     workerFabQrReads: (_s, _a, _get, current) => ({ current }), prepareWorkerFabQr: async (_s, _a, qr) => { reads.push(qr); await new Promise(resolve => { release = resolve; }); return { orderId: 'target', switching: false }; },
     workerFabErrorText: error => error.message, finishQrScan: (...args) => opened.push(args), setAlert: value => alerts.push(value) });
-  const pending = committed => ({ apparatusId: 'apparatus', qr: '00001', scope: 'scope', window: 'window', witness: {}, committed });
+  const pending = committed => ({ target: { apparatusId: 'apparatus' }, qr: '00001', scope: 'scope', window: 'window', witness: {}, committed });
   pendingQrSwitch.current = pending(false); h.finishQrOrderDismissal(); assert.deepEqual(reads, []);
   pendingQrSwitch.current = pending(true); h.finishQrOrderDismissal(); assert.deepEqual(opened, []); assert.deepEqual(reads, ['00001']);
   release(); await new Promise(setImmediate); assert.deepEqual(opened, [['apparatus', 'target', '00001', false]]);

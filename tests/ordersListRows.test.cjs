@@ -44,6 +44,7 @@ function android() {
     },
   };
   const { OrdersList } = load('OrdersList.android.tsx', {
+    './ordersWorkspaceTypes': load('ordersWorkspaceTypes.ts', {}),
     'react/jsx-runtime': jsx, react,
     '../../components/BaseHost.android': { BaseHost: 'Host' }, '../../components/useBaseTheme': { useBaseTheme: () => ({ colors: {} }) },
     '@expo/ui/jetpack-compose': { Column: 'Column', Host: 'Host', useMaterialColors: () => ({}) },

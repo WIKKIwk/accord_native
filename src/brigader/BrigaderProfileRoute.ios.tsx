@@ -4,7 +4,7 @@ import { PlatformColor, StyleSheet, View } from 'react-native';
 import { useAdminShell } from '../admin/AdminShellContext';
 import { AdminShellBodyFrame } from '../admin/AdminShellBodyFrame';
 import { adminActivityBackLabel } from '../admin/adminActivityBackLabel';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { useBaseTheme } from '../components/useBaseTheme';
 import { appRoutes } from '../shared/appRoutes';
 import { localizedGetter } from '../shared/localization';

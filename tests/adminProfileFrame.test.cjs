@@ -13,7 +13,7 @@ const mocks = { './AdminTopBar.android': require('./support/adminChrome.cjs'), r
   'expo-symbols': { SymbolView: 'SymbolView' }, 'expo-router': { Stack: { Screen: 'Stack.Screen' }, Redirect: 'Redirect' },
   'react-native': { Platform: { OS: 'android' }, View: 'View', StyleSheet: { create: value => value }, BackHandler: { addEventListener: () => ({ remove() {} }) } },
   'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 24 }) },
-  '../components/BaseHost.android': { BaseHost: 'BaseHost' }, '../components/BaseHost.ios': { BaseHost: 'BaseHost' }, '../components/ProfileScreen': { ProfileScreen: 'GenuineProfileScreen' },
+  '../components/BaseHost.android': { BaseHost: 'BaseHost' }, '../components/BaseHost.ios': { BaseHost: 'BaseHost' }, '../shared/profile/ProfileScreen': { ProfileScreen: 'GenuineProfileScreen' },
   '../components/useBaseTheme': { useBaseTheme: () => ({ colors }) }, './AdminTypography.android': { AdminText: 'Text' },
   '../shared/localization': s.l10n, '../shared/localization/runtime': { localeController: { locale: 'uz', addListener() {} } }, './AdminShellBodyFrame': frame.frameModule(colors),
 };

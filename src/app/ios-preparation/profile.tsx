@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import { PlatformColor } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ProfileScreen } from '../../components/ProfileScreen';
+import { ProfileScreen } from '../../shared/profile/ProfileScreen';
 import { usePreparationContext } from '../../preparation/PreparationContext';
 export default function PreparationProfile() {
   const { session, onLogout } = usePreparationContext();

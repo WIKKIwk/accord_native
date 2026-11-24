@@ -54,13 +54,18 @@ test('preparation provides its real machine tabs without inheriting worker compl
 
 for (const platform of ['ios', 'android']) {
   test(`${platform}: chat pages consume arbitrary role sessions and scoped conversation metadata`, () => {
-    const closes = [];
+    const closes = [], transitions = [];
     let canGoBack = true;
+    const basePath = '/any-role/chat';
     const session = { imageCacheScope: 'preparation-account', token: 'example' };
     const peer = { role: 'customer', ref: 'customer-id', displayName: 'Customer' };
     const nav = { openDirectory() {}, openConversation() {}, replaceConversation() {} };
-    const api = load(`shared/chat/ChatPages.${platform}.tsx`, {
-      'expo-router': { useLocalSearchParams: () => ({ conversationId: 'conversation', title: 'Fallback title' }), useFocusEffect: () => {},
+    const stackOptions = load(`shared/chat/useChatStackOptions${platform === 'android' ? '.android' : ''}.ts`, {
+      '@expo/ui/jetpack-compose': { useMaterialColors: () => ({ surfaceContainerLow: '#eee', onSurface: '#111' }) },
+    });
+    const api = load('shared/chat/ChatPages.native.tsx', {
+      'expo-router': { Stack: Object.assign(() => null, { Screen: () => null }), usePathname: () => `${basePath}/new`,
+        useLocalSearchParams: () => ({ conversationId: 'conversation', title: 'Fallback title' }), useFocusEffect: () => {},
         router: { canGoBack: () => canGoBack, back: () => closes.push('back'), replace: value => closes.push(value) } },
       react: { useCallback: callback => callback },
       '@expo/ui/jetpack-compose': { useMaterialColors: () => ({}) },
@@ -70,22 +75,32 @@ for (const platform of ['ios', 'android']) {
       '../../components/ChatThreadScreen': { ChatThreadScreen: 'Thread' },
       '../../components/ChatMetadata': { useChatMetadata: () => ({ conversations: new Map([['conversation', { title: 'Actual title', peer }]]), remember() {} }) },
       '../../components/WorkerSecurity': {},
-      './ChatRouteContext': { useChatRoute: () => ({ session, navigation: nav, basePath: '/any-role/chat' }) },
+      './ChatRouteContext': { useChatRoute: () => ({ session, navigation: nav, basePath, onClosingChange: value => transitions.push(value) }) },
+      './useChatStackOptions': stackOptions,
     });
     assert.equal(api.ChatListPage().props.session, session);
     assert.equal(api.ChatListPage().props.navigation, nav);
-    assert.equal(api.ChatDirectoryPage().props.onOpenConversation, nav.replaceConversation);
-    if (platform === 'ios') {
-      api.ChatDirectoryPage().props.onClose();
-      canGoBack = false;
-      api.ChatDirectoryPage().props.onClose();
-      assert.deepEqual(closes, ['back', '/any-role/chat']);
-    }
+    const directory = api.ChatDirectoryPage();
+    assert.equal(directory.props.onOpenConversation, nav.replaceConversation);
+    directory.props.onClose();
+    canGoBack = false;
+    directory.props.onClose();
+    assert.deepEqual(closes, ['back', basePath]);
     const thread = api.ChatThreadPage();
     assert.equal(thread.props.session, session);
     assert.equal(thread.props.peer, peer);
     assert.equal(thread.props.title, 'Actual title');
     assert.equal(thread.key, 'preparation-account:conversation');
+
+    const stack = api.ChatRouteStack();
+    const [listRoute, directoryRoute, threadRoute] = stack.props.children;
+    assert.equal(listRoute.props.options?.headerShown, platform === 'android' ? false : undefined);
+    assert.equal(stack.props.screenOptions?.headerStyle.backgroundColor, platform === 'android' ? '#eee' : undefined);
+    directoryRoute.props.listeners.transitionStart({ data: { closing: true } });
+    directoryRoute.props.listeners.gestureCancel();
+    threadRoute.props.listeners.transitionStart({ data: { closing: true } });
+    listRoute.props.listeners.focus();
+    assert.deepEqual(transitions, [true, false, true, false]);
   });
 }
 

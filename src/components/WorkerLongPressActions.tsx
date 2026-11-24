@@ -13,7 +13,7 @@ import { WorkerAlert } from './WorkerAlert';
 import type { WorkerAlertData } from './workerDialogTypes';
 import { WorkerIconButton } from './WorkerIconButton';
 import type { WorkerSheetIcon } from './WorkerSheetButton';
-import { WorkerOrderButton as WorkerSheetButton } from './WorkerOrderControls';
+import { StandardButton } from '../shared/buttons/StandardButton';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { sessionReadScope } from '../sessionReadScope';
 
@@ -30,7 +30,7 @@ const icons: Record<WorkerMenuAction, WorkerSheetIcon> = {
   finish: { android: 'logout', ios: 'rectangle.portrait.and.arrow.right' }, reopen: { android: 'colorize', ios: 'eyedropper' },
   resume: { android: 'play_arrow', ios: 'play.fill' }, detach_roll: { android: 'unarchive', ios: 'archivebox' },
 };
-const actionTints: Record<WorkerMenuAction, ComponentProps<typeof WorkerSheetButton>['orderAction']> = {
+const actionTints: Record<WorkerMenuAction, ComponentProps<typeof StandardButton>['orderAction']> = {
   temporary_pause: 'pause', re_pause: 'pause', cancel_start: 'pause', detach_roll: 'pause',
   finish: 'complete', reclose: 'complete', astatka: 'report', resume: 'resume', reopen: 'start',
 };
@@ -96,7 +96,7 @@ export function WorkerLongPressActions({ session, apparatusId, operation, order,
     });
   }
   const actionButton = (action: WorkerMenuAction, variant: 'filled' | 'outlined' = 'outlined') =>
-    <WorkerSheetButton key={action} label={action === 'cancel_start' ? p('worker.cancel_start.action') : p(labels[action])} orderAction={actionTints[action]} variant={variant} icon={icons[action]} height={actionHeight} onPress={() => choose(action)} />;
+    <StandardButton key={action} label={action === 'cancel_start' ? p('worker.cancel_start.action') : p(labels[action])} orderAction={actionTints[action]} variant={variant} icon={icons[action]} height={actionHeight} onPress={() => choose(action)} />;
 
   return <View style={[styles.content, Platform.OS === 'ios' && iosStyles.content]}>
     {Platform.OS === 'ios' && <View style={styles.header}>
@@ -109,7 +109,7 @@ export function WorkerLongPressActions({ session, apparatusId, operation, order,
     {reactivation && <>
       <Text style={titleStyle}>{reactivation.identity}</Text>
       {!reactivation.target && <Text style={bodyStyle}>{p(workerReactivationDenialKey(reactivation.reason))}</Text>}
-      <WorkerSheetButton label={p(reactivation.actionKey)} variant="filled" orderAction="resume"
+      <StandardButton label={p(reactivation.actionKey)} variant="filled" orderAction="resume"
         icon={{ android: 'restart_alt', ios: 'arrow.counterclockwise' }} height={actionHeight} disabled={!reactivation.target} onPress={confirmReactivation} />
       {!reactivation.target && ['final_stage_closed', 'order_closed'].includes(reactivation.reason) && <Host matchContents={{ vertical: true }} style={styles.host}><Button label={p('worker.reactivate.reason_details')} variant="text" onPress={() => setAlert({ title: p(reactivation.actionKey), message: p(workerReactivationDenialKey(reactivation.reason)), confirmLabel: p('worker.action.close') })} /></Host>}
     </>}
@@ -117,15 +117,15 @@ export function WorkerLongPressActions({ session, apparatusId, operation, order,
     {menu?.kind === 'handoff' && <>
       <Text style={titleStyle}>{p('worker.handoff.title')}</Text>
       <Text style={bodyStyle}>{p('worker.handoff.description')}</Text>
-      <WorkerSheetButton label={p('worker.handoff.continue')} orderAction="resume" variant="filled" icon={icons.resume} height={actionHeight} onPress={() => choose('resume')} />
-      <WorkerSheetButton label={p('worker.handoff.detach')} orderAction="pause" icon={icons.detach_roll} height={actionHeight} onPress={() => choose('detach_roll')} />
+      <StandardButton label={p('worker.handoff.continue')} orderAction="resume" variant="filled" icon={icons.resume} height={actionHeight} onPress={() => choose('resume')} />
+      <StandardButton label={p('worker.handoff.detach')} orderAction="pause" icon={icons.detach_roll} height={actionHeight} onPress={() => choose('detach_roll')} />
       {menu.actions.includes('astatka') && actionButton('astatka')}
     </>}
     {menu?.kind === 'report' && <>
       <Text style={titleStyle}>{p(operation === 'cut' ? 'worker.rezka.astatka.title' : 'worker.laminatsiya.astatka.title')}</Text>
       <Text style={bodyStyle}>{p(operation === 'laminate' ? 'worker.lamination_astatka.description' : 'worker.finish.description')}</Text>
       {menu.actions.filter(action => ['cancel_start', 'temporary_pause', 're_pause', 'reclose'].includes(action)).map(action => actionButton(action))}
-      <WorkerSheetButton label={p(menu.actions.includes('reclose') ? 'worker.action.complete' : operation === 'cut' ? 'worker.rezka.astatka.title' : 'worker.laminatsiya.astatka.title')}
+      <StandardButton label={p(menu.actions.includes('reclose') ? 'worker.action.complete' : operation === 'cut' ? 'worker.rezka.astatka.title' : 'worker.laminatsiya.astatka.title')}
         orderAction={menu.actions.includes('reclose') ? 'complete' : 'report'} variant="filled" icon={icons.finish} height={actionHeight} onPress={() => choose('finish')} />
     </>}
     {menu?.kind === 'bosma' && <>

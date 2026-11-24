@@ -112,7 +112,7 @@ test('profile keeps original ownership for edit/logout and refuses a missing des
     react, 'expo-router': { Redirect: 'Redirect', Stack: { Screen: 'Stack.Screen' }, router: { canGoBack: () => canGoBack,
       back: () => navigation.push('back'), replace: value => navigation.push(value) } },
     'react-native': { View: 'View', StyleSheet: { create: value => value }, PlatformColor: value => value }, '../admin/AdminShellContext': { useAdminShell: () => shell },
-    '../admin/AdminShellBodyFrame': { AdminShellBodyFrame: 'BodyFrame' }, '../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
+    '../admin/AdminShellBodyFrame': { AdminShellBodyFrame: 'BodyFrame' }, '../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' },
     '../admin/adminActivityBackLabel': { adminActivityBackLabel: () => 'Orqaga' },
     '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerHigh: 'surface' } }) },
     '../shared/appRoutes': { appRoutes: r }, '../shared/localization': localization, '../shared/localization/runtime': runtime,

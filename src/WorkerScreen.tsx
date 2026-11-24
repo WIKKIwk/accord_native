@@ -1,3 +1,4 @@
+import { useRoleDrawerState } from './shared/navigation/roleDrawerContext';
 import { workerPaddonListRoute } from './workerPaddonNavigation';
 import { ListItem, Spacer } from '@expo/ui';
 import { useFonts } from 'expo-font';
@@ -5,7 +6,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { router, useFocusEffect, useIsFocused, type Href } from 'expo-router';
 import { Platform, StyleSheet, ToastAndroid, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSharedValue } from 'react-native-reanimated';
 import { activeSessionToken, captureSessionWitness, isSessionWitnessCurrent, type Session, type SessionWitness } from './auth';
 import { prepareWorkerFabQr, workerFabErrorText } from './workerFabQr';
 import { workerFabQrReads } from './workerFabQrReads';
@@ -24,21 +24,22 @@ import { prepareWorkerLongPress, type WorkerPreparedActionSheet } from './worker
 import { workerLongPressFeedback } from './workerLongPressFeedback';
 import { MobileApiException } from './shared/mobileApiException';
 import { WorkerControlException } from './workerControlsApi';
-import { WorkerDrawer } from './components/WorkerDrawer';
-import { WorkerTabs } from './components/WorkerTabs';
+import { Drawer } from './components/Drawer';
+import { getWorkerTabs } from './components/workerTabModel';
+import { FilteredList } from './shared/lists/FilteredList';
 import { WorkerBottomBar } from './components/WorkerBottomBar';
 import { WorkerFab } from './components/WorkerFab';
 import { useWorkerPaddonNavigation } from './components/useWorkerPaddonNavigation';
 import { WorkerQrScanner } from './components/WorkerQrScanner';
 import { WorkerWorkInstructions } from './components/WorkerWorkInstructions';
-import { ProfileScreen } from './components/ProfileScreen';
+import { ProfileScreen } from './shared/profile/ProfileScreen';
 import { DailyWorkScreen } from './components/DailyWorkScreen';
 import { WorkerDailyPage } from './components/WorkerDailyPage';
 import { WorkerPaddonPage } from './components/WorkerPaddonPage';
 import { WorkerOrderListItem } from './components/WorkerOrderListItem';
 import { useWorkerColors } from './components/useWorkerColors';
 import { WorkerSearchQueueList } from './components/WorkerSearchQueueList';
-import { WorkerQueueFilter } from './components/WorkerQueueFilter';
+import { workerQueueLimitFilter } from './components/workerQueueFilterProps';
 import { WorkerOrderSheet } from './components/WorkerOrderSheet';
 import { WorkerOrderDetails, WorkerOrderFreezeDetails } from './components/WorkerOrderDetails';
 import { WorkerWipHistory, WorkerWipHistorySheet, type WorkerWipHistorySheetHandle } from './components/WorkerWipHistory';
@@ -56,7 +57,8 @@ import { workerQueueLimitLabels } from './workerQueuePresentation';
 import { WorkerInventoryScreen } from './components/WorkerInventoryScreen';
 
 type Props = { renderPrimaryAction?: (onScan: () => void) => ReactNode; onSelectDestination?: (id:string) => boolean; initialQr?:string; session: Session; onLogout: () => void; nativeNavigation?: boolean; onNavigate?: (id: 'profile' | 'chat' | 'daily') => void; onOpenDrawer?: () => void };
-type ActiveOrder = { apparatusId: string; orderId: string; preview?: QueueOrder; readOnly?: boolean; requireFreshDetail?: boolean; initialAction?: 'complete' | 'astatka' | 'resume' | 'detach_roll'; initialScanQr?: string; initialSwitchQr?: string; presentationId?: number; onClose?: () => void };
+type ActiveOrder = { apparatusId: string; orderId: string; preview?: QueueOrder; readOnly?: boolean; requireFreshDetail?: boolean; initialAction?: 'complete' | 'astatka' | 'resume' | 'detach_roll'; initialScanQr?: string; initialSwitchQr?: string; presentationId?: number; onClose?: () => void; onDismissStart?: () => void };
+type QueuedOrder = { target: ActiveOrder; machine: string; window: string; readScope: string; witness: SessionWitness | null };
 type ActionScope = { window: string; scope: string; readScope: string; witness: SessionWitness | null };
 type ActionOrder = { apparatusId: string; order: QueueOrder; completed: boolean; prepared: WorkerPreparedActionSheet; presentationId?: number; onChoose: (action: WorkerActionChoice) => void };
 
@@ -74,9 +76,6 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   };
   const queueStatusLabel = (order: QueueOrder) => queueStateLabels[order.cardTone] ?? queueStateLabels[order.state] ?? queueStateLabels.pending;
   const synchronizationError = p('worker.error.sync');
-  const headerOffset = useSharedValue(0);
-  const headerHeight = useSharedValue(70);
-  const [headerSize, setHeaderSize] = useState(70);
   const [orderFontLoaded] = useFonts({
     'GoogleSans-Regular': require('../assets/fonts/GoogleSans-Regular.ttf'),
     'GoogleSans-Medium': require('../assets/fonts/GoogleSans-Medium.ttf'),
@@ -95,6 +94,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const historySheet = useRef<WorkerWipHistorySheetHandle>(null);
   const [actionOrder, setActionOrder] = useState<ActionOrder | null>(null);
   const sheetPresentation = useRef(new WorkerSheetPresentation());
+  const closingDetail = useRef<{ next?: QueuedOrder } | null>(null);
   const [historyPresentation, setHistoryPresentation] = useState<number | null>(null);
   const orderRoute = useNativeSheet();
   const historyRoute = useNativeSheet();
@@ -108,9 +108,9 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const nativeActions = useRef<ActionOrder | null>(null);
   const [section, setSection] = useState<'home' | 'profile' | 'daily' | 'instructions' | 'paddons' | 'inventory'>('home');
   const [paddonApparatus, setPaddonApparatus] = useState('');
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRoleDrawerState();
   const [scannerOpen, setScannerOpen] = useState(false);
-  const pendingQrSwitch = useRef<{ apparatusId: string; qr: string; scope: string; window: string; witness: SessionWitness | null; committed: boolean } | null>(null);
+  const pendingQrSwitch = useRef<{ target: ActiveOrder; qr: string; scope: string; window: string; witness: SessionWitness | null; committed: boolean } | null>(null);
   const qrLocation = useRef({ machine: '', window: '' });
   const [navBarHeight, setNavBarHeight] = useState(80);
   const insets = useSafeAreaInsets();
@@ -163,21 +163,19 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     void loadQueueLimit(session).then(limit => { if (mounted) setQueueLimit(limit); }).catch(() => {}).finally(() => { if (mounted) setLimitReady(true); });
     return () => { mounted = false; };
   }, [session]);
-  useEffect(() => {
-    if (section !== 'home') headerOffset.set(0);
-  }, [section, headerOffset]);
   const latestReload = useRef(reload);
   useEffect(() => { latestReload.current = reload; }, [reload]);
   useLayoutEffect(() => { pageNavigation.current = { select: selectDestination, scan: openScanner }; });
   const onWritePending = useCallback((pending: boolean) => queueState.controller.setWritePending(pending), [queueState.controller]);
   const readScope = sessionReadScope(session), previousReadScope = useRef(readScope);
   useLayoutEffect(() => () => cancelActionOpening(),
-    [session, readScope, windowScope, machineId, section, scannerOpen, drawerOpen, cancelActionOpening]);
+    [session, readScope, windowScope, machineId, section, scannerOpen, drawer.visible, cancelActionOpening]);
   useEffect(() => {
     if (previousReadScope.current === readScope) return;
     previousReadScope.current = readScope;
     setActiveOrder(null); setActionOrder(null); setScannerOpen(false);
     nativeOrder.current = null; nativeActions.current = null;
+    closingDetail.current = null;
     sheetPresentation.current.reset(); setHistoryPresentation(null);
     orderRoute.close(); actionsRoute.close(); historyRoute.close();
     dailyDestination.current = null; dailyRoute.close();
@@ -195,7 +193,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
       order={target.preview} queueCursor={cursor} queueWindow={windowScope} onClose={onClose} />;
     return <OrderScreen key={`${target.apparatusId}:${target.orderId}`} session={session} apparatusId={target.apparatusId} orderId={target.orderId} preview={target.preview}
       initialScanQr={target.initialScanQr} initialSwitchQr={target.initialSwitchQr}
-      onSwitchCommitted={() => { const pending = pendingQrSwitch.current; if (pending && isSessionWitnessCurrent(pending.witness)) pending.committed = true; }}
+      onSwitchCommitted={() => { const pending = pendingQrSwitch.current; if (pending?.target === target && isSessionWitnessCurrent(pending.witness)) pending.committed = true; }}
       queueCursor={cursor} busyOrderTitle={workerOrderBusyTitle(renderQueue, target.apparatusId, target.orderId)}
       apparatusCatalog={renderQueue?.catalog} apparatus={renderQueue?.machines.find(machine => machine.id === target.apparatusId)} initialAction={target.initialAction} queueWindow={windowScope}
       onWritePending={onWritePending} onNotice={setOrderNotice} onClose={onClose} onChanged={() => { void latestReload.current(); }} />;
@@ -203,9 +201,20 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   useEffect(() => {
     if (nativeOrder.current) orderRoute.update(renderOrderRoute(nativeOrder.current, orderRoute.close, queue));
   }, [queue, orderRoute, renderOrderRoute]);
+  function trackQrSwitch(target: ActiveOrder) {
+    const qr = target.initialSwitchQr;
+    pendingQrSwitch.current = qr ? { target, qr, scope: sessionReadScope(session), window: windowScope,
+      witness: captureSessionWitness(session), committed: false } : null;
+  }
   function openOrder(target: ActiveOrder) {
     if (actionOpening.current) return;
-    if (Platform.OS !== 'android' && sheetPresentation.current.isOpen()) return;
+    if (Platform.OS !== 'android' && sheetPresentation.current.isOpen()) {
+      // A tap during the detail's closing animation belongs to the next presentation.
+      if (closingDetail.current) closingDetail.current.next = {
+        target, ...qrLocation.current, readScope: sessionReadScope(session), witness: captureSessionWitness(session),
+      };
+      return;
+    }
     if (workerOrderIsFrozen(queueRef.current?.snapshot, target.orderId)) {
       setOrderNotice('Buyurtma muzlatilgan. Adminga xabar bering.');
       return;
@@ -213,11 +222,16 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     if (Platform.OS !== 'android') {
       const presentationId = sheetPresentation.current.open();
       if (presentationId === null) return;
-      setActiveOrder({ ...target, presentationId, onClose: () => closeOrder(presentationId) });
+      const detail = { ...target, presentationId, onClose: () => closeOrder(presentationId), onDismissStart: () => {
+        if (sheetPresentation.current.isCurrent(presentationId)) closingDetail.current ??= {};
+      } };
+      trackQrSwitch(detail);
+      setActiveOrder(detail);
       return;
     }
     if (orderRoute.isOpen()) return;
     preflightCheck.current++;
+    trackQrSwitch(target);
     nativeOrder.current = target;
     setNativeOverlayOpen(true);
     orderRoute.open(renderOrderRoute(target, orderRoute.close, queueRef.current), { onDismiss: () => {
@@ -229,8 +243,14 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   }
   function closeOrder(presentationId: number) {
     if (!sheetPresentation.current.dismiss(presentationId)) return;
+    const next = closingDetail.current?.next;
+    closingDetail.current = null;
     setActiveOrder(current => current?.presentationId === presentationId ? null : current);
-    finishQrOrderDismissal();
+    if (next) {
+      pendingQrSwitch.current = null;
+      if (screenMounted.current && isSessionWitnessCurrent(next.witness) && next.readScope === previousReadScope.current &&
+          next.machine === qrLocation.current.machine && next.window === qrLocation.current.window) openOrder(next.target);
+    } else finishQrOrderDismissal(() => sheetPresentation.current.isLastDismissed(presentationId));
   }
   function openHistory(order: CompletedOrder) {
     if (actionOpening.current) return;
@@ -276,11 +296,10 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const canWorkMachine = (id: string) => canWorkOnApparatus(queue?.machines.find(machine => machine.id === id), session.assigned_apparatus);
   const scannerMachineId = selectedMachine && canWorkMachine(selectedMachine.id) ? selectedMachine.id : '';
   const paddonMachine = workerPaddonApparatus(queue?.machines ?? [], machineId, session.assigned_apparatus);
-  const cutVisible = pageFocused && section === 'home' && queueState.synchronized && loadedScope === windowScope && !drawerOpen && !scannerOpen && !activeOrder && !actionOrder && !nativeOverlayOpen;
+  const cutVisible = pageFocused && section === 'home' && queueState.synchronized && loadedScope === windowScope && !drawer.visible && !scannerOpen && !activeOrder && !actionOrder && !nativeOverlayOpen;
   const cutBusyChanged = useCallback(() => { preflightCheck.current++; }, []);
   function finishQrScan(apparatusId: string, orderId: string, qr: string, switching = false) {
     const target: ActiveOrder = { apparatusId, orderId, ...(switching ? { initialSwitchQr: qr } : { initialScanQr: qr }) };
-    pendingQrSwitch.current = switching ? { apparatusId, qr, scope: sessionReadScope(session), window: windowScope, witness: captureSessionWitness(session), committed: false } : null;
     setMachineId(apparatusId);
     setScannerOpen(false);
     openOrder(target);
@@ -295,14 +314,15 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     void prepareWorkerFabQr(session,selectedMachine,initialQr.trim(),reads,p,id => (queueRef.current?.catalog ?? []).find(item => item.id === id)?.name ?? id).then(target => { if (reads.current()) finishQrScan(selectedMachine.id,target.orderId,initialQr.trim(),target.switching); }).catch(error => { if (reads.current()) setAlert({ title:p('worker.qr.guidance.title'),message:workerFabErrorText(error,p),confirmLabel:p('worker.action.close') }); });
   } }; });
   useEffect(() => { initialScan.current.run(); },[initialQr,pageFocused,queueState.synchronized,selectedMachine]);
-  function finishQrOrderDismissal() {
+  function finishQrOrderDismissal(canReplay = () => true) {
     const pending = pendingQrSwitch.current;
     pendingQrSwitch.current = null;
     if (!pending?.committed) return;
-    const current = () => screenMounted.current && isSessionWitnessCurrent(pending.witness) &&
-      pending.scope === sessionReadScope(session) && qrLocation.current.machine === pending.apparatusId && qrLocation.current.window === pending.window;
+    const apparatusId = pending.target.apparatusId;
+    const current = () => canReplay() && screenMounted.current && isSessionWitnessCurrent(pending.witness) &&
+      pending.scope === sessionReadScope(session) && qrLocation.current.machine === apparatusId && qrLocation.current.window === pending.window;
     if (!current()) return;
-    const apparatus = queueRef.current?.machines.find(machine => machine.id === pending.apparatusId);
+    const apparatus = queueRef.current?.machines.find(machine => machine.id === apparatusId);
     if (!apparatus) return;
     const reads = workerFabQrReads(session, apparatus.id, () => queueRef.current?.snapshot ?? null, current);
     void prepareWorkerFabQr(session, apparatus, pending.qr, reads, p, id => (queueRef.current?.catalog ?? queueRef.current?.machines)?.find(machine => machine.id === id)?.name ?? id)
@@ -523,31 +543,35 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     if (action.confirmation) setAlert({ ...action.confirmation, onConfirm: () => { void run(); } });
     else void run();
   }
-  const openDrawer = onOpenDrawer ?? (() => setDrawerOpen(true));
+  const openDrawer = onOpenDrawer ?? drawer.onOpen;
   const cutActions = paddonMachine && section === 'home' ? <WorkerCutToolbarActions /> : undefined;
-  const header = <View onLayout={event => {
-    const height = event.nativeEvent.layout.height;
-    if (height > 0) { headerHeight.set(height); setHeaderSize(height); }
-  }}>
-    <WorkerSearchHeader key={readScope} input={searchInput} onMenu={openDrawer} onProfile={() => selectDestination('profile')}
-      actions={Platform.OS === 'android' ? cutActions : undefined} />
-  </View>;
+  const header = <WorkerSearchHeader key={readScope} input={searchInput} onMenu={openDrawer} onProfile={() => selectDestination('profile')}
+    actions={Platform.OS === 'android' ? cutActions : undefined} />;
+  const limitFilter = workerQueueLimitFilter({ labels: workerQueueLimitLabels(locale, QUEUE_LIMITS), value: queueLimit, enabled: limitReady,
+    loading: !!queue && loading && loadedScope !== windowScope, onChange: limit => {
+      if (limit === queueLimit) return;
+      setQueueLimit(limit);
+      void saveQueueLimit(session, limit).catch(() => {});
+    } });
   const content = (
     <WorkerCutControls session={session} apparatus={paddonMachine?.id ?? ''} visible={cutVisible}
       revision={JSON.stringify([queue?.snapshot.epoch, queue?.snapshot.rev, queue?.snapshot.scope])} onBusyChange={cutBusyChanged}>
     <SafeAreaView edges={nativeNavigation ? [] : Platform.OS === 'android' || Platform.OS === 'ios' ? ['top', 'left', 'right'] : undefined} style={[styles.safe, { backgroundColor: colors.background }]}>
-      {!nativeNavigation && section !== 'daily' && section !== 'instructions' && section !== 'paddons' && section !== 'inventory' && (Platform.OS !== 'android' || section === 'profile') ? header : null}
+      {!nativeNavigation && section === 'profile' ? header : null}
       {section === 'inventory' ? <WorkerInventoryScreen session={session} onBack={() => setSection('home')} /> : section === 'paddons' ? <WorkerPaddons key={paddonApparatus} session={session} apparatus={paddonApparatus} onBack={() => setSection('home')} onSelect={selectDestination} /> : section === 'instructions' ? <WorkerWorkInstructions session={session} onBack={() => setSection('home')} /> : section === 'profile' ? <ProfileScreen session={session} onLogout={onLogout} onDailyWork={() => selectDestination('daily')} /> : section === 'daily'
-        ? <DailyWorkScreen session={session} onOpenDrawer={openDrawer} onBack={() => setSection('home')} /> : <>
-      <WorkerTabs key={readScope} session={session} machines={queue?.machines ?? []} selected={machineId} onSelect={setMachineId} loading={loading && !queue} header={Platform.OS === 'android' ? header : undefined} headerOffset={headerOffset} fontFamily={orderHeadlineFontFamily} search={searchScope} onSearchChange={searchInput.change} onMenu={openDrawer} onProfile={() => selectDestination('profile')}
-        toolbarActions={cutActions} completedLabel={p('worker.queue.tab.completed')} title={t('Buyurtmalar')} searchPlaceholder={p('worker.queue.search.open')}>
-        {(tabId, pagerGesture, machinePicker) => {
+        ? <DailyWorkScreen session={session} onOpenDrawer={openDrawer} onBack={() => setSection('home')} /> :
+      <FilteredList key={readScope} session={session} title={Platform.OS === 'ios' ? t('Buyurtmalar') : undefined}
+        search={searchScope} syncSearch={false} searchPlaceholder={p('worker.queue.search.open')} onSearchChange={searchInput.change}
+        onMenu={openDrawer} onProfile={() => selectDestination('profile')} toolbarActions={cutActions} headerContent={header}
+        tabs={{ items: getWorkerTabs(queue?.machines ?? [], p('worker.queue.tab.completed')), selectedId: machineId, onSelect: setMachineId, label: 'Apparat' }}
+        filters={[limitFilter]} screenActive={pageFocused} loading={loading && !queue} fontFamily={orderHeadlineFontFamily}
+        onRefresh={queueState.controller.refreshAll} renderList={({ tabId, layout, filters }) => {
           const pageMachine = queue?.machines.find(machine => machine.id === tabId);
           const canWork = canWorkMachine(tabId);
           const pageOrders = queue?.orders[tabId] ?? [];
-          const pageActive = pageFocused && tabId === (machineId || 'completed');
+          const pageActive = layout.active;
           const rows: readonly QueueOrder[] = tabId === 'completed' ? completed : pageOrders;
-          return <WorkerSearchQueueList key={tabId} active={pageActive} pagerGesture={pagerGesture} headerOffset={headerOffset} headerHeight={headerHeight} topInset={headerSize + 48} onRefresh={queueState.controller.refreshAll}
+          return <WorkerSearchQueueList key={tabId} {...layout}
             input={searchInput} sourceQuery={sourceQuery} serverQuery={searchScope} serverReady={queueState.synchronized && loadedScope === windowScope}
             limit={queueLimit} loading={loading} previewAllowed={!workerQueueReadAuthorizationError(queueState.error)} filterServerRows={tabId === 'completed'}
             searchText={order => [order.code, order.title, order.customer].join(' ')}
@@ -576,27 +600,21 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
                 onLongPress={canWork ? () => openOrderActions(tabId, row, false) : undefined}
                 onPress={() => openOrder({ apparatusId: tabId, orderId: row.id, preview: row, readOnly: !canWork, requireFreshDetail: preview })} />;
             }}>
-          <WorkerQueueFilter key="queue-filter" machinePicker={machinePicker} labels={workerQueueLimitLabels(locale, QUEUE_LIMITS)} value={queueLimit} enabled={limitReady} loading={!!queue && loading && loadedScope !== windowScope} backgroundColor={colors.surface} onChange={limit => {
-            if (limit === queueLimit) return;
-            setQueueLimit(limit);
-            void saveQueueLimit(session, limit).catch(() => {});
-          }} />
+          {filters}
           <WorkerQueueConnectionProgress active={loading || retryingQueue} />
           {error ? <ListItem supportingText={error} onPress={() => { void reload(true); }}>{p('worker.action.retry')}</ListItem> : null}
           {queue && !queue.machines.length ? <ListItem>{p('worker.queue.empty.apparatus')}</ListItem> : null}
           {Platform.OS !== 'android' && tabId !== 'completed' && canWork ? <ListItem>{p('worker.queue.your.apparatus')}</ListItem> : null}
           </WorkerSearchQueueList>;
-        }}
-      </WorkerTabs>
-      </>}
+        }} />}
       {!nativeNavigation && section !== 'paddons' && section !== 'inventory' && <View onLayout={event => setNavBarHeight(event.nativeEvent.layout.height)}>
         <WorkerBottomBar active={section} onSelect={selectDestination} onScan={openScanner} />
       </View>}
       {section !== 'daily' && section !== 'instructions' && section !== 'paddons' && section !== 'inventory' ? (renderPrimaryAction ? renderPrimaryAction(openScanner) : <WorkerFab onSelect={selectDestination} onScan={openScanner} showPaddons={showPaddons} bottomOffset={nativeNavigation ? 88 : navBarHeight + insets.bottom + 16} />) : null}
-      {activeOrder ? <WorkerOrderSheet key={activeOrder.presentationId} onClose={activeOrder.onClose!}>
+      {activeOrder ? <WorkerOrderSheet key={activeOrder.presentationId} onClose={activeOrder.onClose!} onDismissStart={activeOrder.onDismissStart}>
         {renderOrderRoute(activeOrder, activeOrder.onClose!, queue)}
       </WorkerOrderSheet> : null}
-      {Platform.OS !== 'android' && <WorkerWipHistorySheet key={readScope} ref={historySheet} session={session} presentationId={historyPresentation ?? undefined} onDismiss={() => {
+      {Platform.OS !== 'android' && <WorkerWipHistorySheet key={`history:${readScope}`} ref={historySheet} session={session} presentationId={historyPresentation ?? undefined} onDismiss={() => {
         const id = historyPresentation;
         if (id === null || !sheetPresentation.current.dismiss(id)) return;
         setHistoryPresentation(null);
@@ -617,7 +635,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
     </WorkerCutControls>
   );
   if (nativeNavigation) return content;
-  return <WorkerDrawer visible={drawerOpen} onOpen={() => setDrawerOpen(true)} onClose={() => setDrawerOpen(false)} onSelect={selectDestination} displayName={String(session.profile.display_name ?? '')} canTransfer={workerInventoryVisible(session)} showDailyWork={workerDailyWorkVisible(session)} paddons={paddonDestinations} active={section === 'home' ? 'queue' : section === 'inventory' ? 'transfer' : section}>{content}</WorkerDrawer>;
+  return <Drawer {...drawer} onSelect={selectDestination} displayName={String(session.profile.display_name ?? '')} canTransfer={workerInventoryVisible(session)} showDailyWork={workerDailyWorkVisible(session)} paddons={paddonDestinations} active={section === 'home' ? 'queue' : section === 'inventory' ? 'transfer' : section}>{content}</Drawer>;
 }
 const styles = StyleSheet.create({
   safe: { flex: 1 },

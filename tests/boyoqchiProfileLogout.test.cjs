@@ -131,12 +131,12 @@ test('shared ProfileScreen forwards the opt-in without changing the default', ()
   const mocks = {
     react, 'expo-document-picker': {}, 'expo-image-picker': {}, 'expo-router': { useFocusEffect() {} },
     'react-native': { Alert: { alert() {} }, AppState: { addEventListener: () => ({ remove() {} }) }, Platform: { OS: 'ios' } },
-    '../auth': { activeSessionToken: () => null },
-    '../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => ({}) },
-    '../shared/localization/runtime': { localeController: { locale: 'uz', addListener() {} } },
-    '../shared/profileAvatarRuntime': { cachedProfileAvatar: () => null }, './ProfileView': { ProfileView: 'ProfileView' },
+    '../../auth': { activeSessionToken: () => null },
+    '../../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => ({}) },
+    '../localization/runtime': { localeController: { locale: 'uz', addListener() {} } },
+    '../profileAvatarRuntime': { cachedProfileAvatar: () => null }, '../../components/ProfileView': { ProfileView: 'ProfileView' },
   };
-  const { ProfileScreen } = load('components/ProfileScreen.tsx', mocks), onLogout = () => {};
+  const { ProfileScreen } = load('shared/profile/ProfileScreen.tsx', mocks), onLogout = () => {};
   for (const value of [undefined, false, true]) {
     const registerSettingsOpener = value === false ? () => () => {} : undefined;
     const wrapper = ProfileScreen({ session: { imageCacheScope: 'scope', profile: {} }, onLogout, showDirectLogout: value, registerSettingsOpener });

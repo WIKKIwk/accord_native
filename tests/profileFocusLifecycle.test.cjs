@@ -14,15 +14,15 @@ test('retained Profile screens refresh on focus and resume only while visible', 
     'react-native': { Platform: { OS: 'android' }, Alert: { alert() {} }, AppState: { addEventListener: (_name, callback) => {
       listeners.add(callback); return { remove: () => listeners.delete(callback) };
     } } },
-    '../auth': { activeSessionToken: () => 'token' },
-    '../profileAvatarUpload': { AvatarUploadError: class extends Error {} },
-    '../profileModel': { initialProfileSnapshot: session => ({ profile: session.profile }), profileSnapshotFromResponse: session => ({ profile: session.profile }) },
-    '../profileNameUpdate': {}, '../profileApi': { profile: async () => { reads++; return {}; } },
-    '../shared/profileEditing': {}, '../shared/profileAvatarRuntime': { cachedProfileAvatar: () => null, ensureProfileAvatar: async () => null, refreshProfileAvatar: async () => null },
-    '../shared/profileSessionGuard': { isProfileSessionCurrent: () => true }, '../shared/localization': {},
-    '../shared/localization/runtime': { localeController: { locale: 'uz', addListener() {} } }, './ProfileView': { ProfileView: 'ProfileView' },
+    '../../auth': { activeSessionToken: () => 'token' },
+    '../../profileAvatarUpload': { AvatarUploadError: class extends Error {} },
+    '../../profileModel': { initialProfileSnapshot: session => ({ profile: session.profile }), profileSnapshotFromResponse: session => ({ profile: session.profile }) },
+    '../../profileNameUpdate': {}, '../../profileApi': { profile: async () => { reads++; return {}; } },
+    '../profileEditing': {}, '../profileAvatarRuntime': { cachedProfileAvatar: () => null, ensureProfileAvatar: async () => null, refreshProfileAvatar: async () => null },
+    '../profileSessionGuard': { isProfileSessionCurrent: () => true }, '../localization': {},
+    '../localization/runtime': { localeController: { locale: 'uz', addListener() {} } }, '../../components/ProfileView': { ProfileView: 'ProfileView' },
   };
-  const filename = path.resolve(__dirname, '../src/components/ProfileScreen.tsx'), mod = new Module(filename, module);
+  const filename = path.resolve(__dirname, '../src/shared/profile/ProfileScreen.tsx'), mod = new Module(filename, module);
   mod.filename = filename; mod.paths = module.paths; mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, filename);
   const wrapper = mod.exports.ProfileScreen({ session: { imageCacheScope: 'account', profile: {} }, onLogout() {} });

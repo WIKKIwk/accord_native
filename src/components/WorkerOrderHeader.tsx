@@ -1,3 +1,4 @@
+import { StandardX } from '../shared/buttons/StandardX';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -26,7 +27,7 @@ export function WorkerOrderHeader({ session, orderId, imageId, code, title, onOp
       {title ? <Text numberOfLines={2} style={[styles.label, { color: colors.muted }]}>{title}</Text> : null}
     </View>
     {onScannedWips && <WorkerIconButton icon="scannedWips" label={p('worker.scanned_wip.title')} onPress={onScannedWips} size={48} tonal />}
-    <WorkerIconButton icon="close" label="Yopish" onPress={onClose} tonal />
+    <StandardX label="Yopish" onPress={onClose} tonal />
   </View>;
 }
 
@@ -38,7 +39,7 @@ export function WorkerOrderImage({ session, orderId, imageId, onClose }: Identit
   return <View style={[styles.viewer, { backgroundColor: colors.field }]}>
     <View style={styles.imageHeader}>
       <Text style={[styles.code, { color: colors.text }]}>Buyurtma rasmi</Text>
-      <WorkerIconButton icon="close" label="Rasmni yopish" onPress={onClose} tonal />
+      <StandardX label="Rasmni yopish" onPress={onClose} tonal />
     </View>
     {token && url.protocol === 'https:' && url.origin === session.baseUrl && !failed
       ? <Image source={{ uri: url.toString(), headers: { Authorization: `Bearer ${token}` },

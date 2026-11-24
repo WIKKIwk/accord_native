@@ -159,5 +159,5 @@ function nodes(tree, predicate) {
   return [...(predicate(tree) ? [tree] : []), ...nodes(tree.props?.children, predicate)];
 }
 function main(tree) { return nodes(tree, node => node.type === 'ScrollView')[0]; }
-const buttons = tree => nodes(main(tree), node => node.type?.name === 'NativeButton' || node.type === 'WorkerPreflightButton');
+const buttons = tree => nodes(main(tree), node => node.type?.name === 'NativeButton' || node.type === 'StandardButton');
 module.exports = { harness, nodes, main, buttons, load, card, blocking, reclose, row, merge, fab, rules, presentation, api, instructions };

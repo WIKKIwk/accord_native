@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import { RoleHeaderButton } from '../shared/navigation/RoleHeaderButton';
 import { BaseHost as Host } from './BaseHost';
-import { ProfileScreen } from './ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { useAccountAccess, type AccountAccessProps } from './useAccountAccess';
 import { useBaseTheme } from './useBaseTheme';
 

@@ -4,7 +4,7 @@ import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { uiText } from '../shared/localization';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import { useRoleDrawer } from '../shared/navigation/roleDrawerContext';

@@ -1,6 +1,6 @@
 import type { RoleDrawerItem, RoleDrawerProps } from '../shared/navigation/roleDrawerModel';
 
-export type WorkerDrawerProps = Pick<RoleDrawerProps, 'visible' | 'onOpen' | 'onClose' | 'onSelect' | 'children'> & {
+export type DrawerProps = Pick<RoleDrawerProps, 'visible' | 'onOpen' | 'onClose' | 'onSelect' | 'children'> & {
   displayName: string;
   canTransfer?: boolean;
   showDailyWork?: boolean;

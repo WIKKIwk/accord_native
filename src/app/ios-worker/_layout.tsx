@@ -1,8 +1,10 @@
+import { workerPaddonListRoute } from '../../workerPaddonNavigation';
+import { useRoleDrawerState } from '../../shared/navigation/roleDrawerContext';
 import { DarkTheme, DefaultTheme, Redirect, router, ThemeProvider, usePathname, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, useColorScheme, View } from 'react-native';
 import { loadSession, logout, type Session } from '../../auth';
-import { WorkerDrawer } from '../../components/WorkerDrawer';
+import { Drawer } from '../../components/Drawer';
 import { WorkerSessionContext } from '../../components/WorkerSession';
 import { WorkerSecurityProvider } from '../../components/WorkerSecurity';
 import { clearAppLock } from '../../appLock';
@@ -14,7 +16,7 @@ export default function IosWorkerLayout() {
   const { t } = useWorkerOrderText();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [signingOut, setSigningOut] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRoleDrawerState();
   const [chatClosing, setChatClosing] = useState(false);
   const colorScheme = useColorScheme();
   const pathname = usePathname();
@@ -33,6 +35,7 @@ export default function IosWorkerLayout() {
     void Promise.all([logout(session).catch(() => {}), clearAppLock(session).catch(() => {})]).finally(() => setSession(null));
   };
   const selectDestination = (id: string) => {
+    if (id.startsWith('paddons:')) { router.push(workerPaddonListRoute(id.slice(8))); return; }
     if (id === 'queue') { router.navigate('/ios-worker'); return; }
     if (id === 'daily') { router.navigate('/ios-worker/daily'); return; }
     if (id === 'instructions') { router.navigate('/ios-worker/instructions' as Href); return; }
@@ -41,11 +44,11 @@ export default function IosWorkerLayout() {
     if (id === 'logout') { onLogout(); return; }
   };
 
-  return <WorkerSessionContext.Provider value={{ session, onLogout, onOpenDrawer: () => setDrawerOpen(true), setChatClosing }}>
+  return <WorkerSessionContext.Provider value={{ session, onLogout, onOpenDrawer: drawer.onOpen, setChatClosing }}>
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <WorkerSecurityProvider key={session.imageCacheScope} session={session} onLogout={onLogout}>
       <View style={{ flex: 1 }}>
-        <WorkerDrawer visible={drawerOpen} onOpen={() => setDrawerOpen(true)} onClose={() => setDrawerOpen(false)} onSelect={selectDestination}
+        <Drawer {...drawer} onSelect={selectDestination}
           displayName={String(session.profile.display_name ?? '')} canTransfer={workerInventoryVisible(session)} showDailyWork={workerDailyWorkVisible(session)}
           active={pathname === '/ios-worker/profile' ? 'profile' : pathname === '/ios-worker' ? 'queue' : pathname === '/ios-worker/daily' ? 'daily' : pathname === '/ios-worker/inventory' ? 'transfer' : ''}>
           <RoleTabs hidden={pathname === '/ios-worker/inventory' || pathname.startsWith('/ios-worker/chat/') && !chatClosing}
@@ -54,7 +57,7 @@ export default function IosWorkerLayout() {
               { name: 'chat', label: t('Chat'), icon: roleTabIcons.chat },
               { name: 'profile', label: t('Profil'), icon: roleTabIcons.profile },
             ]} />
-        </WorkerDrawer>
+        </Drawer>
       </View>
       </WorkerSecurityProvider>
     </ThemeProvider>

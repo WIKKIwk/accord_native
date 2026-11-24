@@ -24,17 +24,19 @@ function nodes(node, predicate) {
 
 test('worker FAB and navigation retain their destinations when using shared controls', () => {
   const calls = [];
-  const { WorkerFab } = load('components/WorkerFab.android.tsx', {
-    './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
-    '../shared/navigation/RoleFab.android': { RoleFab: 'RoleFab' },
+  const { Fab } = load('shared/buttons/Fab.android.tsx', {
+    react: { useMemo: fn => fn() }, '../navigation/RoleFab.android': { RoleFab: 'RoleFab' },
   });
-  const fab = WorkerFab({ onScan: () => calls.push('scan'), onSelect: id => calls.push(id), showPaddons: true, bottomOffset: 120 });
+  const { WorkerFab } = load('components/WorkerFab.tsx', { '../shared/buttons': { Fab }, './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) } });
+  const element = WorkerFab({ onScan: () => calls.push('scan'), onSelect: id => calls.push(id), bottomOffset: 120, showPaddons: true });
+  const fab = element.type(element.props);
   assert.equal(fab.type, 'RoleFab');
+  assert.deepEqual(fab.props.actions.map(action => [action.icon, action.width]), [['qr_code_scanner', 246], ['today', 188], ['inventory_2', 164]]);
   assert.deepEqual(fab.props.actions.map(action => action.id), ['scan', 'daily', 'paddons']);
   assert.equal(fab.props.testIDPrefix, 'worker-fab');
   assert.equal(fab.props.bottomOffset, 120);
-  fab.props.onSelect('scan'); fab.props.onSelect('daily');
-  assert.deepEqual(calls, ['scan', 'daily']);
+  for (const action of fab.props.actions) fab.props.onSelect(action.id);
+  assert.deepEqual(calls, ['scan', 'daily', 'paddons']);
 
   const { WorkerBottomBar } = load('components/WorkerBottomBar.android.tsx', {
     './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
@@ -50,16 +52,20 @@ test('worker FAB and navigation retain their destinations when using shared cont
 
 for (const platform of ['android', 'ios']) test(`${platform} worker FAB exposes Paddons only for an eligible worker`, () => {
   const calls = [];
-  const { WorkerFab } = load(`components/WorkerFab.${platform}.tsx`, {
+  const { Fab } = load(`shared/buttons/Fab.${platform}.tsx`, {
+    react: { useMemo: fn => fn() },
     './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
-    '../shared/navigation/RoleFab.android': { RoleFab: 'RoleFab' },
+    '../navigation/RoleFab.android': { RoleFab: 'RoleFab' },
     '@expo/ui/community/menu': { MenuView: 'MenuView' },
     'expo-symbols': { SymbolView: 'SymbolView' },
     'react-native': { View: 'View', PlatformColor: value => value, StyleSheet: { absoluteFill: {}, create: value => value } },
   });
+  const { WorkerFab } = load('components/WorkerFab.tsx', { '../shared/buttons': { Fab },
+    './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) } });
   const render = showPaddons => {
     const tree = WorkerFab({ showPaddons, onScan: () => calls.push('scan'), onSelect: id => calls.push(id) });
-    return platform === 'android' ? tree : nodes(tree, node => node.type === 'MenuView')[0];
+    const menu = tree.type(tree.props);
+    return platform === 'android' ? menu : nodes(menu.type(menu.props), node => node.type === 'MenuView')[0];
   };
   const press = (menu, id) => platform === 'android' ? menu.props.onSelect(id) : menu.props.onPressAction({ nativeEvent: { event: id } });
   let menu = render(false);

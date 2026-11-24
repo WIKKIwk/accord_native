@@ -87,10 +87,11 @@ test('iOS picker makes each full-width choice, including its trailing space, int
 });
 
 test('iOS queue connects the worker action inside its existing native toolbar and keeps profile', () => {
-  const native = new Proxy({}, { get: (_, key) => key === 'Toolbar' ? { Content: 'ToolbarContent' } : key === 'useNativeState' ? value => value : key });
+  const query = { value: 'film', get() { return this.value; }, set(value) { this.value = value; } };
+  const native = new Proxy({}, { get: (_, key) => key === 'Toolbar' ? { Content: 'ToolbarContent' } : key === 'useNativeState' ? () => query : key });
   const modifiers = new Proxy({}, { get: (_, key) => (...args) => ({ kind: key, args }) });
   const { OrdersWorkspace } = compile('shared/orders/OrdersWorkspace.ios.tsx', {
-    'react/jsx-runtime': jsx, '@expo/ui/swift-ui': native, '@expo/ui/swift-ui/modifiers': modifiers,
+    'react/jsx-runtime': jsx, react: { useEffect: effect => effect() }, '@expo/ui/swift-ui': native, '@expo/ui/swift-ui/modifiers': modifiers,
     'expo-router': { Stack: { Screen: 'Screen' } }, 'react-native': { ActivityIndicator: 'Spinner', PlatformColor: value => value, View: 'View', StyleSheet: { create: value => value } },
     '../../components/WorkerProfileButton.ios': { WorkerProfileButton: 'Profile' }, './ordersWorkspaceTypes': { visibleOrdersTabs: rows => rows } });
   const props = { session: {}, tabs: [{ id: 'cut', name: 'Rezka' }], selected: 'cut', onSelect() {}, children: () => jsx.jsx('Queue', {}) };
@@ -98,4 +99,8 @@ test('iOS queue connects the worker action inside its existing native toolbar an
   assert.deepEqual(nodes(withAction, 'ToolbarItem').filter(node => node.props.placement === 'topBarTrailing').map(node => node.props.children.type), ['PaddonAction', 'Profile']);
   const ordinary = OrdersWorkspace(props);
   assert.deepEqual(nodes(ordinary, 'ToolbarItem').filter(node => node.props.placement === 'topBarTrailing').map(node => node.props.children.type), ['Profile']);
+  OrdersWorkspace({ ...props, search: '', syncSearch: false });
+  assert.equal(query.value, 'film');
+  OrdersWorkspace({ ...props, search: '', syncSearch: true });
+  assert.equal(query.value, '');
 });

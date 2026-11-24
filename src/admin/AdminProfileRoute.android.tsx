@@ -1,7 +1,7 @@
 import { Redirect, router, type Href } from 'expo-router';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { useAdminShellTheme } from './useAdminShellTheme';
 import { appRoutes } from '../shared/appRoutes';
 import { localizedGetter } from '../shared/localization';

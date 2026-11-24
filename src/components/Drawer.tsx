@@ -26,7 +26,7 @@ const destinations: Destination[] = [
   { id: 'profile', label: 'Profil', symbol: { ios: 'person', android: 'person', web: 'person' } },
 ];
 
-export function WorkerDrawer({ visible, onClose, onSelect, displayName, canTransfer = false, children }: Props) {
+export function Drawer({ visible, onClose, onSelect, displayName, canTransfer = false, children }: Props) {
   const inset = useSafeAreaInsets();
   const [slide] = useState(() => new Animated.Value(-272));
   useEffect(() => {

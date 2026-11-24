@@ -87,7 +87,7 @@ function routeFixture(platform, params = {}) {
     '@expo/ui/jetpack-compose': { useMaterialColors: () => ({ surfaceContainerLow: 'bg', secondaryContainer: 'secondary', onSecondaryContainer: 'fg' }) },
     'expo-symbols': { SymbolView: 'SymbolView' }, 'react-native': { PlatformColor: value => value, Pressable: 'Pressable', View: 'View' },
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 1 }) },
-    '../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' }, '../shared/localization': { uiText: text => text },
+    '../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' }, '../shared/localization': { uiText: text => text },
     '../shared/navigation/RoleDrawerButton': { RoleDrawerButton: 'RoleDrawerButton' },
     '../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' },
     '../shared/navigation/roleDrawerContext': { useRoleDrawer: () => ({ open: () => calls.push('drawer') }) },

@@ -1,6 +1,6 @@
 import { PlatformColor } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../../components/ProfileScreen';
+import { ProfileScreen } from '../../shared/profile/ProfileScreen';
 import { useMetalayzerContext } from '../../metalayzer/MetalayzerContext';
 
 export default function Profile() {

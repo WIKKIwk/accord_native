@@ -11,6 +11,8 @@ export class WorkerSheetPresentation {
 
   isCurrent(id: number): boolean { return this.current === id; }
 
+  isLastDismissed(id: number): boolean { return this.current === null && this.sequence === id; }
+
   isOpen(): boolean { return this.current !== null; }
 
   dismiss(id: number): boolean {

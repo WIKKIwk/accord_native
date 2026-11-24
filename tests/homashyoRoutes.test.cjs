@@ -203,7 +203,7 @@ test('both profile routes reuse the shared Profile without a worker daily-work c
   const context = { session: { profile: { role: 'homashyo_rezkachi' } }, onLogout() {} }, ProfileScreen = () => null, guard = () => true;
   for (const platform of ['ios', 'android']) {
     const mocks = { 'react/jsx-runtime': jsx, 'react-native': { PlatformColor: value => value },
-      'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' }, '../components/ProfileScreen': { ProfileScreen },
+      'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' }, '../shared/profile/ProfileScreen': { ProfileScreen },
       '../preparation/PreparationUI.android': { usePreparationText: () => value => value }, '../preparation/PreparationUI': { usePreparationText: () => value => value },
       './useRawSplitProfileGuard': { useRawSplitProfileGuard: () => guard }, './RawSplitContext': { useRawSplitContext: () => context },
       './RawSplitFrame.android': { RawSplitFrame: 'RawSplitFrame' } };

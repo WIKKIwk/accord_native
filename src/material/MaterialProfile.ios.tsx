@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { PlatformColor } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { useMaterialContext } from './MaterialContext';
 import { materialProfileCurrent } from './materialProfileGuard';
 export function MaterialProfile() {

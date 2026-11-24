@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { QolipPageHeaderProvider } from './QolipPageHeaderContext';
 import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { Platform } from 'react-native';
-import { ProfileScreen } from '../components/ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { extensionText, localizedGetter } from '../shared/localization';
 import { QolipPage } from './QolipPage';
 import { QolipHomeScreen } from './QolipHomeScreen';

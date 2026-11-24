@@ -1,5 +1,7 @@
 # Accord Mobile V4 component catalog
 
+For the public imports, platform behavior, and usage examples for shared pages, buttons, drawers, and filtered lists, see the [V4 UI reuse guide](../ui-catalog.md).
+
 ## Reference implementations
 
 - **Worker is V2 Aparatchi.** V2 `/apparatus-queue` builds `AdminProductionMapOrdersScreen(workerMode: true, readOnly: true)`. V4 maps that home to `/ios-worker` on iOS and the inline `WorkerScreen` branch of the root route on Android. V4's `rezka_master` has separate role routes which also reuse the Worker screen. `../accord_mobile_v2/lib/src/app/app_router_AppRouter_resplit_class_AppRouter_resplit2_static_methods_01.dart:404` · `src/shared/appRoutes.ts:720` · `src/shared/appRoutes.ts:732` · `src/app/index.tsx:37` · `src/app/ios-worker/(home)/index.tsx:7` · `src/app/ios-rezka/(home)/index.tsx:6`. 

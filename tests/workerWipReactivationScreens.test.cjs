@@ -131,7 +131,7 @@ function completedMenu(completed = true, platform = 'ios') {
       workerReactivationDenialKey: reason => `worker.reactivate.reason.${reason}`,
       runWorkerWipReactivation: async (_session, candidate, current) => { assert.equal(candidate, review); if (!current()) return { attempted: false, succeeded: false, reason: '' }; h.writes++; return { attempted: true, succeeded: true, reason: '' }; } },
     './useWorkerColors': { useWorkerColors: () => ({}) }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p }) },
-    './workerSheetContext': { WorkerSheetCloseContext: {} }, './WorkerAlert': { WorkerAlert: 'Alert' }, './WorkerIconButton': { WorkerIconButton: 'Icon' }, './WorkerOrderControls': { WorkerOrderButton: 'Action' },
+    './workerSheetContext': { WorkerSheetCloseContext: {} }, './WorkerAlert': { WorkerAlert: 'Alert' }, './WorkerIconButton': { WorkerIconButton: 'Icon' }, '../shared/buttons/StandardButton': { StandardButton: 'Action' },
   };
   mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, file);
@@ -169,6 +169,20 @@ test('Android long-press actions use full-size buttons across worker menus and r
     const button = nodes(h.render(), node => node.type === 'Action')[0];
     assert.equal(button.props.height, 56);
     button.props.onPress(); assert.equal(h.choices.length, 1); assert.equal(h.closes, 1);
+  } finally { h.unmount(); }
+});
+
+for (const platform of ['ios', 'android']) test(`${platform}: a running print order presents its three prepared actions`, () => {
+  const h = completedMenu(false, platform);
+  try {
+    h.props.prepared.menu.actions = ['temporary_pause', 'astatka', 'finish'];
+    const buttons = nodes(h.render(), node => node.type === 'Action');
+    assert.deepEqual(buttons.map(button => [button.props.label, button.props.orderAction]), [
+      ['worker.temporary_pause.action', 'pause'], ['worker.bosma.astatka.title', 'report'], ['worker.finish.title', 'complete'],
+    ]);
+    assert.ok(buttons.every(button => button.props.height === (platform === 'android' ? 56 : undefined)));
+    buttons[1].props.onPress();
+    assert.deepEqual(h.choices, ['astatka']); assert.equal(h.closes, 1);
   } finally { h.unmount(); }
 });
 

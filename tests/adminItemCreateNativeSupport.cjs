@@ -63,6 +63,7 @@ function leaf(kind, platform, fixture = catalogModel(), options = {}, r = base.r
       useAnimatedScrollHandler: events => events, useAnimatedReaction() {}, scrollTo() {} };
     mocks['../components/WorkerQueueCard.android'] = { WorkerQueueCard: 'WorkerQueueCard' };
     mocks['../shared/orders/OrdersList'] = base.compile(path.resolve(__dirname, '../src/shared/orders/OrdersList.android.tsx'), {
+      './ordersWorkspaceTypes': base.compile(path.resolve(__dirname, '../src/shared/orders/ordersWorkspaceTypes.ts'), {}),
       ...mocks, react: { ...react, Children: { toArray: elements => [elements].flat(Infinity).filter(Boolean) }, isValidElement: node => !!node?.type },
       'react-native-gesture-handler': { GestureDetector: 'GestureDetector', useNativeGesture: () => undefined },
       'react-native-worklets': { scheduleOnRN: (callback, args) => callback(args) },

@@ -298,7 +298,7 @@ for (const platform of ['ios', 'android']) test(`${platform} profile requires wi
     const mocks = { react, 'expo-router': { Redirect: 'Redirect', Stack: { Screen: 'Stack.Screen' }, router: { canGoBack: () => false, replace() {}, back() {} } },
       'expo-symbols': { SymbolView: 'SymbolView' }, '@expo/ui/jetpack-compose': { useMaterialColors: () => ({ surfaceContainerLow: 'bg' }) },
       'react-native': native, 'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 0 }) },
-      '../components/ProfileScreen': { ProfileScreen: 'ProfileScreen' }, '../shared/appRoutes': routes,
+      '../shared/profile/ProfileScreen': { ProfileScreen: 'ProfileScreen' }, '../shared/appRoutes': routes,
       '../shared/localization': { localizedGetter: key => key }, '../shared/localization/runtime': { localeController: { locale: 'en', addListener() {} } },
       '../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' }, './adminActivityBackLabel': { adminActivityBackLabel: () => 'Back' },
       '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerHigh: 'bg' } }) }, './AdminProfileHeader.android': { AdminProfileHeader: 'AdminProfileHeader' },

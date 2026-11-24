@@ -119,13 +119,13 @@ test('V2 scope or owner invalidation cannot publish a completed GET', async () =
   await tick(); h.scope('other-account'); pending.resolve({ epoch: 'epoch', rev: 2 }); await rejected;
 });
 
-const { harness, nodes, main } = require('./support/workerOrderScreen.cjs');
+const { buttons, harness, nodes, main } = require('./support/workerOrderScreen.cjs');
 const wait = () => new Promise(resolve => setTimeout(resolve, 5));
 for (const platform of ['ios', 'android']) test(`${platform}: a write receipt blocks unversioned and older controls until matching authority arrives`, () => {
   const h = harness(platform, { states: { pendingControlReceipt: { epoch: 'epoch', rev: 7 } },
     controlState: { epoch: '', rev: null }, control: { state: 'pending', allowed_actions: ['start'] },
     interaction: { mode: 'fresh_start', blocking_reason_code: '', material_intake_allowed: false } });
-  const controls = () => nodes(main(h.render()), node => node.type?.name === 'NativeButton' && node.props.label === h.p('worker.action.start'));
+  const controls = () => buttons(h.render()).filter(node => node.props.label === h.p('worker.action.start'));
   assert.equal(controls().length, 0);
   const install = state => h.values.set('bootstrap', { ...h.bootstrap, control_state: { ...h.bootstrap.control_state, ...state } });
   install({ epoch: 'epoch', rev: 6 }); assert.equal(controls().length, 0);
@@ -174,7 +174,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: fresh live cursors
     h.render();
     h.effects.find(effect => /recovery\.invalidate\(busy\)/.test(effect.toString()))();
   };
-  const labels = () => nodes(main(h.render()), node => node.type?.name === 'NativeButton').map(node => node.props.label);
+  const labels = () => buttons(h.render()).map(node => node.props.label);
   try {
     refreshFromCursor(); await wait();
     assert.ok(labels().includes(h.p('worker.action.complete')));
@@ -265,7 +265,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: closing a sheet ca
     runPreflight: () => mutation.promise });
   h.props.onWritePending = pending => notifications.push(pending);
   const tree = h.render();
-  nodes(main(tree), node => (node.type?.name === 'NativeButton' || node.type === 'WorkerPreflightButton') && node.props.label === 'Rang chiqdi')[0].props.onPress();
+  buttons(tree).find(node => node.props.label === 'Rang chiqdi').props.onPress();
   assert.deepEqual(notifications, [true]);
   const close = h.effects.find(effect => /mounted\.current = true/.test(effect.toString()) && /reportDismissed/.test(effect.toString()))(); close();
   assert.deepEqual(notifications, [true], 'Unmount cannot certify the pre-mutation snapshot');

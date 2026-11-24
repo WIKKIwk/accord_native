@@ -188,12 +188,19 @@ function workerScreenHarness(platform, nativeNavigation = true) {
     if (type === 'WorkerWipHistorySheet' && props?.ref) props.ref.current = { open: (...args) => historyOpened.push(args) };
     return { type, props: props ?? {}, key };
   };
+  const queueLimits = load('workerQueueLimit', { 'expo-secure-store': {}, 'react-native': {} });
   const mocks = {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': { Platform: { OS: platform }, View: 'View', Modal: 'Modal', StyleSheet: { create: value => value } },
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     'expo-font': { useFonts: () => [true] }, 'expo-router': { useIsFocused: () => preparation.focused !== false, router: { push: route => routes.push(route) }, useFocusEffect: effect => { preparation.blur = effect(); } },
     'react-native-reanimated': { useSharedValue: () => ({ set() {} }) },
+    './shared/navigation/roleDrawerContext': { useRoleDrawerState() {
+      const [visible, setVisible] = react.useState(false);
+      return { visible, onOpen: () => setVisible(true), onClose: () => setVisible(false) };
+    } },
+    './components/workerTabModel': load('components/workerTabModel'),
+    './components/workerQueueFilterProps': load('components/workerQueueFilterProps', { '../workerQueueLimit': queueLimits }),
     './components/useWorkerQueue': { useWorkerQueue: () => queueState },
     './components/useWorkerSearchInput': { useWorkerSearchInput: () => {
       const [query, change] = react.useState('');
@@ -218,7 +225,7 @@ function workerScreenHarness(platform, nativeNavigation = true) {
     './components/useWorkerOrderText': { useWorkerOrderText: () => ({ p: value => locale === 'uz' ? value : `${locale}:${value}`, t: value => value, locale }) },
     './components/useWorkerPeremotka': { useWorkerPeremotka: () => ({ state: { phase: 'closed' }, controller: {} }) },
     './components/useWorkerActivePaddon': { useWorkerActivePaddon: () => ({ state: { busy: false }, controller: {}, notice: '' }) },
-    './workerQueueLimit': { DEFAULT_QUEUE_LIMIT: 10, loadQueueLimit: async () => 10, saveQueueLimit: async () => {} },
+    './workerQueueLimit': { ...queueLimits, loadQueueLimit: async () => 10, saveQueueLimit: async () => {} },
     './workerQueuePresentation': { workerQueueLimitLabels: () => ({ title: 'Ko‘rsatish', all: 'Barchasi', counts: {} }) },
     './workerPaddonNavigation': load('workerPaddonNavigation'),
     './workerNavigation': { workerDailyWorkVisible: () => true, workerInventoryVisible: actor => actor.capabilities.includes('inventory.movement.manage') },
@@ -242,11 +249,15 @@ function nodes(tree, type, result = []) {
   if (tree.type === type) result.push(tree);
   nodes(tree.props?.children, type, result); return result;
 }
+function queuePage(tree, tabId) {
+  const { renderList, tabs, screenActive } = nodes(tree, 'FilteredList')[0].props;
+  return renderList({ tabId, layout: { active: screenActive && tabs.selectedId === tabId }, filters: [] });
+}
 for (const platform of ['ios', 'android']) test(`${platform}: a 1000-order queue creates rows only when the native list requests them`, () => {
   const x = workerScreenHarness(platform), original = x.queueState.queue.orders[station][0];
   const rows = Array.from({ length: 1000 }, (_, index) => ({ ...original, id: `order-${index}`, code: String(index) }));
   x.queueState.queue.orders[station] = rows;
-  const tree = x.render(), list = nodes(tree, 'WorkerTabs')[0].props.children(station);
+  const tree = x.render(), list = queuePage(tree, station);
   assert.equal(list.props.rows, rows, 'pass the unchanged model array to native virtualization');
   assert.equal(x.rowElements, 0, 'neither WorkerScreen nor its tab callback should construct all row elements');
   assert.equal(nodes(list, 'WorkerOrderListItem').length, 0);
@@ -262,7 +273,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: worker FAB uses as
   assert.equal(x.preparation.paddonOwner, x.session);
   x.preparation.paddonOptions = [{ id: 'paddons:another-cut' }];
   tree = x.render();
-  assert.equal(nodes(tree, 'WorkerTabs')[0].props.selected, station);
+  assert.equal(nodes(tree, 'FilteredList')[0].props.tabs.selectedId, station);
   assert.equal(nodes(tree, 'WorkerFab')[0].props.showPaddons, true);
   x.preparation.paddonOptions = [];
   assert.equal(nodes(x.render(), 'WorkerFab')[0].props.showPaddons, false);
@@ -273,34 +284,34 @@ for (const platform of ['ios', 'android']) test(`${platform}: FAB scanner overla
   const queueBefore = x.queueState.queue;
   nodes(tree, 'WorkerFab')[0].props.onScan(); tree = x.render();
   const scanner = nodes(tree, 'WorkerQrScanner')[0];
-  assert.ok(scanner); assert.equal(nodes(tree, 'WorkerTabs').length, 1); assert.equal(nodes(tree, 'Modal').length, 0);
+  assert.ok(scanner); assert.equal(nodes(tree, 'FilteredList').length, 1); assert.equal(nodes(tree, 'Modal').length, 0);
   assert.deepEqual(x.routes, []); assert.equal(scanner.props.current(), true);
   scanner.props.onClose(); tree = x.render();
-  assert.equal(nodes(tree, 'WorkerQrScanner').length, 0); assert.equal(nodes(tree, 'WorkerTabs').length, 1);
+  assert.equal(nodes(tree, 'WorkerQrScanner').length, 0); assert.equal(nodes(tree, 'FilteredList').length, 1);
   assert.equal(x.queueState.queue, queueBefore); assert.deepEqual(x.routes, []);
 });
 test('Android repeated scanner cancellation retains the selected tab, search, limit and queue owner without reloading', async () => {
   const x = workerScreenHarness('android', false); let reloads = 0;
   x.queueState.reload = async () => { reloads++; };
   x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerTabs')[0].props.onSearchChange('saved query'); tree = x.render();
-  let tabs = nodes(tree, 'WorkerTabs')[0];
-  nodes(tabs.props.children(station), 'WorkerQueueFilter')[0].props.onChange(20); tree = x.render();
+  nodes(tree, 'FilteredList')[0].props.onSearchChange('saved query'); tree = x.render();
+  let tabs = nodes(tree, 'FilteredList')[0];
+  tabs.props.filters[0].onChange('20'); tree = x.render();
   const queueBefore = x.queueState.queue, controllerBefore = x.queueState.controller;
   for (let cycle = 0; cycle < 3; cycle++) {
     nodes(tree, 'WorkerFab')[0].props.onScan(); tree = x.render();
-    assert.equal(nodes(tree, 'WorkerTabs').length, 1, 'the scanner must leave the queue in the same rendered tree');
+    assert.equal(nodes(tree, 'FilteredList').length, 1, 'the scanner must leave the queue in the same rendered tree');
     nodes(tree, 'WorkerQrScanner')[0].props.onClose(); tree = x.render();
-    tabs = nodes(tree, 'WorkerTabs')[0];
-    assert.equal(tabs.props.selected, station); assert.equal(tabs.props.search, 'saved query');
-    assert.equal(nodes(tabs.props.children(station), 'WorkerQueueFilter')[0].props.value, 20);
+    tabs = nodes(tree, 'FilteredList')[0];
+    assert.equal(tabs.props.tabs.selectedId, station); assert.equal(tabs.props.search, 'saved query');
+    assert.equal(tabs.props.filters[0].value, '20');
     assert.equal(x.queueState.queue, queueBefore); assert.equal(x.queueState.controller, controllerBefore);
   }
   assert.equal(reloads, 0); assert.deepEqual(x.routes, []); assert.deepEqual(x.opened, []);
 });
 for (const platform of ['ios', 'android']) test(`${platform} real WorkerScreen opens order sheet from retained unsynchronized rows with no stale action cursor`, async () => {
   const x = workerScreenHarness(platform); let tree = x.render(); await flush(); tree = x.render();
-  const list = nodes(tree, 'WorkerTabs')[0].props.children(station, undefined, undefined);
+  const list = queuePage(tree, station);
   const row = list.props.renderRow(list.props.rows[0], 0, list.props.rows.length, false);
   assert.equal(row.props.statusText, platform === 'ios' ? 'worker.queue.status.in_progress' : undefined, 'iOS worker queue uses the requested small status indicator; other platform defaults are retained');
   assert.equal(row.props.supportingText, x.queueState.queue.orders[station][0].customer);
@@ -323,7 +334,7 @@ async function readyIosScreen() {
   return x;
 }
 const screenRows = (tree, tab = station) => {
-  const list = nodes(tree, 'WorkerTabs')[0].props.children(tab, undefined, undefined);
+  const list = queuePage(tree, tab);
   return list.props.rows.map((row, index) => list.props.renderRow(row, index, list.props.rows.length, false));
 };
 
@@ -332,7 +343,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: local search previ
   x.queueState.synchronized = true; x.queueState.loadedWindow = JSON.stringify(['', 10]); x.queueState.error = null;
   x.render(); await flush();
   x.preparation.draftQuery = 'film';
-  const tree = x.render(), list = nodes(tree, 'WorkerTabs')[0].props.children(station);
+  const tree = x.render(), list = queuePage(tree, station);
   assert.equal(list.props.input.getDraftQuery(), 'film'); assert.equal(list.props.serverQuery, '');
   assert.equal(list.props.sourceQuery, '');
   const preview = list.props.renderRow(list.props.rows[0], 0, 1, true);
@@ -346,7 +357,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: local search previ
 test('worker authorization withdrawal disables the retained local search baseline', () => {
   const x = workerScreenHarness('android');
   x.queueState.error = { code: 'permission_denied' };
-  const list = nodes(x.render(), 'WorkerTabs')[0].props.children(station);
+  const list = queuePage(x.render(), station);
   assert.equal(list.props.previewAllowed, false);
 });
 
@@ -355,7 +366,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: long press during 
   x.queueState.synchronized = true; x.queueState.loadedWindow = JSON.stringify(['', 10]); x.queueState.error = null;
   x.render(); await flush();
   x.preparation.draftQuery = 'film';
-  const list = nodes(x.render(), 'WorkerTabs')[0].props.children(station);
+  const list = queuePage(x.render(), station);
   const preview = list.props.renderRow(list.props.rows[0], 0, 1, true);
   await preview.props.onLongPress();
   assert.equal(x.preparation.calls.length, 1);
@@ -370,7 +381,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: preflight confirma
   x.preparation.result = { kind: 'menu', menu: { kind: 'reopen' } };
   x.render(); await flush();
   x.preparation.draftQuery = 'film';
-  const list = nodes(x.render(), 'WorkerTabs')[0].props.children(station);
+  const list = queuePage(x.render(), station);
   await list.props.renderRow(list.props.rows[0], 0, 1, true).props.onLongPress();
   const alert = nodes(x.render(), 'WorkerAlert')[0].props.alert;
   assert.equal(typeof alert.onConfirm, 'function');
@@ -421,18 +432,18 @@ test('Android delayed row callbacks still open detail from the latest committed 
 
 test('worker drawer transfer opens the real inventory screen and permission loss blocks entry', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
-  const drawer = nodes(tree, 'WorkerDrawer')[0];
+  const drawer = nodes(tree, 'Drawer')[0];
   drawer.props.onSelect('transfer'); tree = x.render();
   assert.equal(nodes(tree, 'WorkerInventoryScreen').length, 0);
   assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null);
   x.session.capabilities.push('inventory.movement.manage'); tree = x.render();
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('transfer'); tree = x.render();
+  nodes(tree, 'Drawer')[0].props.onSelect('transfer'); tree = x.render();
   assert.equal(nodes(tree, 'WorkerInventoryScreen').length, 1);
   assert.equal(nodes(tree, 'WorkerFab').length, 0);
   assert.equal(nodes(tree, 'WorkerBottomBar').length, 0);
   nodes(tree, 'WorkerInventoryScreen')[0].props.onBack(); tree = x.render();
   assert.equal(nodes(tree, 'WorkerInventoryScreen').length, 0);
-  assert.equal(nodes(tree, 'WorkerTabs').length, 1);
+  assert.equal(nodes(tree, 'FilteredList').length, 1);
 });
 
 test('retained worker pages stop thumbnail and cutter work when covered without restarting their queue', async () => {
@@ -443,13 +454,13 @@ test('retained worker pages stop thumbnail and cutter work when covered without 
   const queue = x.queueState.queue, controller = x.queueState.controller;
   x.preparation.focused = false; tree = x.render();
   assert.equal(nodes(tree, 'WorkerCutControls')[0].props.visible, false);
-  const covered = nodes(tree, 'WorkerTabs')[0].props.children(station);
+  const covered = queuePage(tree, station);
   assert.equal(covered.props.active, false);
   assert.equal(screenRows(tree)[0].props.imageActive, false);
   assert.equal(x.queueState.queue, queue); assert.equal(x.queueState.controller, controller);
   x.preparation.focused = true; tree = x.render();
   assert.equal(nodes(tree, 'WorkerCutControls')[0].props.visible, true);
-  assert.equal(nodes(tree, 'WorkerTabs')[0].props.children(station).props.active, true);
+  assert.equal(queuePage(tree, station).props.active, true);
 });
 test('worker scope retirement dismisses every retained page including Paddons', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush();
@@ -459,9 +470,9 @@ test('worker scope retirement dismisses every retained page including Paddons', 
 });
 test('Android drawer opens the assigned Paddon page with its own working navigation', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('paddons:cut'); tree = x.render();
+  nodes(tree, 'Drawer')[0].props.onSelect('paddons:cut'); tree = x.render();
   const page = x.presentations.at(-1); assert.equal(page.value.type, 'WorkerPaddonPage'); assert.equal(page.value.props.apparatus, 'cut');
-  assert.equal(page.options.presentation, 'page'); assert.equal(nodes(tree, 'WorkerTabs').length, 1);
+  assert.equal(page.options.presentation, 'page'); assert.equal(nodes(tree, 'FilteredList').length, 1);
   page.value.props.onSelect('profile'); tree = x.render();
   assert.equal(nodes(tree, 'ProfileScreen').length, 0);
   page.options.onDismiss(); tree = x.render(); assert.equal(nodes(tree, 'ProfileScreen').length, 1);
@@ -471,18 +482,18 @@ test('Android Paddon Home and back returns retain the mounted queue, tab, search
   const x = workerScreenHarness('android', false); let reloads = 0;
   x.queueState.reload = async () => { reloads++; };
   x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerTabs')[0].props.onSelect('completed'); nodes(tree, 'WorkerTabs')[0].props.onSearchChange('saved query');
-  tree = x.render(); nodes(nodes(tree, 'WorkerTabs')[0].props.children('completed'), 'WorkerQueueFilter')[0].props.onChange(20);
+  nodes(tree, 'FilteredList')[0].props.tabs.onSelect('completed'); nodes(tree, 'FilteredList')[0].props.onSearchChange('saved query');
+  tree = x.render(); nodes(tree, 'FilteredList')[0].props.filters[0].onChange('20');
   const queue = x.queueState.queue, controller = x.queueState.controller;
   for (const destination of ['home', 'queue', 'back']) {
     tree = x.render(); nodes(tree, 'WorkerFab')[0].props.onSelect('paddons:cut'); tree = x.render();
-    assert.equal(nodes(tree, 'WorkerTabs').length, 1); assert.equal(nodes(tree, 'WorkerPaddons').length, 0);
+    assert.equal(nodes(tree, 'FilteredList').length, 1); assert.equal(nodes(tree, 'WorkerPaddons').length, 0);
     const page = x.presentations.at(-1);
     assert.equal(page.value.type, 'WorkerPaddonPage'); assert.equal(page.options.presentation, 'page');
     if (destination === 'back') page.value.props.onBack(); else page.value.props.onSelect(destination);
-    page.options.onDismiss(); tree = x.render(); const tabs = nodes(tree, 'WorkerTabs')[0];
-    assert.equal(tabs.props.selected, 'completed'); assert.equal(tabs.props.search, 'saved query');
-    assert.equal(nodes(tabs.props.children('completed'), 'WorkerQueueFilter')[0].props.value, 20);
+    page.options.onDismiss(); tree = x.render(); const tabs = nodes(tree, 'FilteredList')[0];
+    assert.equal(tabs.props.tabs.selectedId, 'completed'); assert.equal(tabs.props.search, 'saved query');
+    assert.equal(tabs.props.filters[0].value, '20');
     assert.equal(x.queueState.queue, queue); assert.equal(x.queueState.controller, controller);
   }
   assert.equal(reloads, 0); assert.deepEqual(x.routes, []);
@@ -492,7 +503,7 @@ test('a closed Android Paddon page cannot navigate after its session witness exp
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
   nodes(tree, 'WorkerFab')[0].props.onSelect('paddons:cut'); const page = x.presentations.at(-1);
   page.value.props.onSelect('profile'); x.preparation.witnessCurrent = false; page.options.onDismiss();
-  tree = x.render(); assert.equal(nodes(tree, 'ProfileScreen').length, 0); assert.equal(nodes(tree, 'WorkerTabs').length, 1);
+  tree = x.render(); assert.equal(nodes(tree, 'ProfileScreen').length, 0); assert.equal(nodes(tree, 'FilteredList').length, 1);
 });
 
 test('opening Android Paddons cancels a pending order action before covering the queue', async () => {
@@ -503,15 +514,15 @@ test('opening Android Paddons cancels a pending order action before covering the
   assert.equal(x.preparation.calls[0][6].aborted, true);
   read.resolve(x.preparation.result); await opening; tree = x.render();
   assert.deepEqual(x.presentations.map(page => page.value.type), ['WorkerPaddonPage']);
-  assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0); assert.equal(nodes(tree, 'WorkerTabs').length, 1);
+  assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0); assert.equal(nodes(tree, 'FilteredList').length, 1);
 });
 
 test('iOS Paddon navigation pushes above the existing home queue without replacing it', async () => {
   const x = workerScreenHarness('ios'); x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerTabs')[0].props.onSelect('completed'); nodes(tree, 'WorkerTabs')[0].props.onSearchChange('saved query');
+  nodes(tree, 'FilteredList')[0].props.tabs.onSelect('completed'); nodes(tree, 'FilteredList')[0].props.onSearchChange('saved query');
   tree = x.render(); nodes(tree, 'WorkerFab')[0].props.onSelect('paddons:cut'); tree = x.render();
   assert.deepEqual(x.routes, ['/ios-worker/paddons?apparatus=cut&name=']);
-  const tabs = nodes(tree, 'WorkerTabs')[0]; assert.equal(tabs.props.selected, 'completed'); assert.equal(tabs.props.search, 'saved query');
+  const tabs = nodes(tree, 'FilteredList')[0]; assert.equal(tabs.props.tabs.selectedId, 'completed'); assert.equal(tabs.props.search, 'saved query');
   assert.equal(x.presentations.length, 0);
 });
 
@@ -520,20 +531,20 @@ test('Android daily work opens above the existing queue and repeated Home return
   let tree = x.render(), reloads = 0;
   x.queueState.reload = async () => { reloads++; };
   const queue = x.queueState.queue;
-  nodes(tree, 'WorkerTabs')[0].props.onSelect('completed');
-  nodes(tree, 'WorkerTabs')[0].props.onSearchChange('film');
+  nodes(tree, 'FilteredList')[0].props.tabs.onSelect('completed');
+  nodes(tree, 'FilteredList')[0].props.onSearchChange('film');
   for (let cycle = 0; cycle < 3; cycle++) {
     tree = x.render();
-    nodes(tree, 'WorkerDrawer')[0].props.onSelect('daily'); tree = x.render();
-    const tabs = nodes(tree, 'WorkerTabs');
+    nodes(tree, 'Drawer')[0].props.onSelect('daily'); tree = x.render();
+    const tabs = nodes(tree, 'FilteredList');
     assert.equal(tabs.length, 1, 'the queue subtree must stay mounted while daily work covers it');
-    assert.equal(tabs[0].props.selected, 'completed'); assert.equal(tabs[0].props.search, 'film');
+    assert.equal(tabs[0].props.tabs.selectedId, 'completed'); assert.equal(tabs[0].props.search, 'film');
     assert.equal(nodes(tree, 'DailyWorkScreen').length, 0, 'daily work must not replace the queue inline');
     const page = x.presentations.at(-1);
     assert.equal(page.value.type, 'WorkerDailyPage'); assert.equal(page.options.presentation, 'page');
     page.value.props.onSelect('home'); page.options.onDismiss(); tree = x.render();
-    assert.equal(nodes(tree, 'WorkerTabs')[0].props.selected, 'completed');
-    assert.equal(nodes(tree, 'WorkerTabs')[0].props.search, 'film');
+    assert.equal(nodes(tree, 'FilteredList')[0].props.tabs.selectedId, 'completed');
+    assert.equal(nodes(tree, 'FilteredList')[0].props.search, 'film');
     assert.equal(x.queueState.queue, queue);
   }
   assert.equal(reloads, 0);
@@ -541,16 +552,16 @@ test('Android daily work opens above the existing queue and repeated Home return
 
 test('Android daily work defers destination navigation until its native page is removed', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('daily');
+  nodes(tree, 'Drawer')[0].props.onSelect('daily');
   const page = x.presentations.at(-1);
   page.value.props.onSelect('chat'); assert.deepEqual(x.routes, []);
   page.options.onDismiss(); assert.deepEqual(x.routes, ['/android-chat']);
-  tree = x.render(); assert.equal(nodes(tree, 'WorkerTabs').length, 1);
+  tree = x.render(); assert.equal(nodes(tree, 'FilteredList').length, 1);
 });
 
 test('Android profile opens the same daily page and native Back retains the previous profile', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('profile'); tree = x.render();
+  nodes(tree, 'Drawer')[0].props.onSelect('profile'); tree = x.render();
   nodes(tree, 'ProfileScreen')[0].props.onDailyWork(); tree = x.render();
   const page = x.presentations.at(-1);
   assert.equal(page.value.type, 'WorkerDailyPage');
@@ -562,15 +573,15 @@ test('Android profile opens the same daily page and native Back retains the prev
 
 test('Android daily page cannot navigate or reopen after its session expires', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('daily'); const page = x.presentations.at(-1);
+  nodes(tree, 'Drawer')[0].props.onSelect('daily'); const page = x.presentations.at(-1);
   page.value.props.onSelect('profile'); x.preparation.current = false; page.options.onDismiss();
-  tree = x.render(); assert.equal(nodes(tree, 'WorkerTabs').length, 1); assert.equal(nodes(tree, 'ProfileScreen').length, 0);
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('daily'); assert.equal(x.presentations.length, 1);
+  tree = x.render(); assert.equal(nodes(tree, 'FilteredList').length, 1); assert.equal(nodes(tree, 'ProfileScreen').length, 0);
+  nodes(tree, 'Drawer')[0].props.onSelect('daily'); assert.equal(x.presentations.length, 1);
 });
 
 test('Android daily page navigation survives a token refresh within the same account scope', async () => {
   const x = workerScreenHarness('android', false); x.render(); await flush(); let tree = x.render();
-  nodes(tree, 'WorkerDrawer')[0].props.onSelect('daily'); const page = x.presentations.at(-1);
+  nodes(tree, 'Drawer')[0].props.onSelect('daily'); const page = x.presentations.at(-1);
   x.preparation.witnessCurrent = false; x.session.token = 'refreshed-same-account';
   page.value.props.onSelect('profile'); page.options.onDismiss(); tree = x.render();
   assert.equal(nodes(tree, 'ProfileScreen').length, 1);
@@ -583,7 +594,7 @@ test('worker queue subtitles preserve the V2 temporary-pause label instead of in
   assert.equal(row.props.supportingText, `worker.temporary_pause.status • ${x.queueState.queue.orders[station][0].customer}`);
   assert.equal(row.props.statusText, 'worker.queue.status.in_progress');
   assert.equal(row.props.statusDetail, row.props.supportingText);
-  const list = nodes(tree, 'WorkerTabs')[0].props.children(station);
+  const list = queuePage(tree, station);
   assert.ok(nodes(list, 'ListItem').some(node => node.props.children === 'worker.queue.your.apparatus'));
 });
 
@@ -618,7 +629,7 @@ test('iOS retained unvalidated rows can open a scoped action menu, but a changed
   assert.equal(getCursor(), null, 'the fresh scoped control read owns authorization while the list is unvalidated');
   assert.equal(menu.props.prepared, x.preparation.result);
   assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null);
-  nodes(tree, 'WorkerTabs')[0].props.onSearchChange('new query'); x.render();
+  nodes(tree, 'FilteredList')[0].props.onSearchChange('new query'); x.render();
   assert.throws(getCursor, /worker.error.sync/);
 });
 function onlySheet(tree) {
@@ -676,7 +687,7 @@ for (const platform of ['ios', 'android']) {
     const x = workerScreenHarness(platform); x.render(); await flush();
     const read = deferred(); x.preparation.pending = read;
     const opening = screenRows(x.render())[0].props.onLongPress();
-    nodes(x.render(), 'WorkerTabs')[0].props.onSearchChange('new query'); x.render();
+    nodes(x.render(), 'FilteredList')[0].props.onSearchChange('new query'); x.render();
     assert.equal(x.preparation.calls[0][6].aborted, true);
     read.resolve(x.preparation.result); await opening;
     let tree = x.render(); assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0); assert.equal(x.opened.length, 0);

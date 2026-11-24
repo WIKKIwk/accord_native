@@ -107,14 +107,14 @@ function profileViewFixture(initialCurrent = true) {
       ImagePickerPreferredAssetRepresentationMode: { Current: 'current' } },
     'expo-router': { useFocusEffect: fn => { void fn(); } }, 'react-native': { Alert: { alert() {} },
       AppState: { addEventListener: () => ({ remove() {} }) }, Platform: { OS: 'ios' } },
-    '../auth': { activeSessionToken: () => 'token' }, '../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => ({ name: 'Old' }),
-      profileSnapshotFromResponse: () => null }, '../profileNameUpdate': { updateProfileName: async () => { saves++; } },
-    '../profileAvatarUpload': { AvatarUploadError: class extends Error {}, uploadProfileAvatar: async () => { saves++; } },
-    '../profileApi': { profile: async () => { profileReads++; return {}; } }, '../shared/profileEditing': { profileNickname: x => x, saveProfileChanges: async () => null },
-    '../shared/profileAvatarRuntime': { cachedProfileAvatar: () => null, ensureProfileAvatar: async () => null, refreshProfileAvatar: async () => null },
-    '../shared/profileSessionGuard': guard, '../shared/localization': { localizedGetter: key => key },
-    '../shared/localization/runtime': { localeController: { locale: 'en', addListener() {} } }, './ProfileView': { ProfileView: 'ProfileView' } };
-  const Screen = load('components/ProfileScreen.tsx', mocks).ProfileScreen;
+    '../../auth': { activeSessionToken: () => 'token' }, '../../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => ({ name: 'Old' }),
+      profileSnapshotFromResponse: () => null }, '../../profileNameUpdate': { updateProfileName: async () => { saves++; } },
+    '../../profileAvatarUpload': { AvatarUploadError: class extends Error {}, uploadProfileAvatar: async () => { saves++; } },
+    '../../profileApi': { profile: async () => { profileReads++; return {}; } }, '../profileEditing': { profileNickname: x => x, saveProfileChanges: async () => null },
+    '../profileAvatarRuntime': { cachedProfileAvatar: () => null, ensureProfileAvatar: async () => null, refreshProfileAvatar: async () => null },
+    '../profileSessionGuard': guard, '../localization': { localizedGetter: key => key },
+    '../localization/runtime': { localeController: { locale: 'en', addListener() {} } }, '../../components/ProfileView': { ProfileView: 'ProfileView' } };
+  const Screen = load('shared/profile/ProfileScreen.tsx', mocks).ProfileScreen;
   const wrapper = Screen({ session: { token: 'token', imageCacheScope: 'x', profile: {} }, onLogout() {}, isCurrent: () => current });
   return { view: wrapper.type(wrapper.props), writes, counts: () => ({ picker, camera, saves, profileReads }), setCurrent: value => { current = value; } };
 }

@@ -58,7 +58,7 @@ import { WorkerFormDialog } from './components/WorkerFormDialog';
 import { WorkerDeliveryDialog } from './components/WorkerDeliveryDialog';
 import { WorkerIconButton } from './components/WorkerIconButton';
 import { WorkerExpoGoCameraPreview } from './components/WorkerExpoGoCameraPreview';
-import { WorkerPreflightButton } from './components/WorkerPreflightButton';
+import { StandardButton } from './shared/buttons/StandardButton';
 import { WorkerFormField } from './components/WorkerFormField';
 import { WorkerProgressField as PlatformField } from './components/WorkerProgressField';
 import { WorkerExpansion as Expansion } from './components/WorkerExpansion';
@@ -1246,21 +1246,21 @@ export function OrderScreen({ session, apparatusId, apparatus, apparatusCatalog,
         {cardState.showMaterialIntakeAction && <NativeButton label={p(intakeMode ? 'worker.action.close_scanner' : 'worker.action.receive_material')} height={52} disabled={!actionsEnabled || deliveryBusy} onPress={() => { if (!actionsEnabled || !authorityCurrent()) return; merge.flow.cancel(); setIntakeMode(value => !value); }} />}
         {!!view.rezkaInstructions.length && <View style={[styles.detailRow, { backgroundColor: colors.field }]}><Text style={[styles.detailText, { color: colors.text }]}>{p('worker.map.cutting')}</Text>{view.rezkaInstructions.map((line, index) => <Text key={index} style={[styles.detailText, { color: colors.text }]}>{line}</Text>)}</View>}
         {!!view.mergeLines.length && <View style={[styles.detailRow, { backgroundColor: colors.field }]}><Text style={[styles.detailText, { color: colors.text }]}>{p('worker.merge_state.title')}</Text>{view.mergeLines.map((line, index) => <Text key={index} style={[styles.detailText, { color: colors.text }]}>{line}</Text>)}</View>}
-        {view.showPreflightFreeze && <NativeButton label={t("Rang chiqarishni to‘xtatib muzlatish")} height={58} variant="filled" disabled={!actionsEnabled} onPress={() => { void freezePreflight(); }} />}
+        {view.showPreflightFreeze && <StandardButton label={t("Rang chiqarishni to‘xtatib muzlatish")} variant="filled" disabled={!actionsEnabled} onPress={() => { void freezePreflight(); }} />}
         {view.showPreflightOutcome && <View style={[styles.actionRow, Platform.OS === 'ios' && iosStyles.outcomeActions]}>
-          <View style={styles.flex}>{Platform.OS === 'ios' ? <WorkerPreflightButton label={t("Rang chiqdi")} disabled={!actionsEnabled} onPress={() => { void runPreflight('passed'); }} /> : <NativeButton label={t("Rang chiqdi")} height={58} variant="filled" disabled={!actionsEnabled} icon={{ android: 'check_circle', ios: 'checkmark.circle' }} onPress={() => { void runPreflight('passed'); }} />}</View>
-          <View style={styles.flex}>{Platform.OS === 'ios' ? <WorkerPreflightButton label={t("Chiqmadi")} disabled={!actionsEnabled} outlined onPress={() => { void runPreflight('failed'); }} /> : <NativeButton label={t("Chiqmadi")} height={58} disabled={!actionsEnabled} icon={{ android: 'cancel', ios: 'xmark.circle' }} onPress={() => { void runPreflight('failed'); }} />}</View>
+          <View style={styles.flex}><StandardButton label={t("Rang chiqdi")} variant="filled" icon={{ android: 'check_circle' }} disabled={!actionsEnabled} onPress={() => { void runPreflight('passed'); }} /></View>
+          <View style={styles.flex}><StandardButton label={t("Chiqmadi")} variant="outlined" icon={{ android: 'cancel' }} disabled={!actionsEnabled} onPress={() => { void runPreflight('failed'); }} /></View>
         </View>}
-        {view.showPreflightHold && <WorkerPreflightButton label={p('worker.action.print_preflight')} disabled={!actionsEnabled} onPress={() => { void runPreflight('hold'); }} />}
-        {!view.showPreflightHold && !view.showPreflightOutcome && cardState.showStart && <NativeButton orderAction="start" label={p('worker.action.start')} height={58} variant="filled" icon={{ android: 'play_arrow', ios: 'play.fill' }} largeLabel disabled={!startReady || !actionsEnabled} onPress={() => { void submit('start'); }} />}
+        {view.showPreflightHold && <StandardButton variant="filled" icon={{ android: 'colorize' }} largeLabel={Platform.OS !== 'ios'} label={p('worker.action.print_preflight')} disabled={!actionsEnabled} onPress={() => { void runPreflight('hold'); }} />}
+        {!view.showPreflightHold && !view.showPreflightOutcome && cardState.showStart && <StandardButton orderAction="start" label={p('worker.action.start')} variant="filled" icon={{ android: 'play_arrow', ios: 'play.fill' }} largeLabel disabled={!startReady || !actionsEnabled} onPress={() => { void submit('start'); }} />}
         {showOutputProgress && <WorkerOutputProgress session={session} orderId={orderId} apparatusId={apparatusId}
           stageId={view.stageId} map={order} operation={operation} outputRevision={`${controlEpoch}:${controlRevision}:${refresh}`} />}
         {(cardState.showPause || cardState.showComplete) && <WorkerOrderActionGroup>
-          {cardState.showPause && <NativeButton orderAction="pause" label={t(view.pauseLabel)} height={58} disabled={!actionsEnabled} onPress={() => { if (!actionsEnabled || !authorityCurrent()) return; setError(''); selectProgressAction('pause'); }} />}
-          {cardState.showComplete && <NativeButton orderAction="complete" label={p('worker.action.complete')} height={58} variant="filled" disabled={!actionsEnabled} onPress={() => { if (actionsEnabled && authorityCurrent()) void beginCompletion(); }} />}
+          {cardState.showPause && <StandardButton orderAction="pause" label={t(view.pauseLabel)} disabled={!actionsEnabled} onPress={() => { if (!actionsEnabled || !authorityCurrent()) return; setError(''); selectProgressAction('pause'); }} />}
+          {cardState.showComplete && <StandardButton orderAction="complete" label={p('worker.action.complete')} variant="filled" disabled={!actionsEnabled} onPress={() => { if (actionsEnabled && authorityCurrent()) void beginCompletion(); }} />}
         </WorkerOrderActionGroup>}
-        {cardState.showMerge && <NativeButton label={p('worker.action.merge')} height={58} disabled={!actionsEnabled || scanInFlight.current} onPress={() => { if (!actionsEnabled || !authorityCurrent()) return; setIntakeMode(false); merge.flow.toggle(); }} />}
-        {cardState.showResume && <NativeButton orderAction="resume" label={p('worker.action.resume')} height={58} variant="filled" icon={{ android: 'play_arrow', ios: 'play.fill' }} disabled={!resumeReady || !actionsEnabled} onPress={() => { void submit('resume'); }} />}
+        {cardState.showMerge && <StandardButton label={p('worker.action.merge')} disabled={!actionsEnabled || scanInFlight.current} onPress={() => { if (!actionsEnabled || !authorityCurrent()) return; setIntakeMode(false); merge.flow.toggle(); }} />}
+        {cardState.showResume && <StandardButton orderAction="resume" label={p('worker.action.resume')} variant="filled" icon={{ android: 'play_arrow', ios: 'play.fill' }} disabled={!resumeReady || !actionsEnabled} onPress={() => { void submit('resume'); }} />}
         {cardState.showWaitingForPrevious && <WorkerOrderBlockingNotice message={p('worker.waiting.previous', { stage: previousStageLabel })} />}
         {cardState.showWaitingForSequence && <WorkerOrderBlockingNotice message={p('worker.waiting.sequence')} />}
       </View>}

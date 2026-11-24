@@ -1,0 +1,108 @@
+# V4 UI katalogi
+
+Yangi sahifa yoki komponent yozishdan oldin katalogdan mos UI qismini toping. Jadvalda import modullari loyiha ildiziga nisbatan ko‘rsatilgan. Ulanishda V4’dagi misollardan foydalaning. Boshqa mavjud komponentlarni umumiy inventardan, V2’dagi widgetga mos V4 modulini portlash jadvalidan toping. [V4 inventari](port/COMPONENT_CATALOG.md), [V2 → V4 jadvali](port/COMPONENT_MAP.md)
+
+## Sahifalar
+
+| Nomi | Vazifasi | Import moduli | Platformalar | Holati |
+| --- | --- | --- | --- | --- |
+| `ChatListPage` | Sessiyadagi foydalanuvchining suhbatlari ro‘yxatini ko‘rsatadi. | [src/shared/chat/ChatPages](../src/shared/chat/ChatPages.native.tsx) | iOS, Android | Tayyor |
+| `ChatDirectoryPage` | Suhbat boshlash uchun foydalanuvchini qidirish va tanlash imkonini beradi. | [src/shared/chat/ChatPages](../src/shared/chat/ChatPages.native.tsx) | iOS, Android | Tayyor |
+| `ChatThreadPage` | Tanlangan suhbatni ochadi. Xabarlar va ularni yuborish shu yerda. | [src/shared/chat/ChatPages](../src/shared/chat/ChatPages.native.tsx) | iOS, Android | Tayyor |
+| `ProfileScreen` | Joriy foydalanuvchi profilini ko‘rsatadi, ism va avatarni tahrirlashga imkon beradi. | [src/shared/profile/ProfileScreen](../src/shared/profile/ProfileScreen.tsx) | iOS, Android | Tayyor |
+
+### Chat
+
+1. Rolning Chat `_layout.tsx` faylida `ChatRouteStack`ni `ChatRouteProvider` bilan o‘rang. Providerga `session`, rolning Chat manzili `basePath` va kerakli callbacklarni bering. [Provider](../src/shared/chat/ChatRouteContext.tsx), [Tayyorlov iOS layouti](../src/app/ios-preparation/chat/_layout.tsx), [Tayyorlov Android layouti](../src/app/android-preparation/chat/_layout.tsx)
+2. `index.tsx`da `ChatListPage`, `new.tsx`da `ChatDirectoryPage`, `[conversationId].tsx`da `ChatThreadPage`ni ishlating. Rol o‘z tab panelini shu sahifa atrofida joylashtirishi mumkin. [Android ro‘yxat route’i](../src/app/android-preparation/chat/index.tsx), [Yangi suhbat route’i](../src/app/ios-preparation/chat/new.tsx), [Suhbat route’i](../src/app/ios-preparation/chat/[conversationId].tsx)
+
+   Tayyorlov iOS ro‘yxat route’i sahifani bir qatorda ulaydi. [Route fayli](../src/app/ios-preparation/chat/index.tsx)
+
+   ```tsx
+   export { ChatListPage as default } from '../../../shared/chat/ChatPages';
+   ```
+
+3. Rol layoutidan tashqaridagi Chat uchun sessiyani yuklaydigan `StandaloneChatLayout`dan foydalaning. Chatga kirish ruxsati rolning o‘zida belgilanadi. Customer Chat hozir rolning bosh sahifasiga qaytaradi. [Standalone layout](../src/app/android-chat/_layout.tsx), [Customer Chat](../src/app/android-customer/chat/_layout.tsx)
+
+### Profil
+
+Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunlik ishga o‘tish uchun `onDailyWork`ni, Admin faol sessiyani tekshirish uchun `isCurrent`ni uzatadi. Qolgan ixtiyoriy parametrlar `ProfileScreenProps`da ko‘rsatilgan. [Tayyorlov iOS](../src/app/ios-preparation/profile.tsx), [Admin Android](../src/admin/AdminProfileRoute.android.tsx), [ProfileScreenProps](../src/shared/profile/ProfileScreen.tsx)
+
+## Komponentlar
+
+| Nomi | Vazifasi | Import moduli | Platformalar | Holati |
+| --- | --- | --- | --- | --- |
+| `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
+| `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
+| `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
+| `StandardButton` | Matnli standart amal tugmasi. Asosiy va ikkilamchi amal uchun ishlatiladi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+| `StandardX` | Sheet, dialog yoki rasm oynasini yopadigan dumaloq X. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+| `Fab` | Ekranning pastki o‘ng burchagida `+` tugmasi orqali amallar menyusini ochadi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+
+### Tugmalar
+
+Uchala tugmani ham `src/shared/buttons`dan platforma suffiksisiz import qiling. Ekran ko‘rsatiladigan matn, ruxsat va bosilganda bajariladigan amalni beradi. [Umumiy eksportlar](../src/shared/buttons/index.ts), [Props va turlar](../src/shared/buttons/buttonTypes.ts)
+
+- **`StandardButton`** uchun `label` va `onPress` kerak. Asosiy amal uchun `variant="filled"`, ikkilamchi uchun `outlined` ishlating. Standart variant `outlined`. `disabled` vaqtincha bosishni bloklaydi. `icon` platforma belgilarini, `largeLabel` yirikroq yozuvni tanlaydi. iOS’da SwiftUI `large` kapsula ishlatiladi. iOS 26 dan boshlab oddiy `filled` va `outlined` tugmalar `glassProminent` va `glass` uslubida chiqadi. Worker amalini `orderAction` bilan ko‘rsatsangiz, iOS tizim rangini qo‘llaydi. Vaqtincha to‘xtatish to‘q sariq, Astatka ko‘k, Tugatish qizil bo‘ladi. Android’da odatiy balandlik 58 dp, uzoq bosish menyusi `height={56}` beradi. Worker buyurtmasidagi **Tugatish / Rulonni yechish** juftini iOS ustma-ust, Android yonma-yon chiqaradi. Joylashuvni ekran boshqaradi. [Worker amallari](../src/OrderScreen.tsx), [Uzoq bosish menyusi](../src/components/WorkerLongPressActions.tsx)
+- **`StandardX`** uchun `onPress`ga aynan shu oynaning yopish funksiyasini bering. Standart ovozli yorliq `Yopish`. Ixtiyoriy `label` bilan masalan `Rasmni yopish` deb aniqlashtiring. Android’da tugma odatda rangli fonda chiqadi, `tonal={false}` shaffof fonni tanlaydi. Mavjud SwiftUI `Host` ichida `<StandardX inSwiftUIHost onPress={close} />` ishlating. [Buyurtma sarlavhasi va rasm oynasi](../src/components/WorkerOrderHeader.tsx), [SwiftUI sarlavhasi](../src/components/WorkerOrderIdentity.ios.tsx)
+- **`Fab`** uchun `actions` va `onSelect` bering. Har bandning yagona `id`si, `label`i va `icon: { ios, android }` belgilari bor. Tanlanganda `onSelect(id)` chaqiriladi. `width` Android menyu bandining enini belgilaydi (standart 224 dp). `bottomOffset` tugmaning pastdan masofasini belgilaydi. iOS’da tizim menyusi, Android’da animatsiya bilan ochiladigan Material menyusi ishlatiladi. Worker bosh sahifasidagi QR skaner va Kunlik ish menyuda ko‘rinadi. Paddonlar bandi ruxsat berilgan apparat mavjud bo‘lganda qo‘shiladi. [Worker FAB ulanishi](../src/components/WorkerFab.tsx)
+
+Quyidagi misolda `src/components/` ichidagi ekran har bir tugmaga o‘z amalini beradi.
+
+```tsx
+import { Fab, StandardButton, StandardX } from '../shared/buttons';
+
+const finishButton = <StandardButton label="Tugatish" orderAction="complete" variant="filled" disabled={busy} onPress={finish} />;
+const imageCloseButton = <StandardX label="Rasmni yopish" onPress={closeImage} />;
+const actionsMenu = (
+  <Fab actions={[{ id: 'scan', label: 'QR skanerlash', icon: { ios: 'qrcode.viewfinder', android: 'qr_code_scanner' } }]}
+    onSelect={selectAction} />
+);
+```
+
+### FilteredList
+
+- `session`, `search`, `onSearchChange`, `onRefresh` va menyu yoki ortga qaytish amalini uzating. Oddiy qatorlarni `renderRows` orqali bering. Katta ro‘yxat uchun `renderList({ tabId, layout, filters })` orqali sahifaning o‘z ro‘yxatiga `layout`ni va filtr elementlarini uzating. `title` sarlavhani, `onProfile` esa profil tugmasini chiqaradi. [Props va turlar](../src/shared/lists/filteredListTypes.ts)
+- Har bir `filters` yozuviga `id`, `label`, tanlangan `value`, variantlar `options` va `onChange` bering. Masalan, `Holat` filtri `all` va `open` qiymatlariga ega bo‘lishi mumkin. Ekran qidiruv yoki filtr o‘zgarganda ma’lumotini yangilaydi, komponent esa kelgan tanlov va qatorlarni ko‘rsatadi.
+- Apparat yoki bo‘lim tanlovi kerak bo‘lsa, `tabs` orqali variantlar va tanlangan ID’ni bering. iOS tanlovni ro‘yxat boshidagi picker’da chiqaradi, Android suriladigan tablarda ko‘rsatadi. `renderRows`ga tab ID’si va faolligi uzatiladi. Qatorlarni massiv shaklida qaytaring, shunda Android ularni alohida chizadi. Buyurtma rasmi, nomi va holati uchun mavjud qator komponentini ishlating. [OrderListItem iOS](../src/shared/orders/OrderListItem.ios.tsx), [OrderListItem Android](../src/shared/orders/OrderListItem.android.tsx)
+- Worker bosh sahifasi shu komponentni apparat tablari va `Ko‘rsatish` filtri bilan ishlatadi. Worker `renderList` orqali `WorkerSearchQueueList`ni ulaydi. Bu apparat tabida faqat ko‘rinadigan qatorlarni yaratadi. Worker qidiruv matnini darhol ko‘rsatadi, server so‘rovini kechiktirib yuboradi va `syncSearch={false}` orqali iOS’dagi yozilayotgan matnni saqlaydi. [Worker ulanishi](../src/WorkerScreen.tsx), [Worker limit filtri](../src/components/workerQueueFilterProps.ts)
+
+### RoleDrawer
+
+- Yangi rol menyusi uchun `RoleDrawer`ni platforma suffiksisiz import qiling. Ekran yoki navigatorni uning ichiga joylang. `useRoleDrawerState()` bergan `visible`, `onOpen` va `onClose`ga qo‘shimcha ravishda `title`, `items`, `onSelect` va `closeAccessibilityLabel`ni uzating. `active` tanlangan bandni, `footerAction` pastki amalni belgilaydi. Ichki menyu tugmasi `useRoleDrawer().open()`ni chaqirishi mumkin. [Ulanish misoli](port/roles/role-drawer.md#using-it-for-another-role), [Props](../src/shared/navigation/roleDrawerModel.ts)
+
+### Drawer
+
+Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelect` va rolga mos `canTransfer`, `showDailyWork` qiymatlarini uzating. Apparatlar yuklangan bo‘lsa, `paddons`ni ham bering. Shunda drawer katalogni ikkinchi marta o‘qimaydi. U ikkala platformaga bir xil bandlar va chiqish tasdig‘ini beradi. iOS’da Worker layouti route’larni, Android’da Worker ekrani ichki bo‘limlarni ochadi. [Worker iOS layouti](../src/app/ios-worker/_layout.tsx), [Worker Android ekrani](../src/WorkerScreen.tsx)
+
+## Tuzatish qayerda qilinadi
+
+| O‘zgarish | Tahrir joyi |
+| --- | --- |
+| Chat sahifalarining umumiy ulanishi va navigatsiyasi | [ChatPages](../src/shared/chat/ChatPages.native.tsx), [Chat navigatsiyasi](../src/shared/chat/chatNavigation.ts) |
+| Suhbatlar ro‘yxati, foydalanuvchi qidiruvi va xabar yuborish | [useChatConversations](../src/shared/chat/useChatConversations.ts), [useChatDirectory](../src/shared/chat/useChatDirectory.ts), [useChatThread](../src/useChatThread.ts) |
+| Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
+| Matnli standart tugma o‘lchami va ko‘rinishi | [StandardButton iOS](../src/shared/buttons/StandardButton.ios.tsx), [StandardButton Android](../src/shared/buttons/StandardButton.android.tsx), [Android tugma ko‘rinishi](../src/shared/buttons/SheetButton.tsx) |
+| Yopish X tugmasining ko‘rinishi | [StandardX iOS](../src/shared/buttons/StandardX.ios.tsx), [StandardX Android](../src/shared/buttons/StandardX.android.tsx), [Android bosish maydoni](../src/shared/buttons/StandardXPressable.tsx) |
+| Suzuvchi `+` tugmasi va amallar menyusi | [Fab iOS](../src/shared/buttons/Fab.ios.tsx), [Fab Android](../src/shared/buttons/Fab.android.tsx), [Android Material menyusi](../src/shared/navigation/RoleFab.android.tsx) |
+| Filtrli ro‘yxatning tanlov qoidasi va top bar bilan ulanishi | [Umumiy filtr tanlovi](../src/shared/lists/filteredListTypes.ts), [FilteredList iOS](../src/shared/lists/FilteredList.ios.tsx), [FilteredList Android](../src/shared/lists/FilteredList.android.tsx) |
+| Drawer ko‘rinishi va band tanlovi | [RoleDrawer iOS](../src/shared/navigation/RoleDrawer.ios.tsx), [RoleDrawer Android](../src/shared/navigation/RoleDrawer.android.tsx), [Umumiy tanlov qoidasi](../src/shared/navigation/roleDrawerModel.ts) |
+| Worker menyusining umumiy sozlamalari | [Drawer](../src/components/Drawer.native.tsx), [Worker bandlari](../src/components/workerDrawerModel.ts) |
+| iOS ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.ios.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.ios.tsx), [Suhbat](../src/components/ChatThreadScreen.ios.tsx), [Profil](../src/components/ProfileView.ios.tsx) |
+| Android ko‘rinishi | [Chat ro‘yxati](../src/components/ChatConversationsScreen.android.tsx), [Chat qidiruvi](../src/components/ChatDirectoryScreen.android.tsx), [Suhbat](../src/components/ChatThreadScreen.android.tsx), [Profil](../src/components/ProfileView.android.tsx), [Chat stack sarlavhasi](../src/shared/chat/useChatStackOptions.android.ts) |
+| Rolga tegishli ruxsat, navigatsiya yoki amal | Shu rolning route’i yoki rol moduli. Rol sessiya va callbacklarni umumiy sahifaga uzatadi. |
+
+Umumiy tuzatishni katalogdagi modul yoki u ishlatadigan umumiy hook ichida bir marta qiling. Shu manbani ishlatgan barcha rol sahifalari tuzatishni oladi. Platformaga xos ko‘rinish tuzatishi o‘sha platformadagi barcha ishlatilgan joylarga tatbiq etiladi.
+
+## Katalogni yangilash
+
+- Butun route sifatida ishlatiladigan ekranlarni **Sahifalar** bo‘limida yozing. Sahifa ichida qayta ishlatiladigan qismlarni **Komponentlar** bo‘limida yozing. Expo Router route fayllari `src/app/`da, umumiy sahifalar `src/shared/`da tegishli mavzu papkasida saqlanadi.
+- iOS va Android uchun bir xil eksport nomini ishlating. Ko‘rinish platformaga bog‘liq bo‘lsa, `.ios.tsx` va `.android.tsx` fayllarini bir xil asosiy nom bilan saqlang. Ikkala mobil platformaga umumiy native modul kerak bo‘lsa, `.native.tsx`dan foydalaning. Importda platforma suffiksini yozmang. [Expo Router qo‘llanmasi](https://docs.expo.dev/router/basics/core-concepts/)
+- Har yozuvda eksport nomi, vazifasi, import moduli, platformalari va holatini bering. Majburiy props yoki provider va V4 ichidagi kamida bitta ulanish misolini yozing. Umumiy eksport amaldagi route’da ishlatilganda `Tayyor` deb belgilang.
+- Umumiy UI kodi va ulanish usuli o‘zgarsa, shu katalogdagi yozuvni ham yangilang.
+
+## Tuzilma manbalari
+
+V4’da texnik qo‘llanmalar `docs/` ichida yuritiladi. Masalan, mavjud navigatsiya qo‘llanmasida ulanish va props misollari bor. [V4 RoleDrawer qo‘llanmasi](port/roles/role-drawer.md)
+
+React Native Paper `docs/` katalogini manba kodidan alohida yuritadi. Komponent hujjatida foydalanish misoli va props ro‘yxati beriladi. Storybook’ning React Native qo‘llanmasida komponent yonidagi `.stories.tsx` misollarini topish uchun sozlama ko‘rsatilgan. [React Native Paper repozitori](https://github.com/callstack/react-native-paper), [Paper Banner hujjati](https://oss.callstack.com/react-native-paper/docs/components/Banner), [Storybook sozlamalari](https://storybookjs.github.io/react-native/docs/intro/configuration/)

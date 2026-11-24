@@ -12,7 +12,7 @@ function nodes(node, predicate) {
   return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
 }
 function load(file, mocks) {
-  const filename = path.resolve(__dirname, '../src/components', file), mod = new Module(filename, module);
+  const filename = path.resolve(__dirname, '../src', file), mod = new Module(filename, module);
   mod.filename = filename; mod.paths = module.paths;
   mod.require = id => id === 'react/jsx-runtime' ? jsx : Object.hasOwn(mocks, id) ? mocks[id] : id.startsWith('.') ? {} : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
@@ -41,7 +41,7 @@ function render(platform, role, onDailyWork) {
     './useSwitchPinSetup.ios': { useSwitchPinSetup: () => ({ busy: false, close() {} }) },
   };
   const file = platform === 'ios' ? 'ProfileView.ios.tsx' : platform === 'android' ? 'ProfileView.android.tsx' : 'ProfileView.tsx';
-  const { ProfileView } = load(file, mocks);
+  const { ProfileView } = load(`components/${file}`, mocks);
   return ProfileView({ session: { profile: { role } }, snapshot: { profile: {} }, editing: false, busy: false,
     onRefresh: async () => {}, onOpenEditor() {}, onCloseEditor() {}, onLogout() {}, onDailyWork });
 }
@@ -71,13 +71,13 @@ test('ProfileScreen forwards the supplied callback or its absence to the platfor
   const mocks = {
     react, 'expo-document-picker': {}, 'expo-image-picker': {}, 'expo-router': { useFocusEffect() {} },
     'react-native': { Alert: { alert() {} }, AppState: { addEventListener: () => ({ remove() {} }) }, Platform: { OS: 'ios' } },
-    '../auth': { activeSessionToken: () => null },
-    '../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => display },
-    '../shared/localization/runtime': { localeController: { locale: 'uz', addListener() {} } },
-    '../shared/profileAvatarRuntime': { cachedProfileAvatar: () => null },
-    './ProfileView': { ProfileView: 'ProfileView' },
+    '../../auth': { activeSessionToken: () => null },
+    '../../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => display },
+    '../localization/runtime': { localeController: { locale: 'uz', addListener() {} } },
+    '../profileAvatarRuntime': { cachedProfileAvatar: () => null },
+    '../../components/ProfileView': { ProfileView: 'ProfileView' },
   };
-  const { ProfileScreen } = load('ProfileScreen.tsx', mocks), callback = () => {}, registerSettingsOpener = () => () => {};
+  const { ProfileScreen } = load('shared/profile/ProfileScreen.tsx', mocks), callback = () => {}, registerSettingsOpener = () => () => {};
   for (const onDailyWork of [callback, undefined]) {
     const wrapper = ProfileScreen({ session: { imageCacheScope: 'scope', profile: {} }, onLogout() {}, onDailyWork, registerSettingsOpener });
     const view = wrapper.type(wrapper.props);

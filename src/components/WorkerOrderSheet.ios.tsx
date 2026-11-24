@@ -6,18 +6,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WorkerSheetCloseContext } from './workerSheetContext';
 import { useBaseTheme } from './useBaseTheme';
 
-type Props = { children: ReactNode; onClose: () => void; dismissible?: boolean; preventDismiss?: boolean; compact?: boolean; fitContent?: boolean; measureContent?: boolean; heightFraction?: number };
+type Props = { children: ReactNode; onClose: () => void; onDismissStart?: () => void; dismissible?: boolean; preventDismiss?: boolean; compact?: boolean; fitContent?: boolean; measureContent?: boolean; heightFraction?: number };
 const scrollContext = (ScrollView as unknown as { Context?: Context<unknown> }).Context;
 const listContext = (VirtualizedList as unknown as { contextType?: Context<unknown> }).contextType;
 
-export function WorkerOrderSheet({ children, onClose, dismissible = false, preventDismiss = false, compact = false, fitContent = false, measureContent = false, heightFraction }: Props) {
+export function WorkerOrderSheet({ children, onClose, onDismissStart, dismissible = false, preventDismiss = false, compact = false, fitContent = false, measureContent = false, heightFraction }: Props) {
   const fraction = heightFraction ?? (compact ? 0.5 : 0.9);
   const fixedDetent: PresentationDetent = fraction === 1 ? 'large' : { fraction };
   const [presented, setPresented] = useState(true);
   const [detent, setDetent] = useState<PresentationDetent>(fixedDetent);
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const closed = useRef(false), theme = useBaseTheme();
-  const close = useCallback(() => setPresented(false), []);
+  const closing = useRef(false);
+  const close = useCallback(() => {
+    if (closing.current || closed.current) return;
+    closing.current = true;
+    onDismissStart?.();
+    setPresented(false);
+  }, [onDismissStart]);
   const { height, width } = useWindowDimensions(), insets = useSafeAreaInsets();
   const maxHeight = Math.round((height - insets.top - insets.bottom) * (heightFraction ?? (compact ? 0.65 : 0.86)));
   const measured = compact && fitContent && measureContent;

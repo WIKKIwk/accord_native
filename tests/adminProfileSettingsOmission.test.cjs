@@ -73,9 +73,9 @@ test('disabled iOS settings skips reads across StrictMode replay and suppresses 
 });
 test('ProfileScreen forwards Settings omission only when requested and leaves the original message/default contract intact', () => {
   const react = { useCallback: fn => fn, useEffect() {}, useRef: value => ({ current: value }), useState: value => [typeof value === 'function' ? value() : value, () => {}], useSyncExternalStore: (_subscribe, get) => get() };
-  const Screen = load('components/ProfileScreen.tsx', { react, 'expo-document-picker': {}, 'expo-image-picker': {}, 'expo-router': { useFocusEffect() {} },
-    'react-native': { Platform: { OS: 'ios' }, Alert: {}, AppState: {} }, '../auth': { activeSessionToken: () => null },
-    '../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => ({}) }, '../shared/profileAvatarRuntime': { cachedProfileAvatar: () => null },
-    '../shared/localization/runtime': { localeController: { locale: 'en', addListener() {} } }, './ProfileView': { ProfileView: 'ProfileView' } }).ProfileScreen;
+  const Screen = load('shared/profile/ProfileScreen.tsx', { react, 'expo-document-picker': {}, 'expo-image-picker': {}, 'expo-router': { useFocusEffect() {} },
+    'react-native': { Platform: { OS: 'ios' }, Alert: {}, AppState: {} }, '../../auth': { activeSessionToken: () => null },
+    '../../profileModel': { initialProfileSnapshot: () => ({ profile: {} }), profileDisplay: () => ({}) }, '../profileAvatarRuntime': { cachedProfileAvatar: () => null },
+    '../localization/runtime': { localeController: { locale: 'en', addListener() {} } }, '../../components/ProfileView': { ProfileView: 'ProfileView' } }).ProfileScreen;
   for (const settingsDisabled of [undefined, false, true]) { const wrapper = Screen({ session: { imageCacheScope: 'same', profile: {} }, onLogout() {}, settingsDisabled, settingsUnavailableMessage: 'Legacy notice' }), view = wrapper.type(wrapper.props); assert.equal(view.props.settingsDisabled, settingsDisabled); assert.equal(view.props.settingsUnavailableMessage, 'Legacy notice'); }
 });

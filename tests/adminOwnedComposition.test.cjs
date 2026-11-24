@@ -95,7 +95,7 @@ for (const platform of ['android', 'ios']) {
     const { AdminOwnedProfileContent } = s.compile(path.resolve(__dirname, `../src/admin/AdminOwnedProfileContent.${platform}.tsx`), {
       react: { useSyncExternalStore: (_subscribe, get) => get() }, 'expo-router': { Stack: { Screen: 'Stack.Screen' } },
       'react-native': { View: 'View', StyleSheet: { create: value => value }, PlatformColor: value => value }, 'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 24 }) },
-      '../components/ProfileScreen': { ProfileScreen: 'ActualProfileScreen' }, '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerHigh: '#ddd' } }) },
+      '../shared/profile/ProfileScreen': { ProfileScreen: 'ActualProfileScreen' }, '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerHigh: '#ddd' } }) },
       '../shared/localization': s.l10n, '../shared/localization/runtime': { localeController: { locale: 'uz', addListener() {} } },
       './AdminProfileHeader.android': { AdminProfileHeader: 'AdminProfileHeader' }, './AdminShellBodyFrame': require('./adminShellFrameViewSupport.cjs').frameModule(),
       '@expo/ui/swift-ui': { Button: 'Button' }, '@expo/ui/swift-ui/modifiers': new Proxy({}, { get: (_target, name) => (...args) => ({ name, args }) }), '../components/BaseHost.ios': { BaseHost: 'BaseHost' },

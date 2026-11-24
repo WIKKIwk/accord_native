@@ -4,7 +4,7 @@ import { useIsFocused, useNavigation } from 'expo-router';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileScreen } from '../../components/ProfileScreen';
+import { ProfileScreen } from '../../shared/profile/ProfileScreen';
 import { RoleHeader } from '../../shared/navigation/RoleHeader.android';
 import { useRoleDrawer } from '../../shared/navigation/roleDrawerContext';
 import { BoyoqchiDock } from '../../boyoqchi/BoyoqchiDock.android';

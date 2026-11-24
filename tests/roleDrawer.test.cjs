@@ -4,6 +4,7 @@ const Module = require('node:module');
 const path = require('node:path');
 const test = require('node:test');
 const ts = require('typescript');
+const { hooks, tick } = require('./support/workerPaddonHarness.cjs');
 
 function load(file, mocks = {}) {
   const filename = path.resolve(__dirname, '../src', file);
@@ -239,47 +240,91 @@ for (const platform of ['ios', 'android']) {
     }
   });
 
-  test(`${platform}: existing worker callers now use the shared shell and keep their selection callbacks`, () => {
-    const calls = [];
-    const api = load(`components/WorkerDrawer.${platform}.tsx`, {
-      '../shared/navigation/RoleDrawer': { RoleDrawer: 'SharedRoleDrawer' },
-      '../shared/navigation/roleDrawerLogout': { confirmRoleDrawerLogout: callback => calls.push(callback) },
-      './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
-      './useWorkerPaddonNavigation': { useWorkerPaddonNavigation: () => [{ id: 'paddons:cut', label: 'Paddon · Cut' }] },
-      'expo-router': { router: { push: route => calls.push(['push', route]) } },
-    });
-    const tree = api.WorkerDrawer({ visible: true, onOpen() {}, onClose() {}, onSelect: id => calls.push(id),
-      displayName: 'Worker', canTransfer: true, active: 'queue', children: 'worker screens' });
-    assert.equal(tree.type, 'SharedRoleDrawer');
-    assert.equal(tree.props.children, 'worker screens');
-    tree.props.onSelect('daily');
-    assert.deepEqual(calls, ['daily']);
-    tree.props.onSelect('logout');
-    assert.equal(typeof calls[1], 'function');
-    calls[1]();
-    assert.equal(calls[2], 'logout');
-    const ids = tree.props.items.map(item => item.id);
-    assert(ids.indexOf('daily') < ids.indexOf('paddons:cut') && ids.indexOf('paddons:cut') < ids.indexOf('instructions'));
-    tree.props.onSelect('paddons:cut');
-    if (platform === 'ios') assert.match(calls.at(-1)[1], /^\/ios-worker\/paddons\?apparatus=cut/);
-    else assert.equal(calls.at(-1), 'paddons:cut');
-  });
-  test(`${platform}: worker drawer reuses supplied Paddon destinations without starting its own catalog read`, () => {
-    const visibility = [], supplied = [{ id: 'paddons:cut', label: 'Paddon · Cut' }];
-    const api = load(`components/WorkerDrawer.${platform}.tsx`, {
-      '../shared/navigation/RoleDrawer': { RoleDrawer: 'SharedRoleDrawer' },
-      '../shared/navigation/roleDrawerLogout': {},
-      './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
-      './useWorkerPaddonNavigation': { useWorkerPaddonNavigation: visible => { visibility.push(visible); return []; } },
-      'expo-router': { router: {} },
-    });
-    for (let opening = 0; opening < 3; opening++) {
-      const tree = api.WorkerDrawer({ visible: true, paddons: supplied, displayName: 'Worker', onSelect() {} });
-      assert(tree.props.items.some(item => item.id === 'paddons:cut'));
-    }
-    api.WorkerDrawer({ visible: true, paddons: [], displayName: 'Worker', onSelect() {} });
-    assert.deepEqual(visibility, [false, false, false, false]);
-    api.WorkerDrawer({ visible: true, displayName: 'Worker', onSelect() {} });
-    assert.equal(visibility.at(-1), true);
-  });
 }
+
+test('the shared drawer reuses supplied Paddon destinations without starting its own catalog read', () => {
+  const visibility = [], supplied = [{ id: 'paddons:cut', label: 'Paddon · Cut' }];
+  const api = load('components/Drawer.native.tsx', {
+    '../shared/navigation/RoleDrawer': { RoleDrawer: 'SharedRoleDrawer' },
+    '../shared/navigation/roleDrawerLogout': {},
+    './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
+    './useWorkerPaddonNavigation': { useWorkerPaddonNavigation: visible => { visibility.push(visible); return []; } },
+    'expo-router': { router: {} },
+  });
+  for (let opening = 0; opening < 3; opening++) {
+    const tree = api.Drawer({ visible: true, paddons: supplied, displayName: 'Worker', onSelect() {} });
+    assert(tree.props.items.some(item => item.id === 'paddons:cut'));
+  }
+  api.Drawer({ visible: true, paddons: [], displayName: 'Worker', onSelect() {} });
+  assert.deepEqual(visibility, [false, false, false, false]);
+  api.Drawer({ visible: true, displayName: 'Worker', onSelect() {} });
+  assert.equal(visibility.at(-1), true);
+});
+
+test('the shared Drawer composes the Worker menu and forwards selections after closing', () => {
+  const calls = [];
+  let confirm;
+  const { Drawer } = load('components/Drawer.native.tsx', {
+    '../shared/navigation/RoleDrawer': { RoleDrawer: 'SharedRoleDrawer' },
+    '../shared/navigation/roleDrawerLogout': { confirmRoleDrawerLogout: callback => { confirm = callback; } },
+    './useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
+    './useWorkerPaddonNavigation': {
+      useWorkerPaddonNavigation: visible => visible ? [{ id: 'paddons:cut', label: 'Paddon · Cut' }] : [],
+    },
+  });
+  const tree = Drawer({ visible: true, onOpen() {}, onClose: () => calls.push('close'), onSelect: id => calls.push(id),
+    displayName: 'Worker', canTransfer: true, active: 'queue', children: 'worker screens' });
+  assert.equal(tree.type, 'SharedRoleDrawer');
+  assert.equal(tree.props.children, 'worker screens');
+  const { items, footerAction } = tree.props;
+  assert.deepEqual(items.map(item => item.id), ['queue', 'daily', 'paddons:cut', 'instructions', 'transfer', 'profile']);
+  selectRoleDrawerItem(items[0], tree.props);
+  selectRoleDrawerItem(items[2], tree.props);
+  selectRoleDrawerItem(footerAction, tree.props);
+  assert.deepEqual(calls, ['close', 'close', 'paddons:cut', 'close']);
+  confirm();
+  assert.equal(calls.at(-1), 'logout');
+});
+
+test('iOS Worker opens the drawer around native tabs and routes Paddon selections from its layout', async () => {
+  const runner = hooks();
+  const calls = [];
+  const session = { imageCacheScope: 'worker', capabilities: [], profile: { display_name: 'Worker' } };
+  const drawerContext = load('shared/navigation/roleDrawerContext.ts', {
+    react: { ...runner.react, createContext: () => ({}) },
+  });
+  const { default: Layout } = load('app/ios-worker/_layout.tsx', {
+    'expo-router': { usePathname: () => '/ios-worker', ThemeProvider: 'ThemeProvider',
+      router: { push: route => calls.push(route), navigate: route => calls.push(route) } },
+    '../../components/useWorkerOrderText': { useWorkerOrderText: () => ({ t: value => value }) },
+    '../../workerNavigation': { workerInventoryVisible: () => false, workerDailyWorkVisible: () => true },
+    '../../shared/navigation/RoleTabs.ios': { RoleTabs: 'RoleTabs', roleTabIcons: {} },
+    react: runner.react,
+    'react-native': { Platform: { OS: 'ios' }, View: 'View', ActivityIndicator: 'Spinner', useColorScheme: () => 'light' },
+    '../../auth': { loadSession: async () => session },
+    '../../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+    '../../components/Drawer': { Drawer: 'Drawer' },
+    '../../components/WorkerSession': { WorkerSessionContext: { Provider: 'WorkerSessionProvider' } },
+    '../../components/WorkerSecurity': { WorkerSecurityProvider: 'WorkerSecurityProvider' },
+    '../../appLock': {},
+    '../../shared/navigation/roleDrawerContext': drawerContext,
+  });
+  const render = () => { runner.begin(); const tree = Layout(); runner.flush(); return tree; };
+  try {
+    render();
+    await tick();
+    const home = render();
+    assert.equal(nodes(home, 'Drawer')[0].props.visible, false);
+    nodes(home, 'WorkerSessionProvider')[0].props.value.onOpenDrawer();
+    const drawer = nodes(render(), 'Drawer')[0];
+    assert.equal(drawer.props.visible, true);
+    assert.equal(drawer.props.active, 'queue');
+    assert.equal(nodes(drawer, 'RoleTabs').length, 1);
+    drawer.props.onClose();
+    drawer.props.onSelect('paddons:apparatus:cut');
+    assert.deepEqual(calls, ['/ios-worker/paddons?apparatus=apparatus%3Acut&name=']);
+    assert.equal(nodes(render(), 'Drawer')[0].props.visible, false);
+  } finally {
+    runner.dispose();
+  }
+});

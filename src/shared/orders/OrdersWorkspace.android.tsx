@@ -67,7 +67,7 @@ export function OrdersWorkspace(props: OrdersWorkspaceProps) {
   return <NativeOrdersTabs key={JSON.stringify(tabs.map(tab => tab.id))} {...props} tabs={tabs} />;
 }
 
-function NativeOrdersTabs({ tabs, selected, onSelect, loading, children, header, headerOffset, fontFamily, distributeTabs, swipeEnabled = true }: OrdersWorkspaceProps & { tabs: readonly OrdersTab[] }) {
+function NativeOrdersTabs({ tabs, selected, onSelect, loading, children, header, headerOffset, fontFamily, distributeTabs, showTabs = true, swipeEnabled = true }: OrdersWorkspaceProps & { tabs: readonly OrdersTab[] }) {
   const colors = useMaterialColors();
   const defaultHeaderOffset = useSharedValue(0);
   const offset = headerOffset ?? defaultHeaderOffset;
@@ -226,7 +226,7 @@ function NativeOrdersTabs({ tabs, selected, onSelect, loading, children, header,
     </View>
     <Animated.View style={[styles.headerOverlay, headerMotion]}>
     <View style={{ backgroundColor: colors.surfaceContainerLow }}>{header}</View>
-    <View style={[styles.tabBar, { backgroundColor: colors.surfaceContainerLow }]} onLayout={event => setBarWidth(event.nativeEvent.layout.width)}>
+    {showTabs ? <View style={[styles.tabBar, { backgroundColor: colors.surfaceContainerLow }]} onLayout={event => setBarWidth(event.nativeEvent.layout.width)}>
       {/* Host.matchContents is mount-only: measure the row before mounting Hosts. */}
       {barWidth > 0 ? <Animated.ScrollView ref={tabStrip} horizontal scrollEnabled={!fixedWidth} showsHorizontalScrollIndicator={false}>
         <View style={[styles.tabRow, fixedWidth ? { width: barWidth } : undefined]}>
@@ -236,7 +236,7 @@ function NativeOrdersTabs({ tabs, selected, onSelect, loading, children, header,
           <Animated.View pointerEvents="none" style={[styles.indicator, { backgroundColor: colors.primary }, indicatorMotion]} />
         </View>
       </Animated.ScrollView> : null}
-    </View>
+    </View> : null}
     </Animated.View>
   </View>;
 }

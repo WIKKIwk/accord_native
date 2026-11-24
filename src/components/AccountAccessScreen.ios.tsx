@@ -1,7 +1,7 @@
 import { Button, Image, NavigationStack, RNHostView, ScrollView, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import { accessibilityIdentifier, buttonStyle, font, foregroundStyle, frame, labelStyle, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, padding } from '@expo/ui/swift-ui/modifiers';
 import { BaseHost as Host } from './BaseHost';
-import { ProfileScreen } from './ProfileScreen';
+import { ProfileScreen } from '../shared/profile/ProfileScreen';
 import { WorkerProfileButton } from './WorkerProfileButton.ios';
 import { useAccountAccess, type AccountAccessProps } from './useAccountAccess';
 

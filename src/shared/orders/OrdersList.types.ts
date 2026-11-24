@@ -20,6 +20,7 @@ export type OrdersListProps<T = never> = {
   headerOffset: SharedValue<number>;
   headerHeight: SharedValue<number>;
   topInset: number;
+  collapsibleHeaderInset?: number;
   onEndReached?: () => void;
   onScrollMetrics?: (metrics: OrdersListScrollMetrics) => void;
   onGeometryChange?: (geometry: OrdersListGeometry) => void;
