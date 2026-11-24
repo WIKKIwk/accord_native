@@ -71,7 +71,7 @@ function view(platform, value, r = runtime()) {
   const components = (name, slots = {}) => Object.assign(function Native(props) { return { type: name, props }; }, slots);
   const nativeState = initial => { const slot = r.react.useRef(null); return slot.current ??= { value: initial, get() { return this.value; }, set(value) { this.value = value; } }; };
   const modifier = new Proxy({}, { get: (_, name) => (...args) => ({ name: String(name), args }) });
-  const compose = new Proxy({ Shape: { RoundedCorner: value => value }, useNativeState: nativeState,
+  const compose = new Proxy({ useMaterialColors: () => colors, Shape: { RoundedCorner: value => value }, useNativeState: nativeState,
     LazyColumn: components('LazyColumn', { Items: 'LazyColumn.Items' }), OutlinedTextField: components('OutlinedTextField', { LeadingIcon: 'LeadingIcon', Placeholder: 'Placeholder' }),
     BasicTextField: components('BasicTextField', { DecorationBox: 'DecorationBox', InnerTextField: 'InnerTextField', Placeholder: 'Placeholder' }),
     TopAppBar: components('TopAppBar', { Title: 'TopAppBar.Title', NavigationIcon: 'TopAppBar.NavigationIcon', Actions: 'TopAppBar.Actions' }) }, { get: (target, name) => target[name] ?? String(name) });
@@ -80,12 +80,26 @@ function view(platform, value, r = runtime()) {
   const mocks = { './AdminTopBar.android': require('./support/adminChrome.cjs'), react: r.react, '@expo/ui/jetpack-compose': compose, '@expo/ui/jetpack-compose/modifiers': modifier, '@expo/ui/swift-ui': swift,
     '@expo/ui/swift-ui/modifiers': new Proxy({ Animation: { easeOut: value => value, easeInOut: value => value } }, { get: (target, name) => target[name] ?? modifier[name] }),
     'expo-symbols': { SymbolView: 'SymbolView' }, 'expo-router': { Stack: { Screen: 'Stack.Screen' } },
-    'react-native': { View: 'View', Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'RN.ScrollView', StyleSheet: { create: value => value, absoluteFill: { position: 'absolute' } }, useWindowDimensions: () => ({ width: 390, height: 844 }) },
+    'react-native': { Platform: { OS: platform, Version: 26 }, PlatformColor: name => name, useColorScheme: () => 'light', View: 'View', Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'RN.ScrollView', StyleSheet: { create: value => value, absoluteFill: { position: 'absolute' } }, useWindowDimensions: () => ({ width: 390, height: 844 }) },
     'react-native-reanimated': { View: 'Animated.View', default: { View: 'Animated.View' }, LinearTransition: transition, Easing: { cubic: 'cubic', out: value => value, inOut: value => value },
       useSharedValue: value => r.react.useRef({ value }).current, useAnimatedStyle: callback => callback(), withTiming: value => value },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 16 }) }, '../components/BaseHost.android': { BaseHost: 'BaseHost' }, '../components/BaseHost.ios': { BaseHost: 'BaseHost' },
     './AdminShellBodyFrame': require('./adminShellFrameViewSupport.cjs').frameModule(colors), './AdminTypography.android': { AdminText: 'Text' }, './AdminTextFields.android': { AdminBasicTextField: compose.BasicTextField, AdminOutlinedTextField: compose.OutlinedTextField }, '../components/useBaseTheme': { useBaseTheme: () => ({ colors, mode: 'light' }) }, '../preparation/PreparationNotice': { PreparationNotice: 'PreparationNotice' },
     '../shared/localization': s.l10n, './dartJsonString': s.strings, './useAdminCustomerDetail': { ...shared, useAdminCustomerDetail: () => value } };
+  mocks['./buttonTypes'] = s.load('shared/buttons/buttonTypes');
+  const buttonModule = name => base.compile(path.resolve(__dirname, '../src/shared/buttons', name + '.tsx'), mocks);
+  if (platform === 'android') {
+    mocks['@expo/ui'] = compose;
+    mocks['../../components/useWorkerColors'] = { useWorkerColors: () => ({ icon: colors.onSurfaceVariant }) };
+    mocks['./SheetButton'] = buttonModule('SheetButton');
+    mocks['./SubmitButton.android'] = buttonModule('SubmitButton.android');
+    mocks['./StandardXPressable'] = buttonModule('StandardXPressable');
+  } else {
+    mocks['../../components/BaseHost'] = { BaseHost: 'BaseHost' };
+    mocks['../../components/workerOrderLayout'] = s.load('components/workerOrderLayout');
+  }
+  mocks['../shared/buttons/StandardButton'] = buttonModule(`StandardButton.${platform}`);
+  mocks['../shared/buttons/StandardX'] = buttonModule(`StandardX.${platform}`);
   const native = base.compile(path.resolve(__dirname, `../src/admin/AdminCustomerDetailNative.${platform}.tsx`), mocks); mocks[`./AdminCustomerDetailNative.${platform}`] = native;
   const sheets = base.compile(path.resolve(__dirname, `../src/admin/AdminCustomerDetailSheets.${platform}.tsx`), mocks); mocks[`./AdminCustomerDetailSheets.${platform}`] = sheets;
   const screen = base.compile(path.resolve(__dirname, `../src/admin/AdminCustomerDetailScreen.${platform}.tsx`), mocks);

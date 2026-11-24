@@ -21,11 +21,27 @@ const modifier = new Proxy({}, { get: (_target, name) => (...args) => ({ name, a
 const native = new Proxy({ useMaterialColors: () => ({}), useNativeState: value => ({ value }), Shape: { RoundedCorner: value => value } }, { get: (obj, key) => key in obj ? obj[key] : key });
 const rn = { View: 'View', Text: 'Text', ActivityIndicator: 'ActivityIndicator', StyleSheet: { create: value => value, hairlineWidth: 1, absoluteFill: {} } };
 test('Android uses source 56-high, 20-corner native filled submit and the real disabled state', () => {
-  const Button = load('admin/ItemGroupsActionButton.android.tsx', { '@expo/ui/jetpack-compose': native, '@expo/ui/jetpack-compose/modifiers': modifier }).ItemGroupsActionButton;
-  let clicked = 0; const tree = Button({ label: 'Create', disabled: true, onPress: () => clicked++ }), button = nodes(tree, node => node.type === 'Button')[0];
-  assert.equal(button.props.enabled, false); assert.equal(button.props.shape.cornerRadii.topStart, 20);
+  const mocks = { '@expo/ui/jetpack-compose': native, '@expo/ui/jetpack-compose/modifiers': modifier,
+    '@expo/ui': native, 'expo-symbols': {}, 'react-native': { ...rn, useColorScheme: () => 'light' },
+    '../../components/useWorkerColors': { useWorkerColors: () => ({}) } };
+  mocks['./buttonTypes'] = load('shared/buttons/buttonTypes.ts', mocks);
+  mocks['./SheetButton'] = load('shared/buttons/SheetButton.tsx', mocks);
+  mocks['./SubmitButton.android'] = load('shared/buttons/SubmitButton.android.tsx', mocks);
+  mocks['../shared/buttons/StandardButton'] = load('shared/buttons/StandardButton.android.tsx', mocks);
+  const { ItemGroupsActionButton } = load('admin/ItemGroupsActionButton.tsx', mocks);
+  let clicked = 0;
+  const render = disabled => {
+    let tree = ItemGroupsActionButton({ label: 'Create', disabled, onPress: () => clicked++ });
+    while (typeof tree.type === 'function') tree = tree.type(tree.props);
+    return nodes(tree, node => node.type === 'Button')[0];
+  };
+  const button = render(true);
+  assert.equal(button.props.enabled, false); assert.equal(button.props.onClick, undefined);
+  assert.equal(button.props.shape.cornerRadii.topStart, 20);
   assert.ok(button.props.modifiers.some(value => value.name === 'height' && value.args[0] === 56));
-  assert.equal(nodes(tree, node => node.type === 'Text')[0].props.children, 'Create'); assert.equal(clicked, 0);
+  assert.ok(button.props.modifiers.some(value => value.name === 'testID' && value.args[0] === 'item-groups-submit'));
+  assert.equal(nodes(button, node => node.type === 'Text')[0].props.children, 'Create');
+  render(false).props.onClick(); assert.equal(clicked, 1);
 });
 test('Android uses a true outlined native name field and 52-high/12-corner source picker field', () => {
   const fieldNative = { ...native, Host: 'Host', OutlinedTextField: Object.assign('OutlinedTextField', { Label: 'OutlinedTextField.Label' }) };

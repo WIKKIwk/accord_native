@@ -1,10 +1,12 @@
 import { BottomSheet, Button, Group, HStack, Image, LazyVStack, List, ProgressView, RNHostView, ScrollView, Spacer, Text, TextField, Toggle, VStack, useNativeState } from '@expo/ui/swift-ui';
-import { accessibilityIdentifier, accessibilityLabel, animation, Animation, background, buttonStyle, clipped, controlSize, cornerRadius, disabled, font, foregroundStyle, frame,
-  labelStyle, listRowBackground, listRowInsets, listRowSeparator, listStyle, onGeometryChange, opacity, padding, presentationDetents, presentationDragIndicator, scrollContentBackground, textFieldStyle } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityIdentifier, animation, Animation, background, buttonStyle, clipped, cornerRadius, disabled, font, foregroundStyle, frame,
+  listRowBackground, listRowInsets, listRowSeparator, listStyle, onGeometryChange, opacity, padding, presentationDetents, presentationDragIndicator, scrollContentBackground, textFieldStyle } from '@expo/ui/swift-ui/modifiers';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBaseTheme } from '../components/useBaseTheme';
+import { StandardButton } from '../shared/buttons/StandardButton';
+import { StandardX } from '../shared/buttons/StandardX';
 import type { SupplierItem } from '../shared/catalogApi';
 import { CustomerPrompt } from './AdminCustomerDetailNative.ios';
 import type { AdminCustomerGroupSheet, AdminCustomerItemSheet } from './adminCustomerDetailPresentation';
@@ -37,7 +39,7 @@ function ItemsBody({ sheet, model, close }: { sheet: AdminCustomerItemSheet; mod
   return <VStack alignment="leading" spacing={0} modifiers={[padding({ leading: 20, top: 20, trailing: 20, bottom: 24 }), frame({ maxWidth: Infinity })]}>
     <VStack alignment="leading" spacing={0} modifiers={[onGeometryChange(measureHeader)]}>
       <HStack><Text modifiers={[font({ textStyle: 'title3' }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{model.a(sheet.kind === 'assigned' ? 'detail.items_sheet_title' : 'detail.items_add')}</Text>
-        <Button label={model.a('action.close')} systemImage="xmark" onPress={close} modifiers={[buttonStyle('plain'), labelStyle('iconOnly'), frame({ width: 44, height: 44 }), accessibilityLabel(model.a('action.close')), accessibilityIdentifier('admin-customer-items-sheet-close')]} />
+        <StandardX inNativeHost size={44} label={model.a('action.close')} testID="admin-customer-items-sheet-close" onPress={close} />
       </HStack><Spacer modifiers={[frame({ height: 6 })]} /><Text modifiers={[font({ textStyle: 'caption' }), foregroundStyle('secondary')]}>{sheet.detail.name}</Text><Spacer modifiers={[frame({ height: 14 })]} />
     </VStack>
     <ScrollView modifiers={[frame({ height: Math.max(0, Math.min(rows, screenHeight - insets.top - insets.bottom - 44 - header)) })]}>
@@ -56,14 +58,16 @@ function GroupsBody({ sheet, model, close }: { sheet: AdminCustomerGroupSheet; m
   return <VStack spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity })]}>
     <Spacer modifiers={[frame({ height: 10 })]} /><Spacer modifiers={[frame({ width: 42, height: 4 }), background(colors.outlineVariant), cornerRadius(999)]} />
     <HStack modifiers={[padding({ leading: 16, top: 14, trailing: 8, bottom: 8 })]}><Text modifiers={[font({ textStyle: 'title3', weight: 'heavy' }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{model.a('detail.groups_edit_title')}</Text>
-      <Button label={model.a('action.close')} systemImage="xmark" onPress={() => close()} modifiers={[buttonStyle('plain'), labelStyle('iconOnly'), frame({ width: 44, height: 44 }), accessibilityLabel(model.a('action.close')), accessibilityIdentifier('admin-material-item-groups-close')]} />
+      <StandardX inNativeHost size={44} label={model.a('action.close')} testID="admin-material-item-groups-close" onPress={() => close()} />
     </HStack><HStack spacing={12} modifiers={[padding({ horizontal: 16, vertical: 12 }), background(colors.surfaceContainerHighest), cornerRadius(16), padding({ horizontal: 16 })]}>
       <Image systemName="magnifyingglass" size={22} /><TextField text={search} placeholder={model.a('detail.group_search')} onTextChange={value => model.searchGroups(sheet.id, value)} modifiers={[textFieldStyle('plain'), accessibilityIdentifier('admin-material-item-groups-search')]} />
     </HStack><Spacer modifiers={[frame({ height: 10 })]} />
     {groups.length ? <List modifiers={[listStyle('plain'), scrollContentBackground('hidden')]}><List.ForEach data={groups} keyExtractor={group => group}>{render}</List.ForEach></List> :
       <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity })]}><Text>{model.a('detail.groups_not_found')}</Text></VStack>}
-    <Button onPress={() => close(true)} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), disabled(!sheet.selectedKeys.length), padding({ leading: 16, top: 8, trailing: 16, bottom: 16 }),
-      frame({ maxWidth: Infinity, minHeight: 56 }), accessibilityIdentifier('admin-material-item-groups-save')]}><Text modifiers={[frame({ maxWidth: Infinity, minHeight: 30 })]}>{model.a('detail.groups_save_count', { count: sheet.selectedKeys.length })}</Text></Button>
+    <VStack modifiers={[padding({ leading: 16, top: 8, trailing: 16, bottom: 16 })]}>
+      <StandardButton inNativeHost variant="submit" testID="admin-material-item-groups-save"
+        label={model.a('detail.groups_save_count', { count: sheet.selectedKeys.length })} disabled={!sheet.selectedKeys.length} onPress={() => close(true)} />
+    </VStack>
   </VStack>;
 }
 /** A child native sheet belongs inside its parent's presented content on SwiftUI. */

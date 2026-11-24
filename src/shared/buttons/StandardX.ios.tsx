@@ -5,7 +5,7 @@ import type { StandardXProps } from './buttonTypes';
 
 type Props = StandardXProps & { inSwiftUIHost?: boolean };
 
-export function StandardX({ onPress, label = 'Yopish', testID, neutralIcon, size, inSwiftUIHost = false }: Props) {
+export function StandardX({ onPress, label = 'Yopish', testID, neutralIcon, size, inNativeHost, inSwiftUIHost = false }: Props) {
   const glass = parseInt(String(Platform.Version), 10) >= 26;
   const modifiers = [
     buttonStyle(glass ? 'glass' : 'bordered'), buttonBorderShape('circle'), controlSize('large'),
@@ -16,5 +16,5 @@ export function StandardX({ onPress, label = 'Yopish', testID, neutralIcon, size
     <Image systemName="xmark" size={20} color={PlatformColor('label')} />
   </Button> : <Button {...(glass ? { role: 'close' as const } : { label, systemImage: 'xmark' as const })} onPress={onPress}
     modifiers={[...modifiers, labelStyle('iconOnly')]} />;
-  return inSwiftUIHost ? button : <Host matchContents>{button}</Host>;
+  return inNativeHost || inSwiftUIHost ? button : <Host matchContents>{button}</Host>;
 }

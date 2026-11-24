@@ -56,6 +56,15 @@ for (const platform of ['android', 'ios']) {
     assert.ok(s.texts(tree).includes('Captured customer')); assert.equal(disabled(s.byId(rows, 'admin-customer-available-item- A '), platform), true);
     assert.equal(disabled(s.byId(rows, 'admin-customer-available-item-B'), platform), false); s.click(s.byId(rows, 'admin-customer-available-item-B'), platform);
     assert.deepEqual(f.calls, [['item', 7, second]]);
+    const close = s.byId(tree, 'admin-customer-items-sheet-close');
+    if (platform === 'android') {
+      assert.equal(close.props.accessibilityLabel, f.model.a('action.close'));
+      assert.equal(Object.assign({}, ...close.props.style).width, 48);
+    } else {
+      assert.ok(close.props.modifiers.some(mod => mod.name === 'frame' && mod.args[0].width === 44));
+    }
+    s.click(close, platform);
+    assert.deepEqual(f.calls.at(-1), ['beginClose', 7, false]);
     const native = s.nodes(tree, node => node.type === (platform === 'android' ? 'ModalBottomSheet' : 'BottomSheet'))[0];
     if (platform === 'android') { assert.equal(native.props.showDragHandle, false); native.props.onDismissRequest(); assert.deepEqual(f.calls.slice(-2), [['nativeClose', 7], ['finishClose', 7]]); }
     else { assert.equal(native.props.fitToContents, true); native.props.onIsPresentedChange(false); assert.deepEqual(f.calls.at(-1), ['nativeClose', 7]); native.props.onDismiss(); assert.deepEqual(f.calls.at(-1), ['finishClose', 7]); }
@@ -69,6 +78,11 @@ for (const platform of ['android', 'ios']) {
     assert.deepEqual(f.calls[1], ['group', 9, 'Rulon', true]);
     if (platform === 'android') assert.ok(s.nodes(tree, node => node.type === 'Column').some(node => node.props.modifiers?.some(mod => mod.name === 'height' && mod.args[0] === 844 * .78)));
     else { assert.equal(s.nodes(tree, node => node.type === 'BottomSheet')[0].props.fitToContents, false); assert.ok(s.nodes(tree, node => node.type === 'Group')[0].props.modifiers.some(mod => mod.name === 'presentationDetents' && mod.args[0][0].fraction === .78)); }
+    sheet.selectedKeys = ['rulon'];
+    const selectedSave = s.byId(v.render(), 'admin-material-item-groups-save');
+    assert.equal(disabled(selectedSave, platform), false);
+    s.click(selectedSave, platform); await s.flush();
+    assert.ok(f.calls.some(call => call[0] === 'beginClose' && call[1] === 9 && call[2] === true));
     s.click(s.byId(tree, 'admin-material-item-groups-close'), platform); await s.flush(); assert.deepEqual(f.calls.slice(-1)[0], platform === 'android' ? ['finishClose', 9] : ['beginClose', 9, false]);
   });
   test(`${platform} typed prompt is closed in a committed render before dispatch and outside cancellation uses original prompt`, () => {

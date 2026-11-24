@@ -104,7 +104,7 @@ function nodes(node, predicate) {
   if (!node || typeof node !== 'object') return [];
   return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
 }
-const byId = (tree, id) => nodes(tree, node => node.props.modifiers?.some(mod => ['testID', 'accessibilityIdentifier'].includes(mod.name) && mod.args[0] === id))[0];
-const click = (node, platform) => node.props[platform === 'android' ? 'onClick' : 'onPress']();
+const byId = (tree, id) => nodes(tree, node => node.props.testID === id || node.props.modifiers?.some(mod => ['testID', 'accessibilityIdentifier'].includes(mod.name) && mod.args[0] === id))[0];
+const click = (node, platform) => (platform === 'android' && node.props.onClick ? node.props.onClick : node.props.onPress)();
 const texts = tree => nodes(tree, node => node.type === 'Text').map(node => node.props.children);
 module.exports = { ...s, strict, AdminSupplierDetailController, runtime, hooks, detail, model, view, expand, nodes, byId, click, texts, colors, compile };

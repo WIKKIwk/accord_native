@@ -1,5 +1,5 @@
-import { Button, Checkbox, CircularProgressIndicator, Column, IconButton, LazyColumn, ModalBottomSheet, RNHostView, Row, Spacer, Surface, useNativeState, type ModalBottomSheetRef } from '@expo/ui/jetpack-compose';
-import { defaultMinSize, fillMaxWidth, height, padding, semantics, size, testID, weight } from '@expo/ui/jetpack-compose/modifiers';
+import { Checkbox, CircularProgressIndicator, Column, IconButton, LazyColumn, ModalBottomSheet, RNHostView, Row, Spacer, Surface, useNativeState, type ModalBottomSheetRef } from '@expo/ui/jetpack-compose';
+import { defaultMinSize, fillMaxWidth, height, padding, size, testID, weight } from '@expo/ui/jetpack-compose/modifiers';
 import { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { Easing, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -7,6 +7,8 @@ import { BaseHost } from '../components/BaseHost.android';
 import { useBaseTheme } from '../components/useBaseTheme';
 import { AdminText as Text } from './AdminTypography.android';
 import { AdminOutlinedTextField as OutlinedTextField } from './AdminTextFields.android';
+import { StandardButton } from '../shared/buttons/StandardButton';
+import { StandardX } from '../shared/buttons/StandardX';
 import type { SupplierItem } from '../shared/catalogApi';
 import { CustomerIcon, CustomerPromptContent, roundedCustomer } from './AdminCustomerDetailNative.android';
 import type { AdminCustomerGroupSheet, AdminCustomerItemSheet } from './adminCustomerDetailPresentation';
@@ -37,7 +39,7 @@ function ItemsBody({ sheet, model, close }: { sheet: AdminCustomerItemSheet; mod
   const render = useCallback(({ item }: { item: SupplierItem }) => <ItemRow item={item} sheet={sheet} model={model} />, [sheet, model]);
   return <Column modifiers={[fillMaxWidth(), padding(20, 20, 20, 24)]}>
     <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}><Text style={{ typography: 'titleLarge', fontSize: 20, fontWeight: '700' }} modifiers={[weight(1)]}>{model.a(sheet.kind === 'assigned' ? 'detail.items_sheet_title' : 'detail.items_add')}</Text>
-      <IconButton onClick={close} modifiers={[size(48, 48), semantics({ contentDescription: model.a('action.close') }), testID('admin-customer-items-sheet-close')]}><CustomerIcon name="close" color={colors.onSurfaceVariant} /></IconButton>
+      <StandardX inNativeHost size={48} tonal={false} label={model.a('action.close')} testID="admin-customer-items-sheet-close" onPress={close} />
     </Row><Spacer modifiers={[height(6)]} /><Text color={colors.onSurfaceVariant} style={{ typography: 'bodySmall' }}>{sheet.detail.name}</Text><Spacer modifiers={[height(14)]} />
     <LazyColumn verticalArrangement={{ spacedBy: 8 }} modifiers={[fillMaxWidth()]}><LazyColumn.Items data={sheet.items} keyExtractor={(item, index) => `${item.code}:${index}`} estimatedItemSize={72}>{render}</LazyColumn.Items></LazyColumn>
   </Column>;
@@ -56,7 +58,7 @@ function GroupsBody({ sheet, model, close }: { sheet: AdminCustomerGroupSheet; m
   return <Column modifiers={[fillMaxWidth(), height(screenHeight * .78)]}>
     <Spacer modifiers={[height(10)]} /><Column horizontalAlignment="center" modifiers={[fillMaxWidth()]}><Surface color={colors.outlineVariant} shape={roundedCustomer(999)} modifiers={[size(42, 4)]} /></Column>
     <Row verticalAlignment="center" modifiers={[fillMaxWidth(), padding(16, 14, 8, 8)]}><Text style={{ typography: 'titleLarge', fontSize: 20, fontWeight: '800' }} modifiers={[weight(1)]}>{model.a('detail.groups_edit_title')}</Text>
-      <IconButton onClick={() => close()} modifiers={[size(48, 48), semantics({ contentDescription: model.a('action.close') }), testID('admin-material-item-groups-close')]}><CustomerIcon name="close" color={colors.onSurfaceVariant} /></IconButton>
+      <StandardX inNativeHost size={48} tonal={false} label={model.a('action.close')} testID="admin-material-item-groups-close" onPress={() => close()} />
     </Row><Column modifiers={[fillMaxWidth(), padding(16, 0, 16, 0)]}>
       <OutlinedTextField value={search} singleLine onValueChange={value => model.searchGroups(sheet.id, value)} shape={roundedCustomer(16)} textStyle={{ fontSize: 16, fontWeight: '400', color: colors.onSurface }}
         colors={{ focusedContainerColor: fill, unfocusedContainerColor: fill, focusedIndicatorColor: colors.primary, unfocusedIndicatorColor: colors.outlineVariant }} modifiers={[fillMaxWidth(), height(56), testID('admin-material-item-groups-search')]}>
@@ -66,9 +68,10 @@ function GroupsBody({ sheet, model, close }: { sheet: AdminCustomerGroupSheet; m
     {groups.length ? <LazyColumn contentPadding={{ start: 12, end: 12, bottom: 12 }} verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxWidth(), weight(1)]}>
       <LazyColumn.Items data={groups} keyExtractor={group => group} estimatedItemSize={56}>{render}</LazyColumn.Items>
     </LazyColumn> : <Column horizontalAlignment="center" verticalArrangement="center" modifiers={[fillMaxWidth(), weight(1)]}><Text>{model.a('detail.groups_not_found')}</Text></Column>}
-    <Column modifiers={[fillMaxWidth(), padding(16, 8, 16, 16)]}><Button enabled={sheet.selectedKeys.length > 0} onClick={() => close(true)} shape={roundedCustomer(20)} modifiers={[fillMaxWidth(), height(56), testID('admin-material-item-groups-save')]}>
-      <Text style={{ fontSize: 16, fontWeight: '500' }}>{model.a('detail.groups_save_count', { count: sheet.selectedKeys.length })}</Text>
-    </Button></Column>
+    <Column modifiers={[fillMaxWidth(), padding(16, 8, 16, 16)]}>
+      <StandardButton inNativeHost variant="submit" testID="admin-material-item-groups-save"
+        label={model.a('detail.groups_save_count', { count: sheet.selectedKeys.length })} disabled={!sheet.selectedKeys.length} onPress={() => close(true)} />
+    </Column>
   </Column>;
 }
 /** Nested native sheets preserve the source's accepted concurrent catalog reads instead of replacing a live snapshot. */

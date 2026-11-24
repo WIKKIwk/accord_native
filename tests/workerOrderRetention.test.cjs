@@ -89,14 +89,14 @@ test('connection progress appears after V2’s two-second grace period and cance
 });
 test('preflight results use the same standard controls and carry busy state to each native button', () => {
   const modifiers = new Proxy({}, { get: (_, key) => value => ({ [key]: value }) });
-  const ios = load('shared/buttons/StandardButton.ios.tsx', { '@expo/ui/swift-ui': { Button: 'Button', HStack: 'Row', Text: 'Text', Image: 'Icon' },
+  const ios = load('shared/buttons/StandardButton.ios.tsx', { './buttonTypes': load('shared/buttons/buttonTypes.ts'), '@expo/ui/swift-ui': { Button: 'Button', HStack: 'Row', Text: 'Text', Image: 'Icon' },
     '@expo/ui/swift-ui/modifiers': modifiers, '../../components/BaseHost': { BaseHost: 'Host' }, '../../components/workerOrderLayout': load('components/workerOrderLayout.ts'), 'react-native': { Platform: { Version: '26.1' }, PlatformColor: value => value } });
   const sheet = load('shared/buttons/SheetButton.tsx', {
     '@expo/ui': { Host: 'Host', Button: 'Button', Row: 'Row', RNHostView: 'IconHost', Text: 'Text' }, 'expo-symbols': { SymbolView: 'Icon' },
     'react-native': { StyleSheet: { create: value => value }, useColorScheme: () => 'light' },
     '../../components/useWorkerColors': { useWorkerColors: () => ({ icon: 'foreground' }) },
   });
-  const android = load('shared/buttons/StandardButton.android.tsx', { './SheetButton': sheet });
+  const android = load('shared/buttons/StandardButton.android.tsx', { './SheetButton': sheet, './SubmitButton.android': {} });
   for (const platform of ['ios', 'android']) {
     const h = harness(platform, { control: { state: 'print_preflight', allowed_actions: [], print_preflight: { order_id: '0198', apparatus: 'apparatus:default:bosma_8', hold_id: 'hold', revision: 1, status: 'held' } },
       interaction: { mode: 'fresh_start_blocked', blocking_reason_code: 'print_preflight_active', material_intake_allowed: false } });

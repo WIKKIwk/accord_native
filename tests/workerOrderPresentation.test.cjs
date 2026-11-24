@@ -115,7 +115,7 @@ const mocks = { '@expo/ui/swift-ui': native, '@expo/ui/swift-ui/modifiers': modi
   '../workerNoticeHyphenation': noticeHyphenation,
   'react-native': { Platform: { Version: '26.1.1' }, PlatformColor: name => name, Text: 'Text', View: 'View' }, './BaseHost': { BaseHost: 'Host' }, './workerOrderLayout': layout };
 const standardButton = (version = '26.1.1') => load('shared/buttons/StandardButton.ios.tsx', {
-  ...mocks, '../../components/workerOrderLayout': layout, '../../components/BaseHost': mocks['./BaseHost'], 'react-native': { ...mocks['react-native'], Platform: { Version: version } },
+  ...mocks, './buttonTypes': load('shared/buttons/buttonTypes.ts'), '../../components/workerOrderLayout': layout, '../../components/BaseHost': mocks['./BaseHost'], 'react-native': { ...mocks['react-native'], Platform: { Version: version } },
 });
 const byId = (tree, id) => nodes(tree, item => item.props.modifiers?.some(modifier => modifier.name === 'accessibilityIdentifier' && modifier.args[0] === id))[0];
 
