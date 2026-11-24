@@ -3,7 +3,7 @@ import { background, clip, fillMaxWidth, padding, weight } from '@expo/ui/jetpac
 import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
 import { ActivityIndicator, BackHandler, FlatList, RefreshControl, View } from 'react-native';
-import { RoleFab, type RoleFabAction } from '../shared/navigation/RoleFab.android';
+import { WorkerPaddonListFab } from './WorkerPaddonFab';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import { RoleHeaderButton } from '../shared/navigation/RoleHeaderButton';
 import { WorkerQueueCard } from './WorkerQueueCard.android';
@@ -22,10 +22,6 @@ export function WorkerPaddonList(props: WorkerPaddonListProps & { onProfile?: ()
     return () => sub.remove();
   }, [onBack, h.presentation, props.visible]);
   if (!h.current()) return null;
-  const actions: RoleFabAction[] = [
-    ...(h.canTransfer ? [{ id: 'transfer', label: p('worker.paddon.transfer.title'), icon: 'swap_vert' as const, width: 310 }] : []),
-    ...(h.canCreate ? [{ id: 'create', label: p('worker.paddon.create'), icon: 'add' as const, width: 250 }] : []),
-  ];
   const metric = (label: string, value: number) => <Text color={colors.onSurface} style={{ typography: 'labelLarge', fontWeight: 'bold' }} modifiers={[
     clip({ type: 'roundedCorner', radius: 12 }), background(colors.surfaceContainerHighest), padding(12, 8, 12, 8),
   ]}>{`${label}: ${value}`}</Text>;
@@ -65,10 +61,7 @@ export function WorkerPaddonList(props: WorkerPaddonListProps & { onProfile?: ()
           </Row>
         </Host>
       </WorkerQueueCard>} />}
-    {actions.length ? <RoleFab actions={actions} bottomOffset={16} testIDPrefix="worker-paddon-fab" onSelect={id => {
-      if (id === 'transfer' && h.canTransfer) h.transfer();
-      else if (id === 'create' && h.canCreate) void h.create();
-    }} /> : null}
+    <WorkerPaddonListFab model={h} />
     <WorkerPaddonDialog data={h.presentation.data} visible={h.presentation.visible} close={h.presentation.close} dismissed={h.presentation.dismissed} />
     <WorkerPaddonFeedback message={h.presentation.notice} />
   </View>;

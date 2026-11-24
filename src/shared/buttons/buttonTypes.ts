@@ -26,6 +26,7 @@ export type FabAction = {
   label: string;
   icon: { ios: SFSymbol; android: AndroidSymbol };
   width?: number;
+  disabled?: boolean;
 };
 
 export type FabProps = {
@@ -35,4 +36,5 @@ export type FabProps = {
   openLabel?: string;
   closeLabel?: string;
   testIDPrefix?: string;
+  resetKey?: string;
 };

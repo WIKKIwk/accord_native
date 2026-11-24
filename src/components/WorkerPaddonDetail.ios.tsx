@@ -1,8 +1,7 @@
-import { MenuView, type MenuAction } from '@expo/ui/community/menu';
+import { WorkerPaddonDetailFab } from './WorkerPaddonFab';
 import { Button, HStack, Image, List, ProgressView, RNHostView, Section, Spacer, SwipeActions, Text, VStack } from '@expo/ui/swift-ui';
 import { background, buttonStyle, contentShape, disabled, font, foregroundStyle, frame, id, listStyle, onLongPressGesture, onTapGesture, padding, refreshable, shapes, tint } from '@expo/ui/swift-ui/modifiers';
 import { Stack, useNavigation, usePreventRemove } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { PlatformColor, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { BaseHost } from './BaseHost';
 import { WorkerPaddonCamera } from './WorkerPaddonCamera';
@@ -22,28 +21,6 @@ export function WorkerPaddonDetail(props: WorkerPaddonDetailProps) {
   usePreventRemove(h.blockBack, ({ data }) => { void h.requestBack(() => navigation.dispatch(data.action)); });
   if (!h.current()) return null;
   const columns = width >= 340 && fontScale <= 1.3 ? 2 : 1;
-  const actions: (MenuAction & { id:string })[] = state.scanning ? [
-    { id: 'confirm', title: p('worker.paddon.scan.confirm', { count: state.scanned.length }), image: 'checkmark', attributes: { disabled: !h.canConfirmScan } },
-    { id: 'close', title: p('worker.paddon.scan.close'), image: 'xmark', attributes: { disabled: h.blocked } },
-  ] : [
-    ...(!state.selected.length ? [{ id: 'scan', title: p('worker.paddon.add_wip'), image: 'qrcode.viewfinder' as const, attributes: { disabled: !h.canManage } }] : []),
-    ...(['add', 'remove'] as const).map(mode => ({ id: mode,
-      title: `${p(`worker.paddon.${mode}`)}${state.mode === mode && state.selected.length ? ` (${state.selected.length})` : ''}`,
-      image: mode === 'add' ? 'plus' as const : 'minus' as const,
-      attributes: { disabled: !h.canManage || !!state.selected.length && state.mode !== mode } })),
-    ...(state.selected.length ? [{ id: 'cancel', title: p('worker.action.cancel'), image: 'xmark' as const, attributes: { disabled: h.blocked } }] : []),
-  ];
-  const selectAction = (id:string) => {
-    if (!h.current() || h.presentation.isOpen()) return;
-      const action = actions.find(item => item.id === id);
-      if (!action || action.attributes?.disabled) return;
-      if (action.id === 'scan') h.controller.startScan();
-      else if (action.id === 'add' || action.id === 'remove') void h.edit(action.id);
-      else if (action.id === 'cancel') void h.cancelSelection();
-      else if (action.id === 'confirm') void h.controller.confirmScan();
-      else if (action.id === 'close') void h.cancelScan();
-
-  };
   const metric = (value: string) => <Text modifiers={[font({ textStyle: 'subheadline', weight: 'semibold' }),
     padding({ horizontal: 10, vertical: 6 }), background(PlatformColor('tertiarySystemFill'), shapes.roundedRectangle({ cornerRadius: 10 }))]}>{value}</Text>;
   const weight = (value: string) => <Text modifiers={[font({ textStyle: 'subheadline', weight: 'semibold' }),
@@ -104,11 +81,8 @@ export function WorkerPaddonDetail(props: WorkerPaddonDetailProps) {
         </SwipeActions>) : <Text>{h.itemsEmpty}</Text>}</Section>
       </>}
     {props.footer?<Section><RNHostView matchContents><View>{props.footer}</View></RNHostView></Section>:null}</List></AccordListScrollReader></BaseHost>
-    {(header || props.renderPrimaryAction) && props.manageItems!==false ? (props.renderPrimaryAction ? props.renderPrimaryAction(actions.map(action => ({ id:action.id,label:action.title,enabled:!action.attributes?.disabled })),selectAction) : <MenuView actions={actions} style={{ position: 'absolute', right: 16, bottom: 88, width: 56, height: 56 }} onPressAction={event => selectAction(event.nativeEvent.event)}>
-      <View accessibilityRole="button" accessibilityLabel={h.t('Amallar')} style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-        <SymbolView name="plus.circle.fill" size={44} tintColor={PlatformColor('systemBlue')} />
-      </View>
-    </MenuView>) : null}
+    {(header || props.renderPrimaryAction) && props.manageItems !== false ?
+      <WorkerPaddonDetailFab model={h} renderPrimaryAction={props.renderPrimaryAction} /> : null}
     <WorkerPaddonDialog data={reviewData} visible={h.presentation.visible} close={h.presentation.close} dismissed={h.presentation.dismissed}>
       {h.presentation.data?.kind === 'review' ? <ScrollView contentContainerStyle={{ gap: 10 }}>{h.scanned.map(row => <Pressable key={row.batch.batch_id} onPress={() => h.controller.unstage(row.batch.batch_id)}>
         <WorkerPaddonWipCard content={row} selectable selectionIcon="close" /></Pressable>)}</ScrollView> : null}

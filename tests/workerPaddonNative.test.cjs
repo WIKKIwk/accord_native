@@ -18,7 +18,7 @@ function native(h) {
   h.packages['expo-symbols'] = { SymbolView: 'SymbolView' };
   h.packages['react-native-safe-area-context'] = { useSafeAreaInsets: () => ({ top: 44, bottom: 34 }) };
   h.packages['react-native'] = { ...h.packages['react-native'], View: 'View', Pressable: 'Pressable', ScrollView: 'ScrollView', FlatList: 'FlatList', ActivityIndicator: 'ActivityIndicator', Modal: 'Modal', RefreshControl: 'RefreshControl',
-    PlatformColor: value => value, useWindowDimensions: () => ({ width: h.width ?? 400, height: 800, fontScale: h.fontScale ?? 1 }), BackHandler: { addEventListener: (_name, fn) => { h.hardwareBack = fn; return { remove() { if (h.hardwareBack === fn) h.hardwareBack = null; } }; } } };
+    StyleSheet: { create: value => value, absoluteFill: {} }, PlatformColor: value => value, useWindowDimensions: () => ({ width: h.width ?? 400, height: 800, fontScale: h.fontScale ?? 1 }), BackHandler: { addEventListener: (_name, fn) => { h.hardwareBack = fn; return { remove() { if (h.hardwareBack === fn) h.hardwareBack = null; } }; } } };
   h.packages['expo-router'] = { Stack: { Screen: 'Stack.Screen' }, useNavigation: () => ({ dispatch: action => events.push(['dispatch', action]) }), usePreventRemove: (blocked, callback) => { h.prevent = { blocked, callback }; } };
   h.packages['react-native-gesture-handler/ReanimatedSwipeable'] = { __esModule: true, default: 'Swipeable' };
   h.packages['react-native-gesture-handler'] = { GestureHandlerRootView: 'GestureRoot', GestureDetector: 'GestureDetector', usePanGesture: config => config };
@@ -31,6 +31,14 @@ function native(h) {
   h.files['components/WorkerPaddonWip'] = { WorkerPaddonWipCard: 'WipCard', WorkerPaddonWipContent: 'WipContent' };
   h.files['components/useWorkerColors'] = { useWorkerColors: () => ({ background: 'bg', surface: 'surface' }) };
   h.files['../modules/accord-list-scroll/src/AccordListScrollReader'] = { AccordListScrollReader: 'ListScrollReader' };
+  const components = new Set();
+  const element = (type, props) => components.has(type) ? type(props) : jsx.jsx(type, props);
+  h.packages['react/jsx-runtime'] = { ...jsx, jsx: element, jsxs: element };
+  const fab = h.load(`shared/buttons/Fab.${h.platform}`);
+  h.files['shared/buttons'] = fab;
+  components.add(fab.Fab);
+  if (fab.IosFabMenu) components.add(fab.IosFabMenu);
+  for (const component of Object.values(h.load('components/WorkerPaddonFab'))) components.add(component);
   const render = (Component, props) => { runner.begin(); const tree = Component(props); runner.flush(); return tree; };
   return { render, runner };
 }
@@ -48,7 +56,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: Paddon list shows 
       assert(row.props.modifiers.some(item => item.name === 'contentShape'));
       row.props.modifiers.find(item => item.name === 'onTapGesture').args[0]();
       const menu = node(tree, 'MenuView'); assert.deepEqual(menu.props.actions.map(item => item.id), ['transfer', 'create']);
-      assert.equal(menu.props.style.bottom, 88);
+      assert.equal(Object.assign({}, ...menu.props.style).bottom, 88);
       const host = walk(tree).find(item => item.type === 'BaseHost' && node(item, 'List'));
       assert.deepEqual(host.props.style, { flex: 1 });
       menu.props.onPressAction({ nativeEvent: { event: 'transfer' } });
@@ -107,7 +115,7 @@ test('iOS Paddon list keeps all rows in the full-height scroll area with its FAB
   try {
     const tree = n.render(Component, h.props), host = walk(tree).find(item => item.type === 'BaseHost' && node(item, 'List'));
     assert.deepEqual(host.props.style, { flex: 1 });
-    assert.equal(node(tree, 'MenuView').props.style.bottom, 88);
+    assert.equal(Object.assign({}, ...node(tree, 'MenuView').props.style).bottom, 88);
     const rows = walk(node(host, 'List')).filter(item => item.type === 'HStack' && item.props.modifiers?.some(modifier => modifier.name === 'onTapGesture'));
     assert.equal(rows.length, 5);
     rows[4].props.modifiers.find(modifier => modifier.name === 'onTapGesture').args[0]();
@@ -172,7 +180,7 @@ test('Android Paddon detail keeps navigation below the FAB and protects pending 
   try {
     const props = { ...h.props, onSelect: id => selected.push(id) };
     let tree = n.render(Component, props), bar = node(tree, 'WorkerBottomBar');
-    assert.equal(tree.props.children[1], bar); assert(node(tree.props.children[0], 'RoleFab'));
+    assert.equal(tree.props.children.at(-1), bar); assert(node(tree.props.children[0], 'RoleFab'));
     bar.props.onSelect('profile'); assert.deepEqual(selected, ['profile']);
     h.model.controller.startScan(); await h.model.controller.stage('A'); h.render();
     tree = n.render(Component, props); node(tree, 'WorkerBottomBar').props.onSelect('chat'); h.render();
@@ -374,7 +382,7 @@ test('iOS Paddon detail keeps the back button and action menu clear of the tab b
   try {
     let tree = n.render(Component, h.props), menu = node(tree, 'MenuView');
     assert.equal(node(tree, 'Stack.Screen').props.options.headerBackButtonDisplayMode, 'minimal');
-    assert.equal(menu.props.style.bottom, 88);
+    assert.equal(Object.assign({}, ...menu.props.style).bottom, 88);
     const host = walk(tree).find(row => row.type === 'BaseHost' && node(row, 'ListScrollReader'));
     assert.deepEqual(host.props.style, { flex: 1 });
     assert.deepEqual(menu.props.actions.map(action => action.id), ['scan', 'add', 'remove']);

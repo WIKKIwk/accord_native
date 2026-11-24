@@ -20,9 +20,12 @@ export function IosFabMenu({ actions, onSelect, bottomOffset = 88, openLabel = '
   </View>;
 }
 
-export function Fab({ actions, ...props }: FabProps) {
-  const menu = useMemo(() => actions.map(({ id, label, icon }) => ({ id, title: label, image: icon.ios })), [actions]);
-  return <IosFabMenu {...props} actions={menu} />;
+export function Fab({ actions, onSelect, resetKey, ...props }: FabProps) {
+  const menu = useMemo(() => actions.map(({ id, label, icon, disabled }) =>
+    ({ id, title: label, image: icon.ios, attributes: { disabled } })), [actions]);
+  return <IosFabMenu key={resetKey} {...props} actions={menu} onSelect={id => {
+    if (actions.some(action => action.id === id && !action.disabled)) onSelect(id);
+  }} />;
 }
 
 const styles = StyleSheet.create({

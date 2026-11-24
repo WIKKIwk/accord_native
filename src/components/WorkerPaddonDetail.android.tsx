@@ -2,7 +2,7 @@ import { Column, Host, Text, useMaterialColors } from '@expo/ui/jetpack-compose'
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ActivityIndicator, BackHandler, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { RoleFab, type RoleFabAction } from '../shared/navigation/RoleFab.android';
+import { WorkerPaddonDetailFab } from './WorkerPaddonFab';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import { WorkerBottomBar } from './WorkerBottomBar';
 import { WorkerQueueCard } from './WorkerQueueCard.android';
@@ -19,27 +19,6 @@ export function WorkerPaddonDetail(props: WorkerPaddonDetailProps & { onSelect?:
   useLayoutEffect(() => { requestBack.current = h.requestBack; }, [h.requestBack]);
   useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', () => { void requestBack.current(props.onBack); return true; }); return () => sub.remove(); }, [props.onBack]);
   if (!h.current()) return null;
-  const actions: RoleFabAction[] = state.scanning ? [
-    { id: 'confirm', label: p('worker.paddon.scan.confirm', { count: state.scanned.length }), icon: 'check', width: 300, disabled: !h.canConfirmScan || state.review },
-    { id: 'close', label: p('worker.paddon.scan.close'), icon: 'close', width: 210, disabled: h.blocked || state.review },
-  ] : [
-    ...(!state.selected.length ? [{ id: 'scan', label: p('worker.paddon.add_wip'), icon: 'qr_code_scanner' as const, width: 330, disabled: !h.canManage }] : []),
-    ...(['add', 'remove'] as const).map(mode => ({ id: mode,
-      label: `${p(`worker.paddon.${mode}`)}${state.mode === mode && state.selected.length ? ` (${state.selected.length})` : ''}`,
-      icon: mode === 'add' ? 'playlist_add' as const : 'playlist_remove' as const, width: 220,
-      disabled: !h.canManage || !!state.selected.length && state.mode !== mode })),
-    ...(state.selected.length ? [{ id: 'cancel', label: p('worker.action.cancel'), icon: 'close' as const, width: 200, disabled: !h.canManage }] : []),
-  ];
-  const selectAction = (id:string) => {
-        const action = actions.find(item => item.id === id);
-        if (!action || action.disabled || !h.current() || h.presentation.isOpen()) return;
-        if (id === 'scan') h.controller.startScan();
-        else if (id === 'add' || id === 'remove') void h.edit(id);
-        else if (id === 'cancel') void h.cancelSelection();
-        else if (id === 'confirm') void h.controller.confirmScan();
-        else if (id === 'close') void h.cancelScan();
-
-  };
   const content = <>{header ? <WorkerQueueCard first last backgroundColor={colors.surfaceContainerLowest}><View style={{ width: '100%', paddingVertical: 6, gap: 12 }}>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
       <Host matchContents={{ vertical: true }} style={{ flexGrow: 1, flexShrink: 1, minWidth: 100 }}>
@@ -89,9 +68,8 @@ export function WorkerPaddonDetail(props: WorkerPaddonDetailProps & { onSelect?:
         return row.removable ? <ReanimatedSwipeable overshootRight={false} renderRightActions={() => <View style={{ width: 125, justifyContent: 'center', padding: 8 }}>
           <WorkerOrderButton label={p('worker.paddon.remove')} onPress={() => { void h.remove(row.batch); }} /></View>}>{card}</ReanimatedSwipeable> : card;
       }} />}
-    {(header || props.renderPrimaryAction) && props.manageItems!==false ? (props.renderPrimaryAction ? props.renderPrimaryAction(actions.map(action => ({ id:action.id,label:action.label,enabled:!action.disabled })),selectAction) : <RoleFab actions={actions} bottomOffset={16} testIDPrefix="worker-paddon-detail-fab"
-      openLabel={h.t('Amallarni ochish')} closeLabel={h.t('Amallarni yopish')} resetKey={`${state.scanning}:${state.mode ?? ''}`}
-      onSelect={selectAction} />) : null}
+    {(header || props.renderPrimaryAction) && props.manageItems !== false ?
+      <WorkerPaddonDetailFab model={h} renderPrimaryAction={props.renderPrimaryAction} /> : null}
     <WorkerPaddonDialog data={reviewData} visible={h.presentation.visible} close={h.presentation.close} dismissed={h.presentation.dismissed}>
       {h.presentation.data?.kind === 'review' ? <ScrollView contentContainerStyle={{ gap: 10 }}>{h.scanned.map(row => <Pressable key={row.batch.batch_id} onPress={() => h.controller.unstage(row.batch.batch_id)}>
         <WorkerPaddonWipCard content={row} selectable selectionIcon="close" /></Pressable>)}</ScrollView> : null}

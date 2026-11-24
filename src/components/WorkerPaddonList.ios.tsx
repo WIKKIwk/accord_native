@@ -1,8 +1,7 @@
-import { MenuView, type MenuAction } from '@expo/ui/community/menu';
+import { WorkerPaddonListFab } from './WorkerPaddonFab';
 import { Button, HStack, Image, List, ProgressView, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { background, contentShape, disabled, font, foregroundStyle, frame, listStyle, onLongPressGesture, onTapGesture, padding, refreshable, shapes } from '@expo/ui/swift-ui/modifiers';
 import { Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { PlatformColor, View } from 'react-native';
 import { BaseHost } from './BaseHost';
 import { WorkerPaddonDialog } from './WorkerPaddonDialog';
@@ -14,10 +13,6 @@ import { useWorkerPaddonList, type WorkerPaddonListProps } from './useWorkerPadd
 export function WorkerPaddonList(props: WorkerPaddonListProps) {
   const h = useWorkerPaddonList(props), { state, p } = h, colors = useWorkerColors();
   if (!h.current()) return null;
-  const actions: MenuAction[] = [
-    ...(h.canTransfer ? [{ id: 'transfer', title: p('worker.paddon.transfer.title'), image: 'arrow.up.arrow.down' as const }] : []),
-    ...(state.apparatus ? [{ id: 'create', title: p('worker.paddon.create'), image: 'plus' as const, attributes: { disabled: !h.canCreate } }] : []),
-  ];
   const metric = (label: string, value: number) => <Text modifiers={[
     font({ textStyle: 'subheadline', weight: 'semibold' }), padding({ horizontal: 12, vertical: 8 }),
     background(PlatformColor('tertiarySystemFill'), shapes.roundedRectangle({ cornerRadius: 12 })),
@@ -51,15 +46,7 @@ export function WorkerPaddonList(props: WorkerPaddonListProps) {
           <Text modifiers={[foregroundStyle('secondary')]}>{p('worker.paddon.empty.body')}</Text></VStack>}</Section>
       </>}
     </List></BaseHost>
-    {actions.length ? <MenuView actions={actions} style={{ position: 'absolute', right: 16, bottom: 88, width: 56, height: 56 }}
-      onPressAction={event => {
-        if (event.nativeEvent.event === 'transfer' && h.canTransfer) h.transfer();
-        else if (event.nativeEvent.event === 'create' && h.canCreate) void h.create();
-      }}>
-      <View accessibilityRole="button" accessibilityLabel={h.t('Amallar')} style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-        <SymbolView name="plus.circle.fill" size={44} tintColor={PlatformColor('systemBlue')} />
-      </View>
-    </MenuView> : null}
+    <WorkerPaddonListFab model={h} />
     <WorkerPaddonDialog data={h.presentation.data} visible={h.presentation.visible} close={h.presentation.close} dismissed={h.presentation.dismissed} />
     <WorkerPaddonFeedback message={h.presentation.notice} />
   </View>;

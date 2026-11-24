@@ -4,7 +4,11 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import type { FabProps } from './buttonTypes';
 
-export function Fab({ actions, onSelect, bottomOffset = 80, openLabel = 'Amallarni ochish', closeLabel = 'Amallarni yopish', testIDPrefix }: FabProps) {
+export function Fab(props: FabProps) {
+  return <FabMenu key={props.resetKey} {...props} />;
+}
+
+function FabMenu({ actions, onSelect, bottomOffset = 80, openLabel = 'Amallarni ochish', closeLabel = 'Amallarni yopish', testIDPrefix }: FabProps) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -16,7 +20,7 @@ export function Fab({ actions, onSelect, bottomOffset = 80, openLabel = 'Amallar
     {open ? <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityLabel={closeLabel} /> : null}
     {open ? <View style={[styles.actions, { bottom: bottomOffset + 88 }]}>
       {actions.map(action => <Host key={action.id} matchContents colorScheme="light" seedColor="#285140">
-        <Button variant="filled" onPress={() => select(action.id)}>
+        <Button variant="filled" disabled={action.disabled} onPress={() => { if (!action.disabled) select(action.id); }}>
           <Row alignment="center" spacing={12}>
             <RNHostView matchContents><SymbolView name={{ ...action.icon, web: action.icon.android }} size={22} tintColor="#193c2c" /></RNHostView>
             <Text textStyle={{ color: '#193c2c', fontSize: 15, fontWeight: '600' }}>{action.label}</Text>
