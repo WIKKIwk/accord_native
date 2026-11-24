@@ -11,6 +11,7 @@ export type FilteredListFilter = {
   onChange: (value: string) => void;
   enabled?: boolean;
   placeholder?: string;
+  last?: boolean;
 };
 
 type ListTabs = {
@@ -18,6 +19,7 @@ type ListTabs = {
   selectedId: string;
   onSelect: (id: string) => void;
   label?: string;
+  segmented?: boolean;
 };
 
 type ListLayout = Pick<OrdersListProps, 'active' | 'headerOffset' | 'headerHeight' | 'topInset' |

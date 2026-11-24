@@ -5,21 +5,17 @@ import { SymbolView } from 'expo-symbols';
 import qrFactory from 'qrcode-generator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text as NativeText, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activeSessionToken, registerSessionResetHook, type Session } from '../auth';
 import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
 import { WorkerIconButton } from '../components/WorkerIconButton';
 import { useNativeSheet } from '../nativeSheet';
-import { DropdownFilter } from '../shared/filters/DropdownFilter.android';
-import { OrdersHeader } from '../shared/orders/OrdersHeader';
+import { FilteredList } from '../shared/lists/FilteredList';
 import { OrdersList } from '../shared/orders/OrdersList';
-import { OrdersWorkspace } from '../shared/orders/OrdersWorkspace';
-import { ORDERS_TAB_BAR_HEIGHT } from '../shared/orders/ordersWorkspaceTypes';
 import { sessionReadScope } from '../sessionReadScope';
 import { usePreparationContext } from './PreparationContext.android';
 import { type JournalState, PreparationJournal } from './preparationJournal';
-import { createPreparationProductionBatchJournal, createPreparationProductionOrderJournal, productionRowKey, productionViews } from './preparationJournalFactory';
+import { createPreparationProductionBatchJournal, createPreparationProductionOrderJournal, productionRowKey } from './preparationJournalFactory';
 import { preparationProductionBatchCard, preparationProductionDate, preparationProductionMetrics, preparationProductionOrderCard,
   preparationProductionRecipeLines, preparationProductionRollCard } from './preparationProductionPresentation';
 import { selectPreparationDevice } from './preparationDevicePicker.android';
@@ -29,7 +25,7 @@ import { PreparationButton, PreparationDialogs, PreparationPage, PreparationRow,
 import type { preparationProductionBatchFromJson, preparationProductionOrderFromJson, preparationProductionRollFromJson } from './preparationProductionModel';
 import { PreparationProductionNoteDialog } from './PreparationProductionNoteDialog';
 import { usePreparationOutputNotes } from './usePreparationOutputNotes';
-import { productionSearchPlaceholder, productionStatuses, usePreparationJournal, usePreparationProductionWorkspace } from './usePreparationProductionWorkspace';
+import { usePreparationJournal, usePreparationProductionWorkspace } from './usePreparationProductionWorkspace';
 
 type Order = ReturnType<typeof preparationProductionOrderFromJson>;
 type Batch = ReturnType<typeof preparationProductionBatchFromJson>;
@@ -101,24 +97,14 @@ function JournalFooter<T, S>({ state, journal, emptyText }: { state: JournalStat
 // @v2 PreparationProductionScreen
 export function PreparationProductionScreen() {
   const { session } = usePreparationContext(), t = usePreparationText();
-  const { view, query, status, state, journal, notes, accountChanged, selectView, changeQuery, changeStatus, loadMore, openRollNotes } =
-    usePreparationProductionWorkspace(session);
+  const { listProps, state, journal, notes, accountChanged, loadMore, openRollNotes } = usePreparationProductionWorkspace(session, t);
   const colors = useMaterialColors(), insets = useSafeAreaInsets(), sheet = useNativeSheet();
-  const headerOffset = useSharedValue(0), headerHeight = useSharedValue(70);
-  const [headerSize, setHeaderSize] = useState(70);
-  const header = <View onLayout={event => {
-    const height = event.nativeEvent.layout.height;
-    if (height > 0) { headerHeight.set(height); setHeaderSize(height); }
-  }}><OrdersHeader search={query} searchPlaceholder={t(productionSearchPlaceholder)} onSearchChange={changeQuery}
-      onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/android-preparation' as Href); }}
-      onProfile={() => router.navigate('/android-preparation/profile' as Href)} /></View>;
   return <><View style={{ flex: 1, backgroundColor: colors.surfaceContainerLow, paddingTop: insets.top }}>
-    <OrdersWorkspace session={session} tabs={productionViews.map(tab => ({ ...tab, name: t(tab.name) }))}
-      selected={view} onSelect={selectView} header={header} headerOffset={headerOffset} distributeTabs>
-      {(id, pagerGesture) => <OrdersList active={id === view} pagerGesture={pagerGesture}
-        headerOffset={headerOffset} headerHeight={headerHeight} topInset={headerSize + ORDERS_TAB_BAR_HEIGHT} passthrough={passthroughListItems}
-        onRefresh={() => journal.load()} onEndReached={id === view ? loadMore : undefined}
-        rows={id === view ? state.items : []} rowKey={productionRowKey}
+    <FilteredList {...listProps}
+      onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/android-preparation' as Href); }}
+      onProfile={() => router.navigate('/android-preparation/profile' as Href)}
+      renderList={({ layout, filters }) => <OrdersList {...layout} passthrough={passthroughListItems}
+        onEndReached={layout.active ? loadMore : undefined} rows={layout.active ? state.items : []} rowKey={productionRowKey}
         renderRow={(row, index) => {
           const first = index === 0, last = index === state.items.length - 1;
           if (row.kind === 'order') return <ProductionOrderRow order={row.order} last={last} />;
@@ -128,16 +114,13 @@ export function PreparationProductionScreen() {
             onSelect={() => notes.toggle(row.roll)} onOpen={() => sheet.open(<PreparationDialogs>
               <RollPreview roll={notes.rollWithNotes(row.roll)} session={session} orderId={row.roll.order_id} />
             </PreparationDialogs>, { dismissible: true })} />;
-        }} footer={id === view && state.loading ? <ActivityIndicator style={styles.status} /> : null}>
-        {id === view && <DropdownFilter label={t('Holat')} selectedLabel={t(productionStatuses.find(item => item.value === status)?.label ?? 'Barchasi')}
-          enabled={!accountChanged} backgroundColor={colors.surface} options={productionStatuses.map(item => ({ ...item, label: t(item.label) }))}
-          onChange={changeStatus} last={!state.items.length} />}
-        {id === view && state.error ? <View style={styles.status}><PreparationText>{state.error}</PreparationText>{!accountChanged &&
+        }} footer={layout.active && state.loading ? <ActivityIndicator style={styles.status} /> : null}>
+        {layout.active && filters}
+        {layout.active && state.error ? <View style={styles.status}><PreparationText>{state.error}</PreparationText>{!accountChanged &&
           <PreparationButton label="Qayta urinish" onPress={() => void journal.load()} />}</View> : null}
-        {id === view && !state.loading && !state.error && !state.items.length ? <View style={styles.status}>
+        {layout.active && !state.loading && !state.error && !state.items.length ? <View style={styles.status}>
           <PreparationText>{t('Ishlab chiqarish yozuvlari topilmadi.')}</PreparationText></View> : null}
-      </OrdersList>}
-    </OrdersWorkspace>
+      </OrdersList>} />
     <SelectionActions count={notes.selected.size} apply={openRollNotes} cancel={notes.clearSelection} />
   </View><PreparationProductionNoteDialog editor={notes.editor} title={notes.title} description={notes.description} /></>;
 }

@@ -42,6 +42,7 @@ function loadFilteredList(platform) {
   let headerSize;
   const native = {
     '@expo/ui': { Row: 'Row' },
+    '@expo/ui/swift-ui': { Button: 'Button', Menu: 'Menu', Section: 'Section' },
     '@expo/ui/jetpack-compose': { Host: 'Host', Text: 'Title', useMaterialColors: () => ({ surface: '#fff' }) },
     '@expo/ui/jetpack-compose/modifiers': { padding: () => 'padding' },
     '@expo/ui/swift-ui/modifiers': { buttonStyle: () => 'borderless' },

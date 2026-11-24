@@ -39,14 +39,14 @@ export function FilteredList({
   </View>;
 
   return <OrdersWorkspace session={session} tabs={items} selected={selectedId} onSelect={onSelect} showTabs={showTabs}
-    header={header} headerOffset={headerOffset} fontFamily={fontFamily} loading={loading}>
+    distributeTabs={tabs?.segmented} header={header} headerOffset={headerOffset} fontFamily={fontFamily} loading={loading}>
     {(tabId, pagerGesture) => {
       const active = screenActive && tabId === selectedId;
       const layout = { active, pagerGesture, headerOffset, headerHeight, topInset, collapsibleHeaderInset: headerSize, onRefresh, passthrough: isFilterRow };
       const filterRows = filters.map(filter => {
         const { selectedLabel, enabled, onChange } = resolveListFilter(filter);
         return <DropdownFilter key={filter.id} label={filter.label} options={filter.options}
-          selectedLabel={selectedLabel} enabled={enabled} onChange={onChange} backgroundColor={colors.surface} />;
+          selectedLabel={selectedLabel} enabled={enabled} onChange={onChange} backgroundColor={colors.surface} last={filter.last} />;
       });
       if (renderList) return renderList({ tabId, layout, filters: filterRows });
       return <OrdersList {...layout}>{filterRows}{renderRows({ tabId, active })}</OrdersList>;

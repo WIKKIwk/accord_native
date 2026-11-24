@@ -1,11 +1,10 @@
-import { Button, Host, HStack, Image as SystemImage, List, Menu, ProgressView, RNHostView, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, Host, HStack, Image as SystemImage, List, ProgressView, RNHostView, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { accessibilityAddTraits, accessibilityLabel, disabled, frame, onLongPressGesture } from '@expo/ui/swift-ui/modifiers';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import qrFactory from 'qrcode-generator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activeSessionToken, registerSessionResetHook, type Session } from '../auth';
 import { useNativeSheet } from '../nativeSheet';
@@ -13,18 +12,18 @@ import { usePreparationContext } from './PreparationContext';
 import { PreparationList, usePreparationText } from './PreparationUI';
 import { openPreparationRoute } from './PreparationRoutes';
 import { type JournalState } from './preparationJournal';
-import { createPreparationProductionBatchJournal, createPreparationProductionOrderJournal, productionRowKey, productionViews } from './preparationJournalFactory';
+import { createPreparationProductionBatchJournal, createPreparationProductionOrderJournal, productionRowKey } from './preparationJournalFactory';
 import { preparationProductionBatchCard, preparationProductionDate, preparationProductionMetrics, preparationProductionOrderCard,
   preparationProductionRecipeLines, preparationProductionRollCard } from './preparationProductionPresentation';
 import type { preparationProductionBatchFromJson, preparationProductionOrderFromJson, preparationProductionRollFromJson } from './preparationProductionModel';
 import { reprintPreparationRollWithPrinter, type PreparationDeviceSelection } from './preparationPrinter';
 import { PreparationReprintCancelled } from './preparationReprint';
 import { PreparationPrinterPicker } from './PreparationPrinterPicker';
-import { OrdersWorkspace } from '../shared/orders/OrdersWorkspace';
+import { FilteredList } from '../shared/lists/FilteredList';
 import { OrdersList } from '../shared/orders/OrdersList';
 import { PreparationProductionNoteDialog } from './PreparationProductionNoteDialog';
 import { usePreparationOutputNotes } from './usePreparationOutputNotes';
-import { productionSearchPlaceholder, productionStatuses, usePreparationJournal, usePreparationProductionWorkspace } from './usePreparationProductionWorkspace';
+import { usePreparationJournal, usePreparationProductionWorkspace } from './usePreparationProductionWorkspace';
 
 type Order = ReturnType<typeof preparationProductionOrderFromJson>;
 type Batch = ReturnType<typeof preparationProductionBatchFromJson>;
@@ -125,17 +124,12 @@ function RollSheet({ roll, session, orderId }: { roll: Roll; session: Session; o
 // @v2 PreparationProductionScreen
 export function PreparationProduction() {
   const { session } = usePreparationContext(), t = usePreparationText();
-  const { view, query, status, state, journal, notes, accountChanged, selectView, changeQuery, changeStatus, loadMore, openRollNotes } =
-    usePreparationProductionWorkspace(session);
-  const sheet = useNativeSheet(), headerOffset = useSharedValue(0), headerHeight = useSharedValue(70);
-  const label = t(productionStatuses.find(item => item.value === status)?.label ?? 'Barchasi');
-  return <><View style={{ flex: 1 }}><OrdersWorkspace session={session} title={t('Ishlab chiqarish')} tabPickerStyle="segmented" tabPickerLabel={t('Ko‘rinish')}
-    tabs={productionViews.map(tab => ({ ...tab, name: t(tab.name) }))} selected={view} onSelect={selectView}
-    search={query} searchPlaceholder={t(productionSearchPlaceholder)} onSearchChange={changeQuery}
+  const { listProps, state, journal, notes, loadMore, openRollNotes } = usePreparationProductionWorkspace(session, t);
+  const sheet = useNativeSheet();
+  return <><View style={{ flex: 1 }}><FilteredList {...listProps} title={t('Ishlab chiqarish')}
     onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/ios-preparation' as Href); }}
-    onProfile={() => router.navigate('/ios-preparation/profile' as Href)}>
-    {(id, pagerGesture, modePicker) => <OrdersList active={id === view} pagerGesture={pagerGesture}
-      headerOffset={headerOffset} headerHeight={headerHeight} topInset={0} onRefresh={() => journal.load()}
+    onProfile={() => router.navigate('/ios-preparation/profile' as Href)}
+    renderList={({ layout, filters }) => <OrdersList {...layout}
       rows={state.items} rowKey={productionRowKey} renderRow={row => {
         if (row.kind === 'order') return <Button onPress={() => openPreparationRoute('production-order', { id: row.order.order_id })}>
           <ProductionCard card={preparationProductionOrderCard(row.order)} /></Button>;
@@ -145,12 +139,9 @@ export function PreparationProduction() {
           onSelect={() => notes.toggle(row.roll)} onOpen={() => sheet.open(<RollSheet roll={notes.rollWithNotes(row.roll)} session={session}
             orderId={row.roll.order_id} />, { compact: true, dismissible: true })} />;
       }} footer={<JournalFooter state={state} empty="Ishlab chiqarish yozuvlari topilmadi." more={loadMore} />}>
-      <Section>{modePicker}<Menu label={`${t('Holat')}: ${label}`} modifiers={[disabled(accountChanged)]}>
-        {productionStatuses.map(item => <Button key={item.value} label={t(item.label)} onPress={() => changeStatus(item.value)} />)}
-      </Menu></Section>
+      {filters}
       <JournalHeader state={state} reload={() => { void journal.load(); }} />
-    </OrdersList>}
-  </OrdersWorkspace><SelectionActions count={notes.selected.size} apply={openRollNotes} cancel={notes.clearSelection} /></View>
+    </OrdersList>} /><SelectionActions count={notes.selected.size} apply={openRollNotes} cancel={notes.clearSelection} /></View>
     <PreparationProductionNoteDialog editor={notes.editor} title={notes.title} description={notes.description} /></>;
 }
 

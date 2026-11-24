@@ -1,10 +1,11 @@
 import { useSharedValue } from 'react-native-reanimated';
 import { Row } from '@expo/ui';
-import { buttonStyle } from '@expo/ui/swift-ui/modifiers';
+import { Button, Menu, Section } from '@expo/ui/swift-ui';
+import { buttonStyle, disabled } from '@expo/ui/swift-ui/modifiers';
 import { OrdersList } from '../orders/OrdersList';
 import { OrdersWorkspace } from '../orders/OrdersWorkspace';
 import { ListFilterPicker } from './ListFilterPicker';
-import { resolveListTabs, type FilteredListProps } from './filteredListTypes';
+import { resolveListFilter, resolveListTabs, type FilteredListProps } from './filteredListTypes';
 
 export function FilteredList({
   session, title = '', search, searchPlaceholder = 'Qidirish', onSearchChange, onMenu, onBack, onProfile,
@@ -16,14 +17,25 @@ export function FilteredList({
   return <OrdersWorkspace session={session} title={title} search={search} searchPlaceholder={searchPlaceholder}
     onSearchChange={onSearchChange} onMenu={onMenu} onBack={onBack} onProfile={onProfile} toolbarActions={toolbarActions}
     syncSearch={syncSearch} showProfile={!!onProfile} tabPickerLabel={tabs?.label ?? 'Bo‘lim'}
-    tabs={items} selected={selectedId} onSelect={onSelect} loading={loading}>
+    tabPickerStyle={tabs?.segmented ? 'segmented' : 'menu'} tabs={items} selected={selectedId} onSelect={onSelect} loading={loading}>
     {(tabId, _pagerGesture, tabPicker) => {
       const active = screenActive && tabId === selectedId;
       const layout = { active, topInset: 0, headerHeight, headerOffset, onRefresh };
-      const filterRows = items.length > 0 && !filters.length
-        ? <Row style={{ paddingVertical: 4 }}>{tabPicker}</Row>
-        : filters.map((filter, index) => <ListFilterPicker key={filter.id} filter={filter}
-          leading={index === 0 && items.length > 0 ? tabPicker : undefined} modifiers={[buttonStyle('borderless')]} />);
+      const hasTabs = items.length > 0;
+      let filterRows;
+      if (hasTabs && tabs?.segmented) {
+        filterRows = <Section>{tabPicker}{filters.map(filter => {
+          const { selectedLabel, enabled, onChange } = resolveListFilter(filter);
+          return <Menu key={filter.id} label={`${filter.label}: ${selectedLabel}`} modifiers={[disabled(!enabled)]}>
+            {filter.options.map(option => <Button key={option.value} label={option.label} onPress={() => onChange(option.value)} />)}
+          </Menu>;
+        })}</Section>;
+      } else if (hasTabs && !filters.length) {
+        filterRows = <Row style={{ paddingVertical: 4 }}>{tabPicker}</Row>;
+      } else {
+        filterRows = filters.map((filter, index) => <ListFilterPicker key={filter.id} filter={filter}
+          leading={index === 0 && hasTabs ? tabPicker : undefined} modifiers={[buttonStyle('borderless')]} />);
+      }
       if (renderList) return renderList({ tabId, layout, filters: filterRows });
       return <OrdersList {...layout}>{filterRows}{renderRows({ tabId, active })}</OrdersList>;
     }}
