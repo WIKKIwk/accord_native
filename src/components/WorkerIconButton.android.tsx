@@ -1,18 +1,12 @@
 import { FilledTonalIconButton, Host, IconButton, RNHostView, useMaterialColors } from '@expo/ui/jetpack-compose';
 import { semantics, size } from '@expo/ui/jetpack-compose/modifiers';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet } from 'react-native';
+import { StandardX } from '../shared/buttons/StandardX';
 import type { WorkerIconButtonProps } from './workerDialogTypes';
 
 export function WorkerIconButton({ icon, label, onPress, tonal }: WorkerIconButtonProps) {
   const colors = useMaterialColors();
-  if (icon === 'close') {
-    return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      hitSlop={4} android_ripple={{ borderless: false }}
-      style={[styles.close, tonal && { backgroundColor: colors.secondaryContainer }]}>
-      <SymbolView name={{ android: 'close' }} size={20} tintColor={colors.onSurfaceVariant} />
-    </Pressable>;
-  }
+  if (icon === 'close') return <StandardX label={label} onPress={onPress} tonal={tonal ?? false} />;
   const Component = tonal ? FilledTonalIconButton : IconButton;
   return <Host matchContents style={{ width: 40, height: 40 }}>
     <Component onClick={onPress} modifiers={[size(40, 40), semantics({ contentDescription: label })]}>
@@ -20,7 +14,3 @@ export function WorkerIconButton({ icon, label, onPress, tonal }: WorkerIconButt
     </Component>
   </Host>;
 }
-
-const styles = StyleSheet.create({
-  close: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-});

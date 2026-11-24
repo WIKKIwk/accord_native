@@ -24,16 +24,19 @@ function nodes(node, predicate) {
 
 test('worker FAB and navigation retain their destinations when using shared controls', () => {
   const calls = [];
-  const { WorkerFab } = load('components/WorkerFab.android.tsx', {
-    '../shared/navigation/RoleFab.android': { RoleFab: 'RoleFab' },
+  const { Fab } = load('shared/buttons/Fab.android.tsx', {
+    react: { useMemo: fn => fn() }, '../navigation/RoleFab.android': { RoleFab: 'RoleFab' },
   });
-  const fab = WorkerFab({ onScan: () => calls.push('scan'), onSelect: id => calls.push(id), bottomOffset: 120 });
+  const { WorkerFab } = load('components/WorkerFab.tsx', { '../shared/buttons': { Fab } });
+  const element = WorkerFab({ onScan: () => calls.push('scan'), onSelect: id => calls.push(id), bottomOffset: 120 });
+  const fab = element.type(element.props);
   assert.equal(fab.type, 'RoleFab');
+  assert.deepEqual(fab.props.actions.map(action => [action.icon, action.width]), [['qr_code_scanner', 246], ['today', 188], ['inventory_2', 164]]);
   assert.deepEqual(fab.props.actions.map(action => action.id), ['scan', 'daily', 'paddons']);
   assert.equal(fab.props.testIDPrefix, 'worker-fab');
   assert.equal(fab.props.bottomOffset, 120);
-  fab.props.onSelect('scan'); fab.props.onSelect('daily');
-  assert.deepEqual(calls, ['scan', 'daily']);
+  for (const action of fab.props.actions) fab.props.onSelect(action.id);
+  assert.deepEqual(calls, ['scan', 'daily', 'paddons']);
 
   const { WorkerBottomBar } = load('components/WorkerBottomBar.android.tsx', {
     '../shared/navigation/RoleBottomBar.android': { RoleBottomBar: 'RoleBottomBar' },

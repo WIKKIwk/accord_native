@@ -35,6 +35,30 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
 | `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
 | `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
+| `StandardButton` | Matnli standart amal tugmasi. Asosiy va ikkilamchi amal uchun ishlatiladi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+| `StandardX` | Sheet, dialog yoki rasm oynasini yopadigan dumaloq X. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+| `Fab` | Ekranning pastki o‘ng burchagida `+` tugmasi orqali amallar menyusini ochadi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+
+### Tugmalar
+
+Uchala tugmani ham `src/shared/buttons`dan platforma suffiksisiz import qiling. Ekran ko‘rsatiladigan matn, ruxsat va bosilganda bajariladigan amalni beradi. [Umumiy eksportlar](../src/shared/buttons/index.ts), [Props va turlar](../src/shared/buttons/buttonTypes.ts)
+
+- **`StandardButton`** uchun `label` va `onPress` kerak. Asosiy amal uchun `variant="filled"`, ikkilamchi uchun `outlined` ishlating. Standart variant `outlined`. `disabled` vaqtincha bosishni bloklaydi. `icon` platforma belgilarini, `largeLabel` yirikroq yozuvni tanlaydi. iOS’da SwiftUI `large` kapsula ishlatiladi. iOS 26 dan boshlab `filled` va `outlined` mos ravishda `glassProminent` va `glass` ko‘rinadi. Android’da balandlik 58 dp. Worker buyurtmasidagi **Tugatish / Rulonni yechish** juftini iOS ustma-ust, Android yonma-yon chiqaradi. Joylashuvni ekran boshqaradi. [Worker amallari](../src/OrderScreen.tsx)
+- **`StandardX`** uchun `onPress`ga aynan shu oynaning yopish funksiyasini bering. Standart ovozli yorliq `Yopish`. Ixtiyoriy `label` bilan masalan `Rasmni yopish` deb aniqlashtiring. Android’da tugma odatda rangli fonda chiqadi, `tonal={false}` shaffof fonni tanlaydi. Mavjud SwiftUI `Host` ichida `<StandardX inSwiftUIHost onPress={close} />` ishlating. [Buyurtma sarlavhasi va rasm oynasi](../src/components/WorkerOrderHeader.tsx), [SwiftUI sarlavhasi](../src/components/WorkerOrderIdentity.ios.tsx)
+- **`Fab`** uchun `actions` va `onSelect` bering. Har bandning yagona `id`si, `label`i va `icon: { ios, android }` belgilari bor. Tanlanganda `onSelect(id)` chaqiriladi. `width` Android menyu bandining enini belgilaydi (standart 224 dp). `bottomOffset` tugmaning pastdan masofasini belgilaydi. iOS’da tizim menyusi, Android’da animatsiya bilan ochiladigan Material menyusi ishlatiladi. Worker bosh sahifasidagi QR skaner, Kunlik ishlar va Paddonlar bir xil bandlar ro‘yxatidan olinadi. [Worker FAB ulanishi](../src/components/WorkerFab.tsx)
+
+Quyidagi misolda `src/components/` ichidagi ekran har bir tugmaga o‘z amalini beradi.
+
+```tsx
+import { Fab, StandardButton, StandardX } from '../shared/buttons';
+
+const finishButton = <StandardButton label="Tugatish" variant="filled" disabled={busy} onPress={finish} />;
+const imageCloseButton = <StandardX label="Rasmni yopish" onPress={closeImage} />;
+const actionsMenu = (
+  <Fab actions={[{ id: 'scan', label: 'QR skanerlash', icon: { ios: 'qrcode.viewfinder', android: 'qr_code_scanner' } }]}
+    onSelect={selectAction} />
+);
+```
 
 ### FilteredList
 
@@ -58,6 +82,9 @@ Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelec
 | Chat sahifalarining umumiy ulanishi va navigatsiyasi | [ChatPages](../src/shared/chat/ChatPages.native.tsx), [Chat navigatsiyasi](../src/shared/chat/chatNavigation.ts) |
 | Suhbatlar ro‘yxati, foydalanuvchi qidiruvi va xabar yuborish | [useChatConversations](../src/shared/chat/useChatConversations.ts), [useChatDirectory](../src/shared/chat/useChatDirectory.ts), [useChatThread](../src/useChatThread.ts) |
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
+| Matnli standart tugma o‘lchami va ko‘rinishi | [StandardButton iOS](../src/shared/buttons/StandardButton.ios.tsx), [StandardButton Android](../src/shared/buttons/StandardButton.android.tsx), [Android tugma ko‘rinishi](../src/shared/buttons/SheetButton.tsx) |
+| Yopish X tugmasining ko‘rinishi | [StandardX iOS](../src/shared/buttons/StandardX.ios.tsx), [StandardX Android](../src/shared/buttons/StandardX.android.tsx), [Android bosish maydoni](../src/shared/buttons/StandardXPressable.tsx) |
+| Suzuvchi `+` tugmasi va amallar menyusi | [Fab iOS](../src/shared/buttons/Fab.ios.tsx), [Fab Android](../src/shared/buttons/Fab.android.tsx), [Android Material menyusi](../src/shared/navigation/RoleFab.android.tsx) |
 | Filtrli ro‘yxatning tanlov qoidasi va top bar bilan ulanishi | [Umumiy filtr tanlovi](../src/shared/lists/filteredListTypes.ts), [FilteredList iOS](../src/shared/lists/FilteredList.ios.tsx), [FilteredList Android](../src/shared/lists/FilteredList.android.tsx) |
 | Drawer ko‘rinishi va band tanlovi | [RoleDrawer iOS](../src/shared/navigation/RoleDrawer.ios.tsx), [RoleDrawer Android](../src/shared/navigation/RoleDrawer.android.tsx), [Umumiy tanlov qoidasi](../src/shared/navigation/roleDrawerModel.ts) |
 | Worker menyusining umumiy sozlamalari | [Drawer](../src/components/Drawer.native.tsx), [Worker bandlari](../src/components/workerDrawerModel.ts) |

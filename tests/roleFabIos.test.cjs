@@ -22,6 +22,11 @@ function nodes(node, kind) {
   if (Array.isArray(node)) return node.flatMap(item => nodes(item, kind));
   return [...(node.type === kind ? [node] : []), ...nodes(node.props?.children, kind)];
 }
+const iosFab = compile('shared/buttons/Fab.ios', {
+  react: { useMemo: fn => fn() }, 'react/jsx-runtime': jsx,
+  '@expo/ui/community/menu': { MenuView: 'MenuView' }, 'expo-symbols': { SymbolView: 'SymbolView' },
+  'react-native': { View: 'View', PlatformColor: color => color, StyleSheet: { absoluteFill: {}, create: value => value } },
+}, '.tsx');
 function harness() {
   const hooks = []; let cursor = 0, effects = [], dirty = false, lastProps;
   const equal = (left, right) => left && right && left.length === right.length && left.every((item, index) => Object.is(item, right[index]));
@@ -36,14 +41,12 @@ function harness() {
     }); },
   };
   const module = compile('shared/navigation/RoleFab.ios', { react, 'react/jsx-runtime': jsx,
-    '@expo/ui/community/menu': { MenuView: 'MenuView' }, 'expo-symbols': { SymbolView: 'SymbolView' },
-    'react-native': { View: 'View', PlatformColor: color => color, StyleSheet: { absoluteFill: {}, create: value => value } },
-    '../camera/synchronousGuard': guard, './roleFabMenu': model }, '.tsx');
+    '../buttons/Fab.ios': iosFab, './roleFabMenu': model }, '.tsx');
   const render = props => {
     lastProps = props; let tree, loops = 0;
     do { dirty = false; cursor = 0; effects = []; tree = module.RoleFab(props); effects.forEach(fn => fn());
       if (++loops > 10) throw Error('unexpected render loop'); } while (dirty);
-    return tree;
+    return tree ? tree.type(tree.props) : tree;
   };
   return { render, flush() { return render(lastProps); },
     replayEffects() { for (const hook of hooks) if (hook?.effect) { if (hook.cleanup) hook.cleanup(); hook.cleanup = hook.effect(); } return render(lastProps); },
@@ -52,6 +55,18 @@ function harness() {
 const base = (overrides = {}) => ({ actions: actions(), onSelect() {}, isCurrent: () => true, resetKey: 'epoch-1', ...overrides });
 const menuOf = tree => nodes(tree, 'MenuView')[0];
 const fire = (menu, id) => menu.props.onPressAction({ nativeEvent: { event: id } });
+
+test('Worker supplies its three menu entries and selects each through the standard iOS FAB', () => {
+  const { WorkerFab } = compile('components/WorkerFab', { 'react/jsx-runtime': jsx, '../shared/buttons': iosFab }, '.tsx');
+  const calls = [], element = WorkerFab({ bottomOffset: 120, onScan: () => calls.push('scan'), onSelect: id => calls.push(id) });
+  const view = element.type(element.props), menu = menuOf(view.type(view.props));
+  assert.deepEqual(menu.props.actions.map(action => [action.title, action.image]), [
+    ['QR kodni skanerlash', 'qrcode.viewfinder'], ['Kunlik ishlar', 'calendar'], ['Paddonlar', 'shippingbox'],
+  ]);
+  assert.equal(menu.props.style[1].bottom, 120);
+  for (const item of menu.props.actions) fire(menu, item.id);
+  assert.deepEqual(calls, ['scan', 'daily', 'paddons']);
+});
 
 test('presentations preserve public order, labels, SF icons and per-action disabled status', () => {
   const presentation = model.createRoleFabPresentation(actions());

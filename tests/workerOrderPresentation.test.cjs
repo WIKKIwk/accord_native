@@ -97,6 +97,9 @@ const modifiers = new Proxy({}, { get: (_target, key) => key === 'shapes'
 const mocks = { '@expo/ui/swift-ui': native, '@expo/ui/swift-ui/modifiers': modifiers,
   './useBaseTheme': { useBaseTheme: () => ({ colors: { onSurface: 'label', surfaceContainerHighest: 'surface' } }) },
   'react-native': { Platform: { Version: '26.1.1' }, PlatformColor: name => name, View: 'View' }, './BaseHost': { BaseHost: 'Host' } };
+const standardButton = (version = '26.1.1') => load('shared/buttons/StandardButton.ios.tsx', {
+  ...mocks, '../../components/BaseHost': mocks['./BaseHost'], 'react-native': { ...mocks['react-native'], Platform: { Version: version } },
+});
 const byId = (tree, id) => nodes(tree, item => item.props.modifiers?.some(modifier => modifier.name === 'accessibilityIdentifier' && modifier.args[0] === id))[0];
 
 test('native iOS summary expands all metrics and six production stages, keeping apparatus rows actionable', () => {
@@ -129,7 +132,7 @@ test('overview metadata uses the active locale without changing the order values
 
 test('native order controls retain callbacks and busy state, with completion before pause on iOS', () => {
   const calls = [];
-  const { WorkerOrderButton, WorkerOrderActionGroup } = load('components/WorkerOrderControls.ios.tsx', mocks);
+  const { WorkerOrderButton, WorkerOrderActionGroup } = load('components/WorkerOrderControls.ios.tsx', { ...mocks, '../shared/buttons/StandardButton': standardButton() });
   for (const busy of [false, true]) {
     const tree = WorkerOrderButton({ label: 'Tugatish', variant: 'filled', height: 58, disabled: busy, onPress: () => calls.push('complete') });
     const button = nodes(tree, item => item.type === 'Button')[0];
@@ -147,7 +150,7 @@ test('native order controls retain callbacks and busy state, with completion bef
 for (const platform of ['ios', 'android']) test(`${platform}: blocked paused orders show native information without creating an action`, () => {
   const { WorkerOrderBlockingNotice } = load(`components/WorkerOrderControls.${platform}.tsx`, { ...mocks,
     '@expo/ui/jetpack-compose': native, '@expo/ui/jetpack-compose/modifiers': modifiers,
-    './WorkerSheetButton': { WorkerSheetButton: 'Button' } });
+    './WorkerSheetButton': { WorkerSheetButton: 'Button' }, '../shared/buttons/StandardButton': standardButton() });
   const message = '8 ta rangli bosma apparat — shashoqcha';
   const tree = WorkerOrderBlockingNotice({ message });
   assert.equal(text(tree), message); assert.equal(nodes(tree, node => node.type === 'Button').length, 0);
@@ -158,11 +161,9 @@ for (const platform of ['ios', 'android']) test(`${platform}: blocked paused ord
 
 test('order actions use system glass controls on iOS 26 and native bordered controls on older iOS', () => {
   for (const [version, styles] of [['26.1.1', ['glassProminent', 'glass']], ['18.7', ['borderedProminent', 'bordered']]]) {
-    const { WorkerOrderButton } = load('components/WorkerOrderControls.ios.tsx', {
-      ...mocks, 'react-native': { ...mocks['react-native'], Platform: { Version: version } },
-    });
+    const { StandardButton } = standardButton(version);
     for (const [index, variant] of ['filled', 'outlined'].entries()) {
-      const tree = WorkerOrderButton({ label: index ? 'Rulonni yechish' : 'Tugatish', variant, height: 58, onPress() {} });
+      const tree = StandardButton({ label: index ? 'Rulonni yechish' : 'Tugatish', variant, onPress() {} });
       const button = nodes(tree, item => item.type === 'Button')[0];
       assert.equal(button.props.modifiers.find(modifier => modifier.name === 'buttonStyle').args[0], styles[index]);
       assert.equal(button.props.modifiers.find(modifier => modifier.name === 'buttonBorderShape').args[0], 'capsule');
@@ -174,12 +175,17 @@ test('order actions use system glass controls on iOS 26 and native bordered cont
 
 test('native order identity keeps image preview and close actions with the cached thumbnail', () => {
   const h = harness(), calls = [];
-  const { WorkerOrderIdentity } = load('components/WorkerOrderIdentity.ios.tsx', { ...mocks,
+  const { StandardX } = load('shared/buttons/StandardX.ios.tsx', mocks);
+  const { WorkerOrderIdentity } = load('components/WorkerOrderIdentity.ios.tsx', { ...mocks, '../shared/buttons': { StandardX },
     './useWorkerOrderText': { useWorkerOrderText: () => ({ p: key => key }) },
     './WorkerOrderThumbnail': { WorkerOrderThumbnail: 'Thumbnail' }, './useWorkerColors': { useWorkerColors: () => ({ surface: 'surface', icon: 'icon' }) } });
   const tree = WorkerOrderIdentity({ ...h.props, onOpenImage: () => calls.push('image'), onClose: () => calls.push('close') });
-  byId(tree, 'worker-order-image').props.onPress(); byId(tree, 'worker-order-close').props.onPress();
-  assert.equal(byId(tree, 'worker-order-close').props.role, 'close');
+  const closeElement = nodes(tree, item => item.type === StandardX)[0];
+  const nativeClose = StandardX(closeElement.props);
+  assert.equal(nativeClose.type, 'Button');
+  const close = byId(nativeClose, 'worker-order-close');
+  byId(tree, 'worker-order-image').props.onPress(); close.props.onPress();
+  assert.equal(close.props.role, 'close');
   assert.deepEqual(calls, ['image', 'close']);
   const thumbnail = nodes(tree, item => item.type === 'Thumbnail')[0];
   assert.equal(thumbnail.props.session, h.props.session); assert.equal(thumbnail.props.imageId, 'image');
@@ -187,4 +193,39 @@ test('native order identity keeps image preview and close actions with the cache
   const withHistory = WorkerOrderIdentity({ ...h.props, onScannedWips: () => calls.push('scanned') });
   nodes(withHistory, item => item.props.systemImage === 'qrcode.viewfinder')[0].props.onPress();
   assert.equal(calls.at(-1), 'scanned');
+});
+
+test('StandardX uses the parent close callback and an accessible native control on both platforms', () => {
+  let closed = 0;
+  const props = { onPress: () => { closed++; }, label: 'Rasmni yopish', testID: 'image-close' };
+  for (const [version, style] of [['18.7', 'bordered'], ['26.1.1', 'glass']]) {
+    const { StandardX } = load('shared/buttons/StandardX.ios.tsx', {
+      ...mocks, 'react-native': { ...mocks['react-native'], Platform: { Version: version } },
+    });
+    const button = StandardX(props).props.children;
+    assert.equal(button.props.modifiers.find(mod => mod.name === 'accessibilityLabel').args[0], props.label);
+    assert.equal(byId(button, props.testID), button);
+    assert.equal(button.props.modifiers.find(mod => mod.name === 'buttonStyle').args[0], style);
+    if (style === 'bordered') assert.equal(button.props.systemImage, 'xmark');
+    else assert.equal(button.props.role, 'close');
+    assert.equal(button.props.onPress, props.onPress); button.props.onPress();
+  }
+  const { StandardXPressable } = load('shared/buttons/StandardXPressable.tsx', {
+    'react-native': { Pressable: 'Pressable', StyleSheet: { create: styles => styles } }, 'expo-symbols': { SymbolView: 'SymbolView' },
+  });
+  const { StandardX } = load('shared/buttons/StandardX.android.tsx', {
+    '@expo/ui/jetpack-compose': { useMaterialColors: () => ({ onSurfaceVariant: 'ink', secondaryContainer: 'tonal' }) },
+    './StandardXPressable': { StandardXPressable },
+  });
+  for (const tonal of [undefined, false]) {
+    const element = StandardX({ ...props, tonal }), button = element.type(element.props);
+    assert.equal(button.props.accessibilityRole, 'button'); assert.equal(button.props.accessibilityLabel, props.label);
+    assert.equal(button.props.testID, props.testID); assert.equal(button.props.children.props.name.android, 'close');
+    const [shape, background] = button.props.style;
+    assert.equal(shape.height + 2 * button.props.hitSlop, 48);
+    assert.equal(shape.width + 2 * button.props.hitSlop, 48);
+    assert.equal(background?.backgroundColor, tonal === false ? undefined : 'tonal');
+    assert.equal(button.props.onPress, props.onPress); button.props.onPress();
+  }
+  assert.equal(closed, 4);
 });

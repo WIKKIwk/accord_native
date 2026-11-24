@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { activeSessionToken, type Session } from '../auth';
 import { adminProductionMapOrderImageUrl } from '../orderImageUri';
+import { StandardX } from '../shared/buttons';
 import { useWorkerColors } from './useWorkerColors';
 import { WorkerIconButton } from './WorkerIconButton';
 import { WorkerOrderThumbnail } from './WorkerOrderThumbnail';
@@ -26,7 +27,7 @@ export function WorkerOrderHeader({ session, orderId, imageId, code, title, onOp
       {title ? <Text numberOfLines={2} style={[styles.label, { color: colors.muted }]}>{title}</Text> : null}
     </View>
     {onScannedWips && <WorkerIconButton icon="scannedWips" label={p('worker.scanned_wip.title')} onPress={onScannedWips} />}
-    <WorkerIconButton icon="close" label="Yopish" onPress={onClose} tonal />
+    <StandardX onPress={onClose} testID="worker-order-close" />
   </View>;
 }
 
@@ -38,7 +39,7 @@ export function WorkerOrderImage({ session, orderId, imageId, onClose }: Identit
   return <View style={[styles.viewer, { backgroundColor: colors.field }]}>
     <View style={styles.imageHeader}>
       <Text style={[styles.code, { color: colors.text }]}>Buyurtma rasmi</Text>
-      <WorkerIconButton icon="close" label="Rasmni yopish" onPress={onClose} tonal />
+      <StandardX label="Rasmni yopish" onPress={onClose} />
     </View>
     {token && url.protocol === 'https:' && url.origin === session.baseUrl && !failed
       ? <Image source={{ uri: url.toString(), headers: { Authorization: `Bearer ${token}` },

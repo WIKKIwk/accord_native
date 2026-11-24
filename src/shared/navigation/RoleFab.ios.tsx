@@ -1,7 +1,5 @@
-import { MenuView } from '@expo/ui/community/menu';
-import { SymbolView } from 'expo-symbols';
 import { useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
-import { PlatformColor, StyleSheet, View } from 'react-native';
+import { IosFabMenu } from '../buttons/Fab.ios';
 import { createRoleFabStore, roleFabFingerprint, type RoleFabAction } from './roleFabMenu';
 
 export type { RoleFabAction } from './roleFabMenu';
@@ -24,17 +22,6 @@ export function RoleFab({ actions, onSelect, isCurrent, onSelectionError, resetK
     return () => store.invalidate();
   }, [store]);
   if (!entry) return null;
-  return <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-    <MenuView key={entry.presentation.key} actions={entry.presentation.menuActions} testID={testIDPrefix} style={[styles.menu, { bottom: bottomOffset }]}
-      onPressAction={event => entry.gate.select(entry.presentation.key, event?.nativeEvent?.event)}>
-      <View style={styles.trigger} accessibilityRole="button" accessibilityLabel={openLabel}>
-        <SymbolView name="plus.circle.fill" size={44} tintColor={PlatformColor('systemBlue')} />
-      </View>
-    </MenuView>
-  </View>;
+  return <IosFabMenu key={entry.presentation.key} actions={entry.presentation.menuActions} testIDPrefix={testIDPrefix}
+    bottomOffset={bottomOffset} openLabel={openLabel} onSelect={id => entry.gate.select(entry.presentation.key, id)} />;
 }
-
-const styles = StyleSheet.create({
-  menu: { position: 'absolute', right: 16, width: 56, height: 56 },
-  trigger: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
-});

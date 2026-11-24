@@ -87,13 +87,37 @@ test('connection progress appears after V2’s two-second grace period and cance
   assert.equal(child.type(child.props), null); assert.equal(delay, 2000); callback();
   assert.equal(child.type(child.props).type, 'ActivityIndicator'); cleanup(); assert.equal(cleared, 1);
 });
-test('preflight disabled state reaches the native iOS modifier and Android button wrapper', () => {
-  const native = { Button: 'Button', Host: 'Host', Text: 'Text' };
-  const modifiers = Object.fromEntries(['buttonBorderShape', 'buttonStyle', 'controlSize', 'frame', 'disabled'].map(key => [key, value => ({ [key]: value })]));
-  const ios = load('components/WorkerPreflightButton.ios.tsx', { '@expo/ui/swift-ui': native, '@expo/ui/swift-ui/modifiers': modifiers,
-    react: { useState: () => [320, () => {}] }, 'react-native': { Platform: { Version: 26 }, View: 'View' } });
-  const tree = ios.WorkerPreflightButton({ onPress() {}, disabled: true, label: 'Rang chiqdi' });
-  assert.ok(nodes(tree, node => node.type === 'Button')[0].props.modifiers.some(modifier => modifier.disabled === true));
-  const android = load('components/WorkerPreflightButton.tsx', { './WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' } });
-  assert.equal(android.WorkerPreflightButton({ onPress() {}, disabled: true }).props.disabled, true);
+test('preflight results use the same standard controls and carry busy state to each native button', () => {
+  const modifiers = new Proxy({}, { get: (_, key) => value => ({ [key]: value }) });
+  const ios = load('shared/buttons/StandardButton.ios.tsx', { '@expo/ui/swift-ui': { Button: 'Button', HStack: 'Row', Text: 'Text', Image: 'Icon' },
+    '@expo/ui/swift-ui/modifiers': modifiers, '../../components/BaseHost': { BaseHost: 'Host' }, 'react-native': { Platform: { Version: '26.1' } } });
+  const sheet = load('shared/buttons/SheetButton.tsx', {
+    '@expo/ui': { Host: 'Host', Button: 'Button', Row: 'Row', RNHostView: 'IconHost', Text: 'Text' }, 'expo-symbols': { SymbolView: 'Icon' },
+    'react-native': { StyleSheet: { create: value => value }, useColorScheme: () => 'light' },
+    '../../components/useWorkerColors': { useWorkerColors: () => ({ icon: 'foreground' }) },
+  });
+  const android = load('shared/buttons/StandardButton.android.tsx', { './SheetButton': sheet });
+  for (const platform of ['ios', 'android']) {
+    const h = harness(platform, { control: { state: 'print_preflight', allowed_actions: [], print_preflight: { order_id: '0198', apparatus: 'apparatus:default:bosma_8', hold_id: 'hold', revision: 1, status: 'held' } },
+      interaction: { mode: 'fresh_start_blocked', blocking_reason_code: 'print_preflight_active', material_intake_allowed: false } });
+    h.render(); h.setFresh(false);
+    const results = buttons(h.render());
+    assert.deepEqual(results.map(node => [node.type, node.props.label, node.props.variant]), [
+      ['StandardButton', 'Rang chiqdi', 'filled'], ['StandardButton', 'Chiqmadi', 'outlined'],
+    ]);
+    for (const result of results) {
+      if (platform === 'ios') {
+        const tree = ios.StandardButton(result.props);
+        const button = nodes(tree, node => node.type === 'Button')[0];
+        assert.ok(button.props.modifiers.some(modifier => modifier.disabled === true));
+        assert.equal(nodes(tree, node => node.type === 'Icon').length, 0);
+      } else {
+        const element = android.StandardButton(result.props), tree = element.type(element.props);
+        const button = nodes(tree, node => node.type === 'Button')[0];
+        assert.equal(button.props.disabled, true); assert.equal(button.props.style.height, 58);
+        assert.equal(button.props.variant, result.props.variant);
+        assert.equal(nodes(tree, node => node.type === 'Icon')[0].props.name.android, result.props.variant === 'filled' ? 'check_circle' : 'cancel');
+      }
+    }
+  }
 });

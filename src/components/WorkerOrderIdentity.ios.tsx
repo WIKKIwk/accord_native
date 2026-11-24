@@ -1,7 +1,7 @@
 import { Button, HStack, RNHostView, Text, VStack } from '@expo/ui/swift-ui';
-import { accessibilityIdentifier, accessibilityLabel, buttonBorderShape, buttonStyle, controlSize, font, foregroundStyle, frame, labelStyle, layoutPriority, lineLimit } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityIdentifier, accessibilityLabel, buttonStyle, font, foregroundStyle, frame, labelStyle, layoutPriority, lineLimit } from '@expo/ui/swift-ui/modifiers';
 import type { ComponentProps } from 'react';
-import { Platform } from 'react-native';
+import { StandardX } from '../shared/buttons';
 import { BaseHost as Host } from './BaseHost';
 import type { WorkerOrderHeader } from './WorkerOrderHeader';
 import { WorkerOrderThumbnail } from './WorkerOrderThumbnail';
@@ -11,7 +11,6 @@ import { useWorkerOrderText } from './useWorkerOrderText';
 export function WorkerOrderIdentity({ session, orderId, imageId, code, title, onOpenImage, onClose, onScannedWips }: ComponentProps<typeof WorkerOrderHeader>) {
   const colors = useWorkerColors();
   const { p } = useWorkerOrderText();
-  const glass = parseInt(String(Platform.Version), 10) >= 26;
   return <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
     <HStack spacing={14} modifiers={[frame({ maxWidth: Infinity })]}>
       <Button onPress={onOpenImage} modifiers={[buttonStyle('plain'), accessibilityLabel('Buyurtma rasmini ochish'), accessibilityIdentifier('worker-order-image')]}>
@@ -25,9 +24,7 @@ export function WorkerOrderIdentity({ session, orderId, imageId, code, title, on
       </VStack>
       {onScannedWips && <Button label={p('worker.scanned_wip.title')} systemImage="qrcode.viewfinder" onPress={onScannedWips}
         modifiers={[buttonStyle('plain'), labelStyle('iconOnly'), accessibilityLabel(p('worker.scanned_wip.title'))]} />}
-      <Button {...(glass ? { role: 'close' as const } : { label: 'Yopish', systemImage: 'xmark' as const })} onPress={onClose}
-        modifiers={[buttonStyle(glass ? 'glass' : 'bordered'), buttonBorderShape('circle'), controlSize('large'), labelStyle('iconOnly'),
-          accessibilityLabel('Yopish'), accessibilityIdentifier('worker-order-close')]} />
+      <StandardX inSwiftUIHost onPress={onClose} testID="worker-order-close" />
     </HStack>
   </Host>;
 }
