@@ -61,6 +61,7 @@ test('iOS profile offers Auto in the appearance picker and forwards system', asy
   const selected = [];
   const ui = new Proxy({ Toolbar: Object.assign(() => {}, { Content: 'ToolbarContent' }) }, { get: (target, name) => target[name] ?? name });
   const { ProfileSettings } = load('components/ProfileSettings.ios.tsx', {
+    '../shared/sheets/ToolbarSheet': load('shared/sheets/ToolbarSheet.ios.tsx', { '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers }),
     react, '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers,
     'expo-constants': { default: { expoConfig: { version: '1' } } }, 'react-native': { Alert: { alert: assert.fail } },
     '../appAppearance': { isAppearancePreference: value => ['system', 'light', 'dark'].includes(value) },

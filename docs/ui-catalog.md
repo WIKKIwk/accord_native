@@ -33,11 +33,29 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | Nomi | Vazifasi | Import moduli | Platformalar | Holati |
 | --- | --- | --- | --- | --- |
 | `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
+| `ToolbarSheet` | Ichidagi ro‘yxat surilganda sarlavha va ✓ yopish tugmasini tepada saqlaydigan katta bottom sheet. | [src/shared/sheets/ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) | iOS | Tayyor |
 | `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
 | `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
 | `StandardButton` | Matnli standart amal tugmasi. Asosiy va ikkilamchi amal uchun ishlatiladi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
 | `StandardX` | Sheet, dialog yoki rasm oynasini yopadigan dumaloq X. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
 | `Fab` | Ekranning pastki o‘ng burchagida `+` tugmasi orqali amallar menyusini ochadi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
+
+### ToolbarSheet
+
+SwiftUI `Host` ichida `ToolbarSheet.Root`ga ochilish holati va uning o‘zgarish funksiyasini bering. Sheetni ochadigan qator yoki tugmani `anchor`ga berish mumkin. `ToolbarSheet.Content`ga sarlavha, ✓ tugmasining VoiceOver yorlig‘i, yopish funksiyasi va suriladigan `List` yoki `ScrollView`ni bering. `dismissDisabled` yoqilganda pastga tortib yopish ham, ✓ tugmasi ham bloklanadi.
+
+```tsx
+import { List } from '@expo/ui/swift-ui';
+import { ToolbarSheet } from '../shared/sheets/ToolbarSheet';
+
+<ToolbarSheet.Root isPresented={open} onIsPresentedChange={setOpen} anchor={settingsRow}>
+  <ToolbarSheet.Content title={title} closeLabel="Tayyor" onClose={() => setOpen(false)}>
+    <List>{sections}</List>
+  </ToolbarSheet.Content>
+</ToolbarSheet.Root>
+```
+
+Profilda `Root` sozlamani ochadigan qator bilan birga turadi. `Content` ichkarida yaratiladi, shu sababli sheet yopilishi tugaganda PIN tahriri holati ham tozalanadi. [Profil qatori](../src/components/ProfileView.ios.tsx), [Sozlamalar mazmuni](../src/components/ProfileSettings.ios.tsx)
 
 ### Tugmalar
 
@@ -86,6 +104,7 @@ Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelec
 | Chat sahifalarining umumiy ulanishi va navigatsiyasi | [ChatPages](../src/shared/chat/ChatPages.native.tsx), [Chat navigatsiyasi](../src/shared/chat/chatNavigation.ts) |
 | Suhbatlar ro‘yxati, foydalanuvchi qidiruvi va xabar yuborish | [useChatConversations](../src/shared/chat/useChatConversations.ts), [useChatDirectory](../src/shared/chat/useChatDirectory.ts), [useChatThread](../src/useChatThread.ts) |
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
+| iOS sheet balandligi, scroll paytidagi sarlavha va ✓ tugmasi | [ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) |
 | Matnli standart tugma o‘lchami va ko‘rinishi | [StandardButton iOS](../src/shared/buttons/StandardButton.ios.tsx), [StandardButton Android](../src/shared/buttons/StandardButton.android.tsx), [Android tugma ko‘rinishi](../src/shared/buttons/SheetButton.tsx), [Android forma tugmasi](../src/shared/buttons/SubmitButton.android.tsx) |
 | Yopish X tugmasining ko‘rinishi | [StandardX iOS](../src/shared/buttons/StandardX.ios.tsx), [StandardX Android](../src/shared/buttons/StandardX.android.tsx), [Android bosish maydoni](../src/shared/buttons/StandardXPressable.tsx) |
 | Suzuvchi `+` tugmasi va amallar menyusi | [Fab iOS](../src/shared/buttons/Fab.ios.tsx), [Fab Android](../src/shared/buttons/Fab.android.tsx), [Android Material menyusi](../src/shared/navigation/RoleFab.android.tsx) |

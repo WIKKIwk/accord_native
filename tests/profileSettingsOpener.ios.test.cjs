@@ -19,22 +19,27 @@ function fixture(role, registerSettingsOpener) {
   const ui = new Proxy({}, { get: (_target, name) => String(name) });
   const modifiers = new Proxy({ shapes: { rectangle: () => ({}), circle: () => ({}), capsule: () => ({}) } },
     { get: (target, name) => target[name] ?? (() => ({})) });
-  const filename = path.resolve(__dirname, '../src/components/ProfileView.ios.tsx'), loaded = new Module(filename, module);
   const mocks = { react, 'react/jsx-runtime': jsx, 'expo-router': { useFocusEffect: fn => { hookCalls++; focusEffect = fn; } },
     '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers, 'react-native': { PlatformColor: value => value },
     '../profileModel': { profileDisplay: () => ({ name: 'Name', role: 'Role', phone: '', legalName: '', apparatusLabels: [] }) },
     '../shared/themeRuntime': { themeController: { setThemeMode: async () => {} } }, './BaseHost': { BaseHost: 'BaseHost' },
     './ProfileSettings.ios': { ProfileSettings: 'ProfileSettings' }, './useBaseLocale.ios': { useBaseLocale: () => ({ text: key => key }) },
     './useSwitchPinSetup.ios': { useSwitchPinSetup: () => ({ busy: false, close() {} }) } };
-  loaded.filename = filename; loaded.paths = module.paths;
-  loaded.require = id => Object.hasOwn(mocks, id) ? mocks[id] : id.startsWith('.') ? {} : require(id);
-  loaded._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-  }).outputText, filename);
+  function load(relativePath) {
+    const filename = path.resolve(__dirname, '../src', relativePath), loaded = new Module(filename, module);
+    loaded.filename = filename; loaded.paths = module.paths;
+    loaded.require = id => Object.hasOwn(mocks, id) ? mocks[id] : id.startsWith('.') ? {} : require(id);
+    loaded._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+    }).outputText, filename);
+    return loaded.exports;
+  }
+  mocks['../shared/sheets/ToolbarSheet'] = load('shared/sheets/ToolbarSheet.ios.tsx');
+  const { ProfileView } = load('components/ProfileView.ios.tsx');
   const props = { session: { profile: { role } }, snapshot: { profile: {} }, editing: false, busy: false, onRefresh: async () => {},
     onOpenEditor() {}, onCloseEditor() {}, onLogout() {}, registerSettingsOpener };
   const render = () => {
-    cursor = 0; focusEffect = undefined; const tree = loaded.exports.ProfileView(props);
+    cursor = 0; focusEffect = undefined; const tree = ProfileView(props);
     const child = nodes(tree, node => typeof node.type === 'function' && node.type.name === 'SettingsOpenerRegistration')[0];
     if (child) child.type(child.props);
     return tree;

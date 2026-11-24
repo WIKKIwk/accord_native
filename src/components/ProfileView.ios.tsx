@@ -6,6 +6,7 @@ import { PlatformColor } from 'react-native';
 import { profileDisplay } from '../profileModel';
 import { themeController } from '../shared/themeRuntime';
 import { isProfileSessionCurrent } from '../shared/profileSessionGuard';
+import { ToolbarSheet } from '../shared/sheets/ToolbarSheet';
 import { ProfileAvatar } from './ProfileAvatar';
 import { ProfileAvatarPreview } from './ProfileAvatarPreview.ios';
 import { ProfileSettings } from './ProfileSettings.ios';
@@ -166,12 +167,12 @@ export function ProfileView(props: ProfileViewProps) {
       {onDailyWork || settingsDisabled !== true ? <Section>
         {onDailyWork ? <NavigationRow icon="calendar" title="Kunlik ish" onPress={onDailyWork} /> : null}
         {settingsDisabled === true ? null : settingsUnavailableMessage ? <Text>{settingsUnavailableMessage}</Text> :
-          <BottomSheet isPresented={settingsOpen} onIsPresentedChange={presented => { if (presented) changeSettingsOpen(true); else closeSettings(); }}
+          <ToolbarSheet.Root isPresented={settingsOpen} onIsPresentedChange={presented => { if (presented) changeSettingsOpen(true); else closeSettings(); }}
             anchor={<NavigationRow icon="gearshape" title={text('profileSettingsTitle')} onPress={() => changeSettingsOpen(true)} />}>
             <ProfileSettings onClose={closeSettings} onLogout={onLogout} translate={text} isCurrent={props.isCurrent}
               preferences={<ProfileSettingsPreferences isCurrent={props.isCurrent} />} switchPin={<ProfileSwitchPin pin={switchPin} />} switchPinBusy={switchPin.busy}
               onAppearanceChange={value => value === 'system' ? Promise.resolve() : themeController.setThemeMode(value)} />
-          </BottomSheet>}
+          </ToolbarSheet.Root>}
       </Section> : null}
       {showDirectLogout !== false ? <Section>
         <Button role="destructive" label={text('logoutTitle')} systemImage="rectangle.portrait.and.arrow.right"

@@ -40,6 +40,7 @@ function fixture() {
       this.attempts.push('remove');
       this.hasPin = false;
     },
+    async setBiometric(enabled) { this.biometric = enabled; },
   };
   const { usePinSetupCore } = loadComponent('src/components/usePinSetupCore.ts', {
     react,
@@ -59,9 +60,13 @@ function fixture() {
     jsx: (type, props) => ({ type, props }),
     jsxs: (type, props) => ({ type, props }),
   };
-  const modifiers = new Proxy({}, { get: () => () => ({}) });
+  const modifiers = new Proxy({}, { get: (_, name) => value => ({ name, value }) });
+  const sheetModule = loadComponent('src/shared/sheets/ToolbarSheet.ios.tsx', {
+    'react/jsx-runtime': jsxRuntime, '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers,
+  });
   let closed = 0;
   const { ProfileSettings } = loadComponent('src/components/ProfileSettings.ios.tsx', {
+    '../shared/sheets/ToolbarSheet': sheetModule,
     react,
     'react/jsx-runtime': jsxRuntime,
     'react-native': { Alert: { alert: (...args) => alerts.push(args) } },
@@ -73,9 +78,11 @@ function fixture() {
     './AppUpdateProvider': { useAppUpdate: () => () => {} },
     './usePinSetup.ios': { usePinSetup: () => usePinSetupCore(field, field, field) },
   });
-  const render = () => {
+  const render = (props = {}) => {
     cursor = 0;
-    return ProfileSettings({ onClose: () => { closed++; }, onLogout: () => {} });
+    const content = ProfileSettings({ onClose: () => { closed++; }, onLogout: () => {}, ...props });
+    assert.equal(content.type, sheetModule.ToolbarSheet.Content);
+    return content.type(content.props);
   };
   return { render, security, alerts, closed: () => closed };
 }
@@ -114,4 +121,53 @@ test('Done closes settings during PIN setup without removing the existing PIN', 
   assert.equal(app.closed(), 1);
   assert.equal(app.security.hasPin, true);
   assert.deepEqual(app.security.attempts, []);
+});
+
+test('profile puts its inline title and Done in the native toolbar above the scrolling settings list', () => {
+  const app = fixture();
+  const tree = app.render({ translate: key => key === 'profileSettingsTitle' ? 'Profil sozlamalari' : key });
+  assert.equal(tree.type.displayName, 'Group');
+  assert.deepEqual(tree.props.modifiers, [
+    { name: 'presentationDetents', value: ['large'] }, { name: 'presentationDragIndicator', value: 'visible' },
+    { name: 'interactiveDismissDisabled', value: false },
+  ]);
+  const navigation = tree.props.children;
+  assert.equal(navigation.type.displayName, 'NavigationStack');
+  const toolbar = navigation.props.children;
+  assert.equal(toolbar.type.displayName, 'Toolbar');
+  assert.deepEqual(toolbar.props.modifiers, [
+    { name: 'navigationTitle', value: 'Profil sozlamalari' }, { name: 'navigationBarTitleDisplayMode', value: 'inline' },
+  ]);
+  const [list, actions] = toolbar.props.children;
+  assert.equal(list.type.displayName, 'List');
+  assert.equal(find(list, node => node.props?.systemImage === 'checkmark'), null);
+  assert.equal(actions.type.displayName, 'Toolbar.Content');
+  const item = actions.props.children;
+  assert.equal(item.type.displayName, 'ToolbarItem');
+  assert.equal(item.props.placement, 'topBarTrailing');
+  const done = byName(item, 'Button', 'Tayyor');
+  assert.equal(done.props.systemImage, 'checkmark');
+  done.props.onPress();
+  assert.equal(app.closed(), 1);
+});
+
+test('PIN, biometric and switch-PIN writes block both the checkmark and swipe dismissal', async () => {
+  const app = fixture();
+  function assertDismissDisabled(expected, props) {
+    const tree = app.render(props);
+    assert.equal(tree.props.modifiers.find(mod => mod.name === 'interactiveDismissDisabled')?.value, expected);
+    const done = byName(tree, 'Button', 'Tayyor');
+    assert.equal(done.props.modifiers.find(mod => mod.name === 'disabled')?.value, expected);
+  }
+  assertDismissDisabled(false);
+  assertDismissDisabled(true, { switchPinBusy: true });
+  assertDismissDisabled(false);
+  byName(app.render(), 'Toggle').props.onIsOnChange(true);
+  assertDismissDisabled(true);
+  await new Promise(setImmediate);
+  assertDismissDisabled(false);
+  byName(app.render(), 'Button', 'PIN kodni olib tashlash').props.onPress();
+  assertDismissDisabled(true);
+  await new Promise(setImmediate);
+  assertDismissDisabled(false);
 });

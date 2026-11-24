@@ -25,6 +25,7 @@ const ui = new Proxy({}, { get: (_target, name) => name === 'FieldGroup' ? Objec
   : name === 'Toolbar' ? Object.assign(() => {}, { Content: 'Toolbar.Content' }) : name === 'useNativeState' ? value => value : String(name) });
 const modifiers = new Proxy({ shapes: { rectangle: () => ({}), circle: () => ({}), capsule: () => ({}) } },
   { get: (target, name) => target[name] ?? (() => ({})) });
+const toolbarSheet = load('shared/sheets/ToolbarSheet.ios.tsx', { '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers });
 function fixture(platform, role = 'boyoqchi', showDirectLogout) {
   const alerts = [], sheets = []; let logouts = 0;
   const newSheet = () => {
@@ -34,6 +35,7 @@ function fixture(platform, role = 'boyoqchi', showDirectLogout) {
     sheets.push(sheet); return sheet;
   };
   const mocks = {
+    '../shared/sheets/ToolbarSheet': toolbarSheet,
     react, 'expo-router': { useFocusEffect() {} }, '@expo/ui': ui, '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers,
     '@expo/ui/jetpack-compose': { PullToRefreshBox: 'PullToRefreshBox', useMaterialColors: () => ({}) },
     'react-native': { Alert: { alert: (...args) => alerts.push(args) }, useColorScheme: () => 'light', PlatformColor: value => value },
@@ -90,6 +92,7 @@ test('Android Settings asks once and only confirmation ends the session', () => 
 test('iOS Settings asks once and only confirmation ends the session', () => {
   const f = fixture('ios', 'boyoqchi', false), settings = nodes(f.tree, node => node.type === 'ProfileSettings')[0];
   const { ProfileSettings } = load('components/ProfileSettings.ios.tsx', {
+    '../shared/sheets/ToolbarSheet': toolbarSheet,
     react, '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers,
     'react-native': { Alert: { alert: (...args) => f.alerts.push(args) } },
     'expo-constants': { __esModule: true, default: { expoConfig: { version: '1' } } },

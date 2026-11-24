@@ -74,6 +74,7 @@ test('header button opens the actual shared Settings once and a blurred header c
   const modifiers = new Proxy({ shapes: { rectangle: () => ({}), circle: () => ({}), capsule: () => ({}) } },
     { get: (target, name) => target[name] ?? (() => ({})) });
   const { ProfileView } = load('components/ProfileView.ios.tsx', {
+    '../shared/sheets/ToolbarSheet': load('shared/sheets/ToolbarSheet.ios.tsx', { '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers }),
     react, 'expo-router': { useFocusEffect: fn => { focusEffect = fn; } }, '@expo/ui/swift-ui': ui,
     '@expo/ui/swift-ui/modifiers': modifiers, 'react-native': { PlatformColor: value => value },
     '../profileModel': { profileDisplay: () => ({ name: 'Name', role: 'Role', phone: '', legalName: '', apparatusLabels: [] }) },

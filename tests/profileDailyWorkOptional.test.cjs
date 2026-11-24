@@ -27,9 +27,11 @@ const ui = new Proxy({}, { get: (_target, name) => name === 'FieldGroup' ? Objec
   : name === 'useNativeState' ? value => value : String(name) });
 const modifiers = new Proxy({ shapes: { rectangle: () => ({}), circle: () => ({}), capsule: () => ({}) } },
   { get: (target, name) => target[name] ?? (() => ({})) });
+const toolbarSheet = load('shared/sheets/ToolbarSheet.ios.tsx', { '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers });
 function render(platform, role, onDailyWork) {
   const sheet = { isOpen: () => false, open() {}, close() {}, update() {} };
   const mocks = {
+    '../shared/sheets/ToolbarSheet': toolbarSheet,
     react, 'expo-router': { useFocusEffect() {} }, '@expo/ui': ui, '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers,
     '@expo/ui/jetpack-compose': { PullToRefreshBox: 'PullToRefreshBox', useMaterialColors: () => ({}) },
     'react-native': { Alert: { alert() {} }, useColorScheme: () => 'light', PlatformColor: value => value },

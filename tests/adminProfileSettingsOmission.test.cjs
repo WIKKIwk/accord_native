@@ -32,6 +32,7 @@ function fixture(platform, overrides = {}) {
       close: () => { calls.push('sheet-close'); } }; sheets.push(value); return value;
   }, []);
   const View = load(`components/ProfileView.${platform}.tsx`, { react, 'expo-router': { useFocusEffect: fn => effect(fn, [fn]) }, '@expo/ui': ui, '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers,
+    '../shared/sheets/ToolbarSheet': load('shared/sheets/ToolbarSheet.ios.tsx', { '@expo/ui/swift-ui': ui, '@expo/ui/swift-ui/modifiers': modifiers }),
     '@expo/ui/jetpack-compose': { PullToRefreshBox: 'PullToRefreshBox', useMaterialColors: () => ({}) }, 'react-native': { PlatformColor: value => value, Alert: { alert: (...args) => alerts.push(args) } },
     '../profileModel': { profileDisplay: () => ({ name: 'Name', role: 'Role', legalName: '', phone: '', apparatusLabels: [] }) }, '../nativeSheet': { useNativeSheet: nativeSheet },
     '../shared/localization': { localizedGetter: key => key }, '../shared/localization/runtime': { localeController: { locale: 'en', addListener() {} } },
