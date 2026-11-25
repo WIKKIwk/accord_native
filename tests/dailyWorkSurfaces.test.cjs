@@ -75,7 +75,7 @@ test('iOS daily WIP tap expands inline, editing appears only expanded, and long 
   const expandedOwner = find(tree, node => modifier(node, 'onLongPressGesture'));
   assert.equal(find(expandedOwner, node => node === edit), undefined, 'edit must not compete with the enclosing tap/long-press gesture');
   assert.ok(find(tree, node => node.props?.children === 'worker.wip.info.source'));
-  assert.equal(find(tree, node => node.type === 'WorkerOrderSheet'), undefined);
+  assert.equal(find(tree, node => node.type === 'ContentSheet'), undefined);
   runner.dispose();
 });
 
@@ -131,7 +131,7 @@ test('iOS scanned-WIP close requests native dismissal before releasing its paren
     react: { useContext: () => () => calls.push('native-close') },
     '@expo/ui/swift-ui': { Button: 'Button' }, '@expo/ui/swift-ui/modifiers': modifiers,
     './WorkerHistoryButton': { WorkerHistoryButton: 'HistoryButton' },
-    'react-native': { View: 'View', StyleSheet: { create: value => value } }, './BaseHost': {}, './WorkerAlert': {}, './WorkerOrderSheet': {}, './useWorkerScannedWips': {}, './workerSheetContext': { WorkerSheetCloseContext: {} },
+    'react-native': { View: 'View', StyleSheet: { create: value => value } }, './BaseHost': {}, './WorkerAlert': {}, '../shared/sheets/ContentSheet': {}, './useWorkerScannedWips': {}, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
   }, '\nexport { CloseHistory };');
   const tree = CloseHistory({ onClose: () => calls.push('parent-unmount'), writing: false, label: 'Close' });
   tree.props.onPress(); assert.deepEqual(calls, ['native-close']);
@@ -200,7 +200,7 @@ test('daily QR sheet retains source detail order without generic history fields'
   assert.deepEqual(rows.map(([label]) => label), ['worker.daily.order', 'worker.wip.info.qr', 'worker.daily.field.length', 'worker.daily.field.weight', 'worker.daily.field.roll', 'worker.daily.field.diameter', 'worker.daily.status', 'worker.wip.info.source', 'worker.wip.info.location']);
   const { DailyWorkDialogs } = load('components/DailyWorkDialogs.tsx', {
     react: { useEffect() {} }, './WorkerPaddonFeedback': { WorkerPaddonFeedback: 'Feedback' },
-    'react-native': { Text: 'Text' }, './WorkerFormDialog': { WorkerFormDialog: 'Form' }, './DailyWorkCorrectionFields': {}, './WorkerOrderSheet': { WorkerOrderSheet: 'Sheet' },
+    'react-native': { Text: 'Text' }, './WorkerFormDialog': { WorkerFormDialog: 'Form' }, './DailyWorkCorrectionFields': {}, '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' },
     './WorkerWipBatchDetails': { WorkerWipBatchDetails: 'Details' }, './WorkerAlert': { WorkerAlert: 'Alert' }, './useWorkerColors': { useWorkerColors: () => ({}) },
     './useWorkerOrderText': { useWorkerOrderText: () => ({ p, t: p }) }, '../dailyWorkPresentation': presentation,
   });
@@ -227,7 +227,7 @@ test('WIP QR close is blocked from the first printing event until the print sett
     './useWorkerColors': { useWorkerColors: () => ({}) }, './useWorkerPrinterSelector': { useWorkerPrinterSelector: () => ({ dialogs: null }) },
     './WorkerWipBatchDetailsView': { WorkerWipBatchDetailsView: 'WipView' },
     './WorkerPaddonFeedback': { WorkerPaddonFeedback: 'Feedback' },
-    './workerSheetContext': { WorkerSheetCloseContext: {} }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p, t: p }) },
+    '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p, t: p }) },
   });
   const render = () => { runner.begin(); const tree = WorkerWipBatchDetails({ session: {}, order: {}, batch: { batch_id: 'b', qr_payload: 'QR' }, apparatusNames: {}, onClose() {}, allowReprint: true, detailRows: [], title: 'QR' }); runner.flush(); return tree; };
   let tree = render();

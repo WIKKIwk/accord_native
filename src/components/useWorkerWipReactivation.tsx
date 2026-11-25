@@ -13,7 +13,7 @@ import { useWorkerPaddonPresentation } from './useWorkerPaddonPresentation';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { useWorkerColors } from './useWorkerColors';
 import { WorkerAlert } from './WorkerAlert';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 
 type Choice = 'reactivate' | 'details' | null;
 type Props = { session: Session; order: WipOrder; apparatusNames: WipApparatusNames; operation?: string; allowReactivation?: boolean;
@@ -23,7 +23,7 @@ function WipReactivationMenu({ review, choose }: { review: WorkerWipReactivation
   const { p } = useWorkerOrderText(), colors = useWorkerColors();
   const reason = workerReactivationDenialKey(review.reason);
   const [reasonOpen, setReasonOpen] = useState(false);
-  const close = useContext(WorkerSheetCloseContext);
+  const close = useContext(ContentSheetCloseContext);
   const pick = (choice: Choice) => { choose(choice); close?.(); };
   return <View style={{ padding: 20, gap: 16 }}>
     <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{review.identity}</Text>

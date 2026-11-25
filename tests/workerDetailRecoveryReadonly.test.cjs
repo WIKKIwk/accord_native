@@ -26,7 +26,7 @@ function fixture(read) {
     '../workerApi': { workerOrderDetailFromSnapshot: value => ({ map: value.maps[0].map, customer: '', stages: [] }) },
     './WorkerOrderSyncProgress': { WorkerOrderSyncProgress: 'SyncProgress' }, './useWorkerColors': { useWorkerColors: () => ({}) },
     './WorkerOrderHeader': { WorkerOrderHeader: 'Header', WorkerOrderImage: 'Image' }, './WorkerIconButton': {},
-    './WorkerOrderOverview': { WorkerOrderOverview: 'Overview' }, './workerSheetContext': { WorkerSheetCloseContext: {} },
+    './WorkerOrderOverview': { WorkerOrderOverview: 'Overview' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
     './useWorkerOrderText': { useWorkerOrderText: () => ({ locale: 'uz', t: value => value }) }, '../shared/localization': { adminText: key => key },
   });
   const component = components.WorkerOrderDetails;

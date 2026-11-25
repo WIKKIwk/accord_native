@@ -28,8 +28,8 @@ function fixture() {
     react: runner.react,
     '../nativeSheet': { useNativeSheet: () => ({ open: (...args) => navigations.push(args) }) },
     '../preparation/PreparationPrinterPicker': { PreparationPrinterPicker: 'Picker' },
-    './WorkerOrderSheet': { WorkerOrderSheet: 'Sheet' },
-    './workerSheetContext': { WorkerSheetCloseContext: {} },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' },
+    '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
   });
   const render = () => { runner.begin(); const owner = useWorkerPrinterSelector(() => current); runner.flush(); return owner; };
   return { calls, navigations, runner, render, expire: () => { current = false; },

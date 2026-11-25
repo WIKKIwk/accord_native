@@ -14,7 +14,7 @@ function harness() {
   const mocks = {
     react: { useState: () => [selected, value => { selected = typeof value === 'function' ? value(selected) : value; }], useImperativeHandle: (target, create) => { target.current = create(); } },
     'react-native': { Platform: { OS: 'ios' }, StyleSheet: { create: value => value } },
-    './WorkerOrderSheet': { WorkerOrderSheet: 'OrderSheet' },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'OrderSheet' },
     './WorkerOrderDetails': { WorkerOrderFreezeDetails: 'FreezeDetails' },
   };
   mod.require = id => id === 'react/jsx-runtime' ? require(id) : mocks[id] ?? {};

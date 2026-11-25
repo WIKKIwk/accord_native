@@ -2,7 +2,7 @@ import { Button, Circle, Host, HStack, Image, List, ProgressView, Section, Text,
 import { buttonStyle, disabled, font, foregroundStyle, frame, labelStyle, listStyle, onLongPressGesture, refreshable } from '@expo/ui/swift-ui/modifiers';
 import { Text as NativeText, View } from 'react-native';
 import { localizedGetter } from '../shared/localization';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
 import { useWorkerColors } from '../components/useWorkerColors';
 import { QolipSetNameDialog } from './QolipSetNameDialog';
@@ -36,9 +36,9 @@ export function QolipSetsScreen() {
           </VStack>}
         </Section>)}
     </List></Host>
-    {h.actionsEntry && <WorkerOrderSheet dismissible compact fitContent onClose={() => h.setActionsEntry(null)}><View style={{ padding: 16, gap: 12 }}>
+    {h.actionsEntry && <ContentSheet dismissible compact fitContent onClose={() => h.setActionsEntry(null)}><View style={{ padding: 16, gap: 12 }}>
       <NativeText style={{ color: colors.text, fontSize: 22, fontWeight: '700' }}>{h.actionsEntry.display_name}</NativeText>{!!h.actionsEntry.name && <NativeText style={{ color: colors.muted }}>{h.actionsEntry.set.id}</NativeText>}
       <WorkerSheetButton label={h.m('rename')} onPress={h.openRename} />
-    </View></WorkerOrderSheet>}{h.rename && <QolipSetNameDialog session={h.role.session} entry={h.rename} close={h.closeRename} saved={h.renamed} isCurrent={h.role.isCurrent} />}{h.editor.content}
+    </View></ContentSheet>}{h.rename && <QolipSetNameDialog session={h.role.session} entry={h.rename} close={h.closeRename} saved={h.renamed} isCurrent={h.role.isCurrent} />}{h.editor.content}
   </View>;
 }

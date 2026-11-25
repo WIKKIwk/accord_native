@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useContext, useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
-import { WorkerSheetCloseContext } from '../components/workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { useWorkerColors } from '../components/useWorkerColors';
 import { extensionText } from '../shared/localization';
 import { qolipProductFromJson } from '../qolipCatalogApi';
@@ -18,7 +18,7 @@ import { QolipCatalogCodeDetails } from './QolipCatalogCodeDetails';
 /** @v2 _moldDetails */
 export function QolipStorageMoldDetails({ mold, archivedSnapshot = false }: { mold: QolipStorageMold; archivedSnapshot?: boolean }) {
   const role = useQolipRole(), { locale, text } = useQolipText(), colors = useWorkerColors(), mileage = useQolipPresentation();
-  const close = useContext(WorkerSheetCloseContext), t = (key: string) => extensionText('qolipStorageText', key, locale);
+  const close = useContext(ContentSheetCloseContext), t = (key: string) => extensionText('qolipStorageText', key, locale);
   const product = useMemo(() => {
     const codes = mold.products.map(product => dartString(product.code).trim()).filter(Boolean);
     return qolipProductFromJson({ code: codes.length ? codes.join(', ') : mold.item_code, name: mold.product_names, item_group: '',

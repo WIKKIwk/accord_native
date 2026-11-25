@@ -4,7 +4,7 @@ import { MobileApiException } from '../shared/mobileApiException';
 import { extensionText } from '../shared/localization';
 import { qolipDataRevision } from '../shared/qolipDataRevision';
 import { qolipProducts } from '../qolipProductsApi';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { QolipCatalogForm } from './QolipCatalogForm';
 import { QolipCatalogDialog } from './QolipCatalogDialog';
 import { QolipCatalogConfirm } from './QolipCatalogConfirm';
@@ -209,7 +209,7 @@ export function useQolipCatalogEditors() {
     const base = state.request.pickerOnly ? null : state.request.kind === 'mold' || state.request.kind === 'edit'
       ? <QolipCatalogDialog close={actions.close} preventDismiss={state.saving} dismissOnOutside={state.request.kind !== 'mold'}>{body}</QolipCatalogDialog>
       : <QolipCatalogSpecSheet standalone={state.request.kind === 'set'} saving={state.saving} close={actions.close}>{body}</QolipCatalogSpecSheet>;
-    content = <>{base}{state.picker && <WorkerOrderSheet dismissible onClose={actions.closePicker} heightFraction={0.66}><ScrollView keyboardShouldPersistTaps="handled" scrollEventThrottle={100} onScroll={event => { const e = event.nativeEvent; if (e.contentSize.height - e.layoutMeasurement.height - e.contentOffset.y <= 240) actions.pickerMore(); }}><QolipCatalogForm state={state} actions={actions} canSave={false} /></ScrollView></WorkerOrderSheet>}</>;
+    content = <>{base}{state.picker && <ContentSheet dismissible onClose={actions.closePicker} heightFraction={0.66}><ScrollView keyboardShouldPersistTaps="handled" scrollEventThrottle={100} onScroll={event => { const e = event.nativeEvent; if (e.contentSize.height - e.layoutMeasurement.height - e.contentOffset.y <= 240) actions.pickerMore(); }}><QolipCatalogForm state={state} actions={actions} canSave={false} /></ScrollView></ContentSheet>}</>;
   }
   return { content: <>{content}<QolipCatalogConfirm value={confirmation} /></>,
     openSpec: (input: { initialProduct?: QolipCatalogProduct; lockProduct?: boolean; closeAfterSave?: boolean } = {}) => open<QolipCatalogProduct[]>({ kind: 'spec', ...input }),

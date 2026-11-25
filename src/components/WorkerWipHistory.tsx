@@ -8,13 +8,13 @@ import { authorizedFetch } from '../authorizedFetch';
 import type { Apparatus, CompletedOrder } from '../workerApi';
 import { useWorkerColors } from './useWorkerColors';
 import { useWorkerWipHistoryPalette } from './useWorkerWipHistoryPalette';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { WorkerAlert } from './WorkerAlert';
 import { WorkerFormDialog } from './WorkerFormDialog';
 import { WorkerFormField } from './WorkerFormField';
 import type { WorkerAlertData } from './workerDialogTypes';
 import { WorkerIconButton } from './WorkerIconButton';
-import { WorkerOrderSheet } from './WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { loadWorkerWipBatches, wipBatchKind, wipText, type WipApparatusNames, type WipBatch, type WipOrder } from '../workerWip';
 import { WorkerWipBatchDetails } from './WorkerWipBatchDetails';
 import { WorkerOrderFreezeDetails } from './WorkerOrderDetails';
@@ -47,14 +47,14 @@ export function WorkerWipHistorySheet({ ref, session, onDismiss, presentationId 
     setSelection(current => current === selection ? null : current);
     onDismiss();
   };
-  return <WorkerOrderSheet key={JSON.stringify([order.apparatusId, order.id, presentationId])} dismissible compact={!!order.issueNote}
+  return <ContentSheet key={JSON.stringify([order.apparatusId, order.id, presentationId])} dismissible compact={!!order.issueNote}
     heightFraction={!order.issueNote && Platform.OS === 'ios' ? 1 : undefined} onClose={close}>
     {order.issueNote
       ? <WorkerOrderFreezeDetails order={order} apparatusName={apparatusNames[order.apparatusId] ?? ''} onClose={close} />
       : <WorkerWipHistory session={session} order={order} apparatusNames={apparatusNames} onClose={close}
         operation={selection.apparatus?.operation} allowReactivation={['laminate', 'glue', 'cut'].includes(selection.apparatus?.operation ?? '')}
         onReactivationAttempted={selection.onReactivationAttempted} onWritePending={selection.onWritePending} />}
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }
 
 async function loadOpeningWip(session: Session, order: WipOrder, signal: AbortSignal, isCurrent?: () => boolean,
@@ -89,7 +89,7 @@ export function WorkerWipHistory({ session, order, onClose, stageHistory = false
   const android = Platform.OS === 'android';
   const sheetBackground = Platform.OS === 'ios' ? PlatformColor('systemGroupedBackground') : colors.field;
   const sheetCard = Platform.OS === 'ios' ? PlatformColor('secondarySystemGroupedBackground') : colors.surface;
-  const close = useContext(WorkerSheetCloseContext) ?? onClose;
+  const close = useContext(ContentSheetCloseContext) ?? onClose;
   const [batches, setBatches] = useState<WipBatch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

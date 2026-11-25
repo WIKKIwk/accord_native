@@ -53,7 +53,7 @@ import { materialSectionExpansion, type MaterialRow } from './workerMaterialPres
 import { pickWorkerPrinter, printWorkerJobs, workerPrinterFields, WorkerPrintCancelled } from './workerPrinting';
 import { useWorkerPrinterSelector } from './components/useWorkerPrinterSelector';
 import { useWorkerColors } from './components/useWorkerColors';
-import { WorkerSheetCloseContext } from './components/workerSheetContext';
+import { ContentSheetCloseContext } from './shared/sheets/contentSheetContext';
 import { WorkerFormDialog } from './components/WorkerFormDialog';
 import { WorkerDeliveryDialog } from './components/WorkerDeliveryDialog';
 import { WorkerIconButton } from './components/WorkerIconButton';
@@ -145,7 +145,7 @@ export function OrderScreen({ session, apparatusId, apparatus, apparatusCatalog,
   const successTextStyle = [styles.success, Platform.OS === 'ios' && iosStyles.success];
   const cardSectionStyle = [styles.sectionGroup, Platform.OS === 'ios' && iosStyles.sectionGroup];
   const cardSeparatorStyle = Platform.OS === 'ios' ? iosStyles.separatedSection : undefined;
-  const closeSheet = useContext(WorkerSheetCloseContext) ?? onClose;
+  const closeSheet = useContext(ContentSheetCloseContext) ?? onClose;
   const [detail, setDetail] = useState<Obj | null>(null);
   const [detailReadScope, setDetailReadScope] = useState('');
   const [detailWindow, setDetailWindow] = useState(queueWindow);

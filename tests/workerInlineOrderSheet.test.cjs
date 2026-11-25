@@ -43,9 +43,9 @@ async function workerQueue(t) {
     useWindowDimensions: () => ({ width: 390, height: 800 }),
   };
   const safe = { SafeAreaView: childrenOnly, useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) };
-  const context = load('components/workerSheetContext.ts', {});
+  const context = load('shared/sheets/contentSheetContext.ts', {});
   const Sheet = observe('sheet'), Detail = observe('order');
-  const native = load('components/WorkerOrderSheet.ios.tsx', {
+  const native = load('shared/sheets/ContentSheet.ios.tsx', {
     'react-native': rn, 'react-native-safe-area-context': safe,
     '@expo/ui/swift-ui': {
       Host: childrenOnly, Group: childrenOnly, RNHostView: childrenOnly,
@@ -55,8 +55,8 @@ async function workerQueue(t) {
       },
     },
     '@expo/ui/swift-ui/modifiers': new Proxy({}, { get: () => noop }),
-    './useBaseTheme': { useBaseTheme: () => ({ mode: 'light', colors: {} }) },
-    './workerSheetContext': context,
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'light', colors: {} }) },
+    './contentSheetContext': context,
   });
   const { WorkerScreen } = load('WorkerScreen.tsx', {
     'react-native': rn, 'react-native-safe-area-context': safe,
@@ -82,10 +82,10 @@ async function workerQueue(t) {
     './workerFabQrReads': { workerFabQrReads: (_session, _apparatus, _snapshot, current) => ({ current }) },
     './workerFabQr': { prepareWorkerFabQr: (_session, _apparatus, qr) => new Promise(resolve => { reads.push({ qr, resolve }); }) },
     './OrderScreen': { OrderScreen(props) {
-      const close = useContext(context.WorkerSheetCloseContext) ?? props.onClose;
+      const close = useContext(context.ContentSheetCloseContext) ?? props.onClose;
       return createElement(Detail, { ...props, close });
     } },
-    './components/WorkerOrderSheet': native, './components/workerSheetContext': context,
+    './shared/sheets/ContentSheet': native, './shared/sheets/contentSheetContext': context,
     './components/WorkerFab': { WorkerFab: observe('fab') },
     './components/WorkerQrScanner': { WorkerQrScanner: observe('scanner') },
     './components/useWorkerColors': { useWorkerColors: () => ({}) },

@@ -72,7 +72,7 @@ function setup() {
     'react-native': { View: 'View', Text: 'Text', ScrollView: 'ScrollView', StyleSheet: { create: value => value },
       useWindowDimensions: () => ({ height: 800, width: 400 }) },
     'react-native-reanimated': { useSharedValue: shared }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 24 }) },
-    '../components/WorkerOrderSheet': { WorkerOrderSheet: 'WorkerOrderSheet' },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' },
     '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' },
     '../shared/orders/OrdersWorkspace': { OrdersWorkspace: props => jsx.jsxs('Workspace', {
       children: [props.header, ...props.tabs.map(tab => props.children(tab.id))],
@@ -98,15 +98,15 @@ function setup() {
 test('opening and dismissing material and transfer sheets does not rerender the inventory list or FAB', () => {
   const x = setup();
   nodes(x.screen.tree, node => node.type === 'WorkerQueueCard')[0].props.onPress(); x.flush();
-  let sheet = nodes(x.screen.tree, node => node.type === 'WorkerOrderSheet')[0];
+  let sheet = nodes(x.screen.tree, node => node.type === 'ContentSheet')[0];
   assert.equal(nodes(sheet, node => node.type === 'InventorySheetSummary')[0].props.title, 'BOPP');
   sheet.props.onClose(); x.flush();
-  assert.equal(nodes(x.screen.tree, node => node.type === 'WorkerOrderSheet').length, 0);
+  assert.equal(nodes(x.screen.tree, node => node.type === 'ContentSheet').length, 0);
   nodes(x.screen.tree, node => node.type === 'WorkerQueueCard').at(-1).props.onPress(); x.flush();
-  sheet = nodes(x.screen.tree, node => node.type === 'WorkerOrderSheet')[0];
+  sheet = nodes(x.screen.tree, node => node.type === 'ContentSheet')[0];
   assert.equal(nodes(sheet, node => node.type === 'InventorySheetSummary')[0].props.title, 'Own → Other');
   sheet.props.onClose(); x.flush();
-  assert.equal(nodes(x.screen.tree, node => node.type === 'WorkerOrderSheet').length, 0);
+  assert.equal(nodes(x.screen.tree, node => node.type === 'ContentSheet').length, 0);
   assert.equal(x.screen.renders, 1);
   assert.deepEqual(x.counts(), { inventoryReads: 1, fabRenders: 1 });
 });

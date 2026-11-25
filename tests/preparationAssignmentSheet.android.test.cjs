@@ -99,9 +99,9 @@ test('fit-content sheet stays capped and existing compact sheets keep their fixe
   const mocks = { 'react/jsx-runtime': jsx, '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: sheet, RNHostView: 'RNHostView' },
     'react-native': { View: 'View', ScrollView: 'ScrollView', useWindowDimensions: () => ({ width: 400, height: 800 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 20 }) },
-    './useWorkerColors': { useWorkerColors: () => ({}) }, './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'Provider' } } };
-  const { WorkerOrderSheet } = load('components/WorkerOrderSheet.android.tsx', mocks);
-  const render = fitContent => WorkerOrderSheet({ children: 'content', onClose() {}, compact: true, fitContent });
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ colors: {} }) }, './contentSheetContext': { ContentSheetCloseContext: { Provider: 'Provider' } } };
+  const { ContentSheet } = load('shared/sheets/ContentSheet.android.tsx', mocks);
+  const render = fitContent => ContentSheet({ children: 'content', onClose() {}, compact: true, fitContent });
   let tree = render(true), view = nodes(tree, n => n.type === 'View')[0];
   assert.equal(view.props.style.maxHeight, 520); assert.equal(view.props.style.height, undefined);
   assert.equal(nodes(tree, n => n.type === 'ScrollView')[0].props.style.flexShrink, 1);

@@ -52,7 +52,7 @@ function setup() {
     'react-native-reanimated': { useSharedValue: value => ({ value }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24 }) },
     '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' },
-    '../components/WorkerOrderSheet': { WorkerOrderSheet: 'WorkerOrderSheet' },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' },
     '../shared/navigation/RoleHeader.android': { RoleHeader: 'RoleHeader' }, '../shared/orders/OrdersList': { OrdersList: 'OrdersList' },
     './PreparationContext.android': { usePreparationContext: () => ({ session: {} }) },
     './PreparationFab.android': { usePreparationFab: (scope, config) => { fab = { scope, ...config }; return () => {}; } },

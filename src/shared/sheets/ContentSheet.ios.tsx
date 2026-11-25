@@ -3,14 +3,14 @@ import { interactiveDismissDisabled, presentationBackground, presentationDetents
 import { useCallback, useRef, useState, type Context, type ReactNode } from 'react';
 import { PlatformColor, ScrollView, useWindowDimensions, View, VirtualizedList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WorkerSheetCloseContext } from './workerSheetContext';
-import { useBaseTheme } from './useBaseTheme';
+import { useBaseTheme } from '../../components/useBaseTheme';
+import { ContentSheetCloseContext } from './contentSheetContext';
+import type { ContentSheetProps } from './contentSheetTypes';
 
-type Props = { children: ReactNode; onClose: () => void; onDismissStart?: () => void; dismissible?: boolean; preventDismiss?: boolean; compact?: boolean; fitContent?: boolean; measureContent?: boolean; heightFraction?: number };
 const scrollContext = (ScrollView as unknown as { Context?: Context<unknown> }).Context;
 const listContext = (VirtualizedList as unknown as { contextType?: Context<unknown> }).contextType;
 
-export function WorkerOrderSheet({ children, onClose, onDismissStart, dismissible = false, preventDismiss = false, compact = false, fitContent = false, measureContent = false, heightFraction }: Props) {
+export function ContentSheet({ children, onClose, onDismissStart, dismissible = false, preventDismiss = false, compact = false, fitContent = false, measureContent = false, heightFraction }: ContentSheetProps) {
   const fraction = heightFraction ?? (compact ? 0.5 : 0.9);
   const fixedDetent: PresentationDetent = fraction === 1 ? 'large' : { fraction };
   const [presented, setPresented] = useState(true);
@@ -32,7 +32,7 @@ export function WorkerOrderSheet({ children, onClose, onDismissStart, dismissibl
   const backgroundColor = PlatformColor('systemGroupedBackground');
   const dismiss = () => { if (!closed.current) { closed.current = true; onClose(); } };
 
-  let content: ReactNode = <WorkerSheetCloseContext.Provider value={close}>
+  let content: ReactNode = <ContentSheetCloseContext.Provider value={close}>
       {compact ? <ScrollView keyboardShouldPersistTaps="always"
         contentInsetAdjustmentBehavior={measured ? 'never' : 'automatic'}
         automaticallyAdjustContentInsets={!measured}
@@ -41,7 +41,7 @@ export function WorkerOrderSheet({ children, onClose, onDismissStart, dismissibl
         contentContainerStyle={measured ? { paddingBottom: 8 } : fitContent ? undefined : { paddingTop: 8, paddingBottom: 24 }}>
         {children}
       </ScrollView> : <View style={fitContent ? { maxHeight } : { flex: 1 }}>{children}</View>}
-    </WorkerSheetCloseContext.Provider>;
+    </ContentSheetCloseContext.Provider>;
   // Presented RN content owns a new scroll tree, even when its launcher is inside a list.
   if (scrollContext) content = <scrollContext.Provider value={null}>{content}</scrollContext.Provider>;
   if (listContext) content = <listContext.Provider value={null}>{content}</listContext.Provider>;

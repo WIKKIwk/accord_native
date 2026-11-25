@@ -98,14 +98,14 @@ test('an open named dialog blocks its fields, submit and dismiss handlers while 
 });
 
 test('Android shared sheet disables drag and outside dismissal but its native Back option remains open', () => {
-  const { WorkerOrderSheet } = compile('components/WorkerOrderSheet.android.tsx', {
+  const { ContentSheet } = compile('shared/sheets/ContentSheet.android.tsx', {
     '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: 'ModalBottomSheet', RNHostView: 'RNHostView' },
     'react-native': { ScrollView: 'ScrollView', View: 'View', useWindowDimensions: () => ({ width: 300, height: 600 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    './useWorkerColors': { useWorkerColors: () => ({ field: 'field' }) },
-    './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'Provider' } },
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerHighest: 'field' } }) },
+    './contentSheetContext': { ContentSheetCloseContext: { Provider: 'Provider' } },
   });
-  const tree = WorkerOrderSheet({ children: null, onClose() {}, dismissible: false });
+  const tree = ContentSheet({ children: null, onClose() {}, dismissible: false });
   const sheet = nodes(tree, n => n.type === 'ModalBottomSheet')[0];
   assert.equal(sheet.props.sheetGesturesEnabled, false); assert.equal(sheet.props.properties.shouldDismissOnClickOutside, false);
   assert.equal(sheet.props.properties.shouldDismissOnBackPress, true);
@@ -129,17 +129,17 @@ test('role sheet changes its native dismissible option while a save is pending',
 });
 
 test('iOS shared sheet disables pan-down when the role marks the save busy', () => {
-  const { WorkerOrderSheet } = compile('components/WorkerOrderSheet.ios.tsx', {
+  const { ContentSheet } = compile('shared/sheets/ContentSheet.ios.tsx', {
     react: { useCallback: fn => fn, useRef: value => ({ current: value }), useState: value => [value, () => {}] },
     '@expo/ui/swift-ui': { BottomSheet: 'BottomSheet', Host: 'Host', Group: 'Group', RNHostView: 'RNHostView' },
     '@expo/ui/swift-ui/modifiers': new Proxy({}, { get: (_target, name) => (...args) => ({ name, args }) }),
     'react-native': { ScrollView: 'ScrollView', View: 'View', VirtualizedList: 'VirtualizedList', PlatformColor: value => value,
       useWindowDimensions: () => ({ width: 400, height: 800 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 16 }) },
-    './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'Provider' } },
-    './useBaseTheme': { useBaseTheme: () => ({ mode: 'light', colors: {}, direction: 'ltr' }) },
+    './contentSheetContext': { ContentSheetCloseContext: { Provider: 'Provider' } },
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'light', colors: {}, direction: 'ltr' }) },
   });
-  const tree = WorkerOrderSheet({ children: null, onClose() {}, dismissible: false });
+  const tree = ContentSheet({ children: null, onClose() {}, dismissible: false });
   const group = nodes(tree, node => node.type === 'Group')[0];
   assert.deepEqual(group.props.modifiers.find(value => value.name === 'interactiveDismissDisabled').args, [true]);
   assert.deepEqual(group.props.modifiers.find(value => value.name === 'presentationDragIndicator').args, ['hidden']);

@@ -37,7 +37,7 @@ Source: `raw_material_split_result_view.dart:463–574`. Show the warning icon w
 
 ## Open integration and verification
 
-Both native routes connect Home, History, detail sheets, scanner, shared printer picker and controllers. The real-account save/issue/retry/print paths are enabled with the existing session and persisted-command guards. The picker reuses the dismissible WorkerOrderSheet and shared DeviceSheet with default Wi-Fi/Bluetooth/USB choices. Bluetooth uses the existing native bridge on both platforms; Android Zebra USB and Wi-Fi Zebra use the existing print services. GoDEX stays excluded by D13 and iOS USB is unsupported.
+Both native routes connect Home, History, detail sheets, scanner, shared printer picker and controllers. The real-account save/issue/retry/print paths are enabled with the existing session and persisted-command guards. The picker reuses the dismissible ContentSheet and shared DeviceSheet with default Wi-Fi/Bluetooth/USB choices. Bluetooth uses the existing native bridge on both platforms; Android Zebra USB and Wi-Fi Zebra use the existing print services. GoDEX stays excluded by D13 and iOS USB is unsupported.
 
 Camera and manual scanner completion close the scanner and look up directly, with duplicate/stale callbacks rejected. Decoder ROI, tap-to-focus and auto-zoom remain open. The issue form uses native animated scrolling on both platforms, including iOS 16. Profile reuses shared Settings/PIN. Home and History retain content while busy feedback is visible, and fields/labels/error states reuse existing native components. Phone checks for keyboard/scrolling, dismissal, actual printing, localization, accessibility and navigation timing remain open; see the status file.
 

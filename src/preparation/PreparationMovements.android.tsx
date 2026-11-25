@@ -10,7 +10,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text as NativeText, View, us
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { DropdownFilter } from '../shared/filters/DropdownFilter.android';
 import { OrdersHeader } from '../shared/orders/OrdersHeader';
 import { OrdersList } from '../shared/orders/OrdersList';
@@ -126,12 +126,12 @@ function InventoryDetails({ ref, inventory, assigned }: {
   const [asset, setAsset] = useState<PreparationInventoryAsset | null>(null), [transfer, setTransfer] = useState<PreparationInventoryTransfer | null>(null);
   useImperativeHandle(ref, () => ({ openAsset: setAsset, openTransfer: setTransfer }), []);
   return <>
-    {asset ? <WorkerOrderSheet onClose={() => setAsset(null)} dismissible fitContent>
+    {asset ? <ContentSheet onClose={() => setAsset(null)} dismissible fitContent>
       <PreparationDialogs><AssetDetail asset={asset} inventory={inventory} assigned={assigned} /></PreparationDialogs>
-    </WorkerOrderSheet> : null}
-    {transfer ? <WorkerOrderSheet onClose={() => setTransfer(null)} dismissible compact fitContent>
+    </ContentSheet> : null}
+    {transfer ? <ContentSheet onClose={() => setTransfer(null)} dismissible compact fitContent>
       <TransferDetail transfer={transfer} />
-    </WorkerOrderSheet> : null}
+    </ContentSheet> : null}
   </>;
 }
 

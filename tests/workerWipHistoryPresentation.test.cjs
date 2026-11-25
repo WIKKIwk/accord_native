@@ -42,7 +42,7 @@ function harness(platform = 'ios', initial = [], role = 'aparatchi', inline = fa
   runner.react.useImperativeHandle = () => {};
   const sheet = { isOpen: () => false, close() {}, open: (content, options) => state.opened.push({ content, options }) };
   const inlinePresenter = inline ? load('components/useWorkerWipSheet.ios.tsx', {
-    react: runner.react, './WorkerOrderSheet': { WorkerOrderSheet: 'InlineSheet' }, './workerSheetContext': { WorkerSheetCloseContext: {} },
+    react: runner.react, '../shared/sheets/ContentSheet': { ContentSheet: 'InlineSheet' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
   }) : null;
   const { WorkerWipHistory } = load('components/WorkerWipHistory.tsx', {
     react: runner.react, '@expo/ui': { Button: 'Button', Column: 'Column', Host: 'Host', RNHostView: 'RNHostView', Row: 'Row', Text: 'NativeText' },
@@ -50,12 +50,12 @@ function harness(platform = 'ios', initial = [], role = 'aparatchi', inline = fa
     'react-native': { ActivityIndicator: 'Spinner', FlatList: 'FlatList', Platform: { OS: platform }, PlatformColor: value => value, Pressable: 'Pressable', StyleSheet: { create: value => value }, Text: 'Text', View: 'View' },
     '../authorizedFetch': { authorizedFetch: async (...args) => { state.transportCalls.push(args); return new Response('{"records":[]}', { status: 200 }); } },
     './useWorkerWipSheet': inlinePresenter ?? { useWorkerWipSheet: () => ({ sheet, dialogs: null }) }, './WorkerOrderControls': { WorkerOrderButton: 'Button' },
-    './useWorkerColors': { useWorkerColors: () => ({}) }, './workerSheetContext': { WorkerSheetCloseContext: {} },
+    './useWorkerColors': { useWorkerColors: () => ({}) }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
     './useWorkerWipHistoryPalette': { useWorkerWipHistoryPalette: () => ({ summary: 'summary', summaryText: 'on-summary', summaryChip: 'summary-chip',
       card: 'card', cardText: 'card-text', cardMuted: 'card-muted', number: 'number', numberText: 'number-text', onPrimary: 'on-primary',
       status: { waiting: { backgroundColor: 'waiting', color: 'on-waiting' }, inUse: { backgroundColor: 'in-use', color: 'on-in-use' }, processed: { backgroundColor: 'processed', color: 'on-processed' } } }) },
     './WorkerAlert': { WorkerAlert: 'Alert' }, './WorkerFormDialog': { WorkerFormDialog: 'Search' }, './WorkerFormField': { WorkerFormField: 'Field' }, './WorkerIconButton': { WorkerIconButton: 'IconButton' },
-    './WorkerOrderSheet': {}, '../workerWip': { ...wip, loadWorkerWipBatches: async (...args) => { state.producedCalls.push(args); state.reads++; if (state.error) throw state.error; return state.rows; } },
+    '../shared/sheets/ContentSheet': {}, '../workerWip': { ...wip, loadWorkerWipBatches: async (...args) => { state.producedCalls.push(args); state.reads++; if (state.error) throw state.error; return state.rows; } },
     './WorkerWipBatchDetails': { WorkerWipBatchDetails: 'Details' }, './WorkerOrderDetails': {}, './useWorkerOrderText': { useWorkerOrderText: () => ({ p, t: key => key }) },
     './useWorkerWipReactivation': { useWorkerWipReactivation: options => ({ isBusy: () => false, open: item => {
       state.actions.push(item); if (state.longPressDetails) options.showDetails(item);

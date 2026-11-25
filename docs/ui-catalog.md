@@ -34,6 +34,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | --- | --- | --- | --- | --- |
 | `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
 | `ToolbarSheet` | Ichidagi ro‘yxat surilganda sarlavha va ✓ yopish tugmasini tepada saqlaydigan katta bottom sheet. | [src/shared/sheets/ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) | iOS | Tayyor |
+| `ContentSheet` | Tafsilotlar, tanlovlar va amallar uchun bottom sheet. Balandligi sozlanadi, sarlavha va tugmalarni ichki mazmun bilan berish mumkin. | `src/shared/sheets/ContentSheet` | iOS, Android | Tayyor |
 | `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
 | `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
 | `StandardButton` | Matnli standart amal tugmasi. Asosiy va ikkilamchi amal uchun ishlatiladi. | [src/shared/buttons](../src/shared/buttons/index.ts) | iOS, Android | Tayyor |
@@ -56,6 +57,33 @@ import { ToolbarSheet } from '../shared/sheets/ToolbarSheet';
 ```
 
 Profilda `Root` sozlamani ochadigan qator bilan birga turadi. `Content` ichkarida yaratiladi, shu sababli sheet yopilishi tugaganda PIN tahriri holati ham tozalanadi. [Profil qatori](../src/components/ProfileView.ios.tsx), [Sozlamalar mazmuni](../src/components/ProfileSettings.ios.tsx)
+
+### ContentSheet
+
+`ContentSheet`ni platforma suffiksisiz import qiling. Oyna ochilganda uni render qiling, ichki mazmunni `children`ga bering va `onClose`da ochilish holatini tozalang. Ichki X tugmasi `ContentSheetCloseContext`ni chaqiradi. iOS’da bu yopilish animatsiyasini boshlaydi va animatsiya tugagach `onClose` bajariladi.
+
+```tsx
+import { useContext } from 'react';
+import { StandardX } from '../shared/buttons';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
+
+function SheetCloseButton() {
+  const requestClose = useContext(ContentSheetCloseContext);
+  return <StandardX onPress={() => requestClose?.()} />;
+}
+
+{open && (
+  <ContentSheet onClose={() => setOpen(false)} dismissible>
+    <SheetCloseButton />
+    {content}
+  </ContentSheet>
+)}
+```
+
+`dismissible` pastga tortib yopishni yoqadi. `compact` kichikroq balandlik va ichki scroll beradi, `fitContent` oynani mazmuniga moslaydi. Maxsus balandlik kerak bo‘lsa, `heightFraction`ni uzating. [Props](../src/shared/sheets/contentSheetTypes.ts)
+
+Worker buyurtma tafsilotlarini standart balandlikda, uzoq bosish menyusini esa mazmuniga mos balandlikda ochadi. Admin apparat tanlashda `heightFraction={0.78}`dan foydalanadi. [Worker](../src/WorkerScreen.tsx), [Admin Android](../src/admin/FactoryLocationPickerSheet.android.tsx)
 
 ### Tugmalar
 
@@ -105,6 +133,7 @@ Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelec
 | Suhbatlar ro‘yxati, foydalanuvchi qidiruvi va xabar yuborish | [useChatConversations](../src/shared/chat/useChatConversations.ts), [useChatDirectory](../src/shared/chat/useChatDirectory.ts), [useChatThread](../src/useChatThread.ts) |
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
 | iOS sheet balandligi, scroll paytidagi sarlavha va ✓ tugmasi | [ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) |
+| `ContentSheet` balandligi, scroll va yopilish tartibi | [iOS](../src/shared/sheets/ContentSheet.ios.tsx), [Android](../src/shared/sheets/ContentSheet.android.tsx) |
 | Matnli standart tugma o‘lchami va ko‘rinishi | [StandardButton iOS](../src/shared/buttons/StandardButton.ios.tsx), [StandardButton Android](../src/shared/buttons/StandardButton.android.tsx), [Android tugma ko‘rinishi](../src/shared/buttons/SheetButton.tsx), [Android forma tugmasi](../src/shared/buttons/SubmitButton.android.tsx) |
 | Yopish X tugmasining ko‘rinishi | [StandardX iOS](../src/shared/buttons/StandardX.ios.tsx), [StandardX Android](../src/shared/buttons/StandardX.android.tsx), [Android bosish maydoni](../src/shared/buttons/StandardXPressable.tsx) |
 | Suzuvchi `+` tugmasi va amallar menyusi | [Fab iOS](../src/shared/buttons/Fab.ios.tsx), [Fab Android](../src/shared/buttons/Fab.android.tsx), [Android Material menyusi](../src/shared/navigation/RoleFab.android.tsx) |

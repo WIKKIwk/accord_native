@@ -259,8 +259,8 @@ test('actual asset and empty transfer sheets preserve source field order, omit d
   const mocks = { react, 'react/jsx-runtime': { jsx: viewJsx, jsxs: viewJsx, Fragment: 'Fragment' },
     'expo-image': { Image: 'Image' }, 'qrcode-generator': {}, 'react-native': { Text: 'Text', View: 'View' },
     '../preparation/preparationInventoryReprint': {}, '../preparation/preparationReprint': {}, '../shared/inventoryMovementModel': model,
-    './WorkerOrderSheet': { WorkerOrderSheet: 'WorkerOrderSheet' }, './WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
-    './workerSheetContext': { WorkerSheetCloseContext: {} }, './useWorkerColors': { useWorkerColors: () => ({ text: '#fff', muted: '#888' }) }, './useWorkerPrinterSelector': {},
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' }, './WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
+    '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} }, './useWorkerColors': { useWorkerColors: () => ({ text: '#fff', muted: '#888' }) }, './useWorkerPrinterSelector': {},
   };
   const { WorkerInventorySheet } = compileView('WorkerInventorySheet.tsx', mocks);
   const render = sheet => { const outer = WorkerInventorySheet({ session: {}, surface: { sheet, t, canRelocate: false, canTransfer: false } }); const content = outer.props.children; return content.type(content.props); };
@@ -291,8 +291,8 @@ test('actual inventory QR sheet orders preview, product, literal payload and sta
   const mocks = { react, 'react/jsx-runtime': { jsx: viewJsx, jsxs: viewJsx, Fragment: 'Fragment' },
     'expo-image': { Image: 'Image' }, 'qrcode-generator': qrFactory, 'react-native': { Text: 'Text', View: 'View' },
     '../preparation/preparationInventoryReprint': {}, '../preparation/preparationReprint': {}, '../shared/inventoryMovementModel': model,
-    './WorkerOrderSheet': { WorkerOrderSheet: 'WorkerOrderSheet' }, './WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
-    './workerSheetContext': { WorkerSheetCloseContext: {} }, './useWorkerColors': { useWorkerColors: () => ({ text: '#fff', muted: '#888' }) },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' }, './WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
+    '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} }, './useWorkerColors': { useWorkerColors: () => ({ text: '#fff', muted: '#888' }) },
     './useWorkerPrinterSelector': { useWorkerPrinterSelector: () => ({ dialogs: null }) },
   };
   const { WorkerInventorySheet } = compileView('WorkerInventorySheet.tsx', mocks);

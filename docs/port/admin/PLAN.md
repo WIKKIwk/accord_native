@@ -22,7 +22,7 @@ A partial entry has a route, implementation, or tag to check against V2. Missing
 | Items ListView and selected group card | OrdersList keyed item rows within the existing grouped header/rows/footer; use original DP and theme tokens |
 | Pull-to-refresh and scroll paging | OrdersList onRefresh and remaining scroll distance; controller owns request and lifecycle checks |
 | Expandable filter, loaders, error and empty copy | Inline FilterChip, existing V2-matched progress states, and existing locale keys |
-| FAB, create/move forms, and picker result | Existing AdminCreateMenu/RoleFab, native form body with the source field geometry, and WorkerOrderSheet/PickerSheetContent |
+| FAB, create/move forms, and picker result | Existing AdminCreateMenu/RoleFab, native form body with the source field geometry, and ContentSheet/PickerSheetContent |
 | Text and surfaces | AdminText and device Material colors |
 
 - [x] Tree selection changes to Items once and loads offset zero; this also works after an external tab change.
@@ -170,7 +170,7 @@ Users and item catalog checkpoint. 258 focused tests, configured Android and iOS
 
 | V2 widget or behavior | V4 implementation |
 | --- | --- |
-| Factory apparatus selection, search, headings and confirm | PickerSheetContent with its OrdersList, passive group headings, original multi-selection and a WorkerSheetButton; keep the WorkerOrderSheet result owner |
+| Factory apparatus selection, search, headings and confirm | PickerSheetContent with its OrdersList, passive group headings, original multi-selection and a WorkerSheetButton; keep the ContentSheet result owner |
 | Warehouse roll ListView.separated and segmented rows | OrdersList and WorkerQueueCard, preserving original spacing, roll identity and nested details |
 | Warehouse create and settings assignee sheets | A single Android adapter for PickerSheetContent and the original native completion contract |
 

@@ -1,11 +1,11 @@
 import { useContext, useRef } from 'react';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet.ios';
-import { WorkerSheetCloseContext } from '../components/workerSheetContext';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { FactoryApparatusPicker } from './FactoryApparatusPicker.ios';
 import type { FactoryApparatusPickerProps } from './factoryApparatusPickerTypes';
 
 function Content(props: FactoryApparatusPickerProps) {
-  const close = useContext(WorkerSheetCloseContext);
+  const close = useContext(ContentSheetCloseContext);
   return <FactoryApparatusPicker {...props} onConfirm={value => { props.onConfirm(value); close?.(); }} onCancel={() => { props.onCancel(); close?.(); }} />;
 }
 export function FactoryLocationPickerSheet(props: FactoryApparatusPickerProps) {
@@ -15,7 +15,7 @@ export function FactoryLocationPickerSheet(props: FactoryApparatusPickerProps) {
     if (finished.current) return; finished.current = true;
     if (result.current) props.onConfirm(result.current); else props.onCancel();
   };
-  return <WorkerOrderSheet dismissible heightFraction={0.78} onClose={finish}>
+  return <ContentSheet dismissible heightFraction={0.78} onClose={finish}>
     <Content {...props} onConfirm={value => choose(value)} onCancel={() => choose(null)} />
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }

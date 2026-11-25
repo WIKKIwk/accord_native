@@ -4,7 +4,7 @@ import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
 import { useWorkerColors } from '../components/useWorkerColors';
 import { localizedGetter } from '../shared/localization';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { QolipSetNameDialog } from './QolipSetNameDialog';
 import { qolipVisibleColor } from './qolipColorPresentation';
 import { useQolipSetsScreen } from './useQolipSetsScreen';
@@ -41,10 +41,10 @@ export function QolipSetsScreen() {
             <WorkerSheetButton label={h.m('add')} disabled={h.saving} onPress={() => void h.add(entry)} variant="filled" height={54} />
           </View>}</View>
         </WorkerQueueCard>} />}
-    {h.role.dock}{h.actionsEntry && <WorkerOrderSheet dismissible compact fitContent onClose={() => h.setActionsEntry(null)}><View style={{ padding: 16, gap: 12 }}>
+    {h.role.dock}{h.actionsEntry && <ContentSheet dismissible compact fitContent onClose={() => h.setActionsEntry(null)}><View style={{ padding: 16, gap: 12 }}>
       <Text style={{ color: c.text, fontSize: 22, fontWeight: '700' }}>{h.actionsEntry.display_name}</Text>{!!h.actionsEntry.name && <Text style={{ color: c.muted }}>{h.actionsEntry.set.id}</Text>}
       <WorkerSheetButton label={h.m('rename')} onPress={h.openRename} />
-    </View></WorkerOrderSheet>}{h.rename && <QolipSetNameDialog session={h.role.session} entry={h.rename} close={h.closeRename} saved={h.renamed} isCurrent={h.role.isCurrent} />}
+    </View></ContentSheet>}{h.rename && <QolipSetNameDialog session={h.role.session} entry={h.rename} close={h.closeRename} saved={h.renamed} isCurrent={h.role.isCurrent} />}
     {h.editor.content}
   </View>;
 }

@@ -10,7 +10,7 @@ import { adminText } from '../shared/localization';
 import { reprintWorkerAssignedMaterial } from '../workerAssignedMaterialReprint';
 import type { MaterialRow } from '../workerMaterialPresentation';
 import { WorkerOrderButton } from './WorkerOrderControls';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { useWorkerColors } from './useWorkerColors';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { useWorkerPrinterSelector } from './useWorkerPrinterSelector';
@@ -20,7 +20,7 @@ export function WorkerAssignedMaterialQr({ session, row, onClose, isCurrent, all
   session: Session; row: MaterialRow; onClose: () => void; isCurrent?: () => boolean; allowReprint?: boolean;
   title?: string; detailRows?: [string, string][];
 }) {
-  const { t, locale } = useWorkerOrderText(), colors = useWorkerColors(), close = useContext(WorkerSheetCloseContext) ?? onClose;
+  const { t, locale } = useWorkerOrderText(), colors = useWorkerColors(), close = useContext(ContentSheetCloseContext) ?? onClose;
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), printing = useRef(false), mounted = useRef(true);
   const [noticeId, setNoticeId] = useState<number | null>(null);
   const dismissNotice = useCallback(() => setNoticeId(null), []);

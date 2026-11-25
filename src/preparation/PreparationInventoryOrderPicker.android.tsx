@@ -2,7 +2,7 @@ import { type ModalBottomSheetRef } from '@expo/ui/jetpack-compose';
 import { useEffect, useRef } from 'react';
 import { Keyboard, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet.android';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { PickerSheetContent } from '../shared/orders/PickerSheetContent';
 import { preparationOrderCandidateLabel, type PreparationOrderCandidate } from './preparationOrderCandidateSearch';
 import { usePreparationInventoryOrderPicker } from './usePreparationInventoryOrderPicker';
@@ -25,7 +25,7 @@ export function PreparationInventoryOrderPicker({ candidates, onClose, onSelect 
     })();
   };
   const dismissed = () => { if (mounted.current && !closing.current) { closing.current = true; Keyboard.dismiss(); onClose(); } };
-  return <WorkerOrderSheet sheetRef={sheetRef} onClose={dismissed} dismissible fitContent>
+  return <ContentSheet sheetRef={sheetRef} onClose={dismissed} dismissible fitContent>
     <View style={{ height: Math.round((height - insets.top - insets.bottom) * 0.66) }}>
       <PickerSheetContent title={t('Order tanlang')} hint={t('Buyurtma qidiring')} closeLabel={t('Yopish')}
         emptyLabel={t('Bu ro‘yxatda hozircha yozuv yo‘q.')} onClose={() => dismiss()} onSearch={picker.setInput}
@@ -33,5 +33,5 @@ export function PreparationInventoryOrderPicker({ candidates, onClose, onSelect 
           subtitle: item.order.map.id.trim(), select: () => dismiss(item) }))}
         hasMore={picker.hasMore} onLoadMore={picker.loadMore} />
     </View>
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }

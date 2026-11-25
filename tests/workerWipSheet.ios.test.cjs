@@ -10,7 +10,7 @@ function harness() {
   const file = path.resolve(__dirname, '../src/components/useWorkerWipSheet.ios.tsx');
   const mod = new Module(file, module);
   const mocks = { react: runner.react, 'react/jsx-runtime': { jsx, jsxs: jsx },
-    './WorkerOrderSheet': { WorkerOrderSheet: 'Sheet' }, './workerSheetContext': { WorkerSheetCloseContext: {} } };
+    '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} } };
   mod.require = name => { assert(Object.hasOwn(mocks, name), `unexpected dependency or root-route navigation: ${name}`); return mocks[name]; };
   mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, file);
   const render = () => {

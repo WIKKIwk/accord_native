@@ -43,7 +43,7 @@ function setup() {
       dispatch: action => { assert.equal(action.target, 'root'); remove(stack.findIndex(sheetId => routeKey(sheetId) === action.source)); } };
     const Route = load('app/sheet/[id].tsx', { 'expo-router': { useLocalSearchParams: () => ({ id }), useRoute: () => ({ key: routeKey(id) }), useNavigation: () => navigation },
       react: { useCallback: callback => callback, useEffect: effect => unmount.set(id, effect()), useSyncExternalStore: (_subscribe, snapshot) => snapshot() },
-      '../../components/WorkerSecurity': { SecurityContext: { Provider: 'Security' } }, '../../components/WorkerOrderSheet': { WorkerOrderSheet: 'NativeSheet' },
+      '../../components/WorkerSecurity': { SecurityContext: { Provider: 'Security' } }, '../../shared/sheets/ContentSheet': { ContentSheet: 'NativeSheet' },
       '../../nativeSheet': native, '../../admin/adminClosedSheetTarget': load('admin/adminClosedSheetTarget.ts') }).default;
     assert.equal(Route().props.children.type, 'NativeSheet');
     return id;

@@ -5,14 +5,14 @@ import { SymbolView } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 import { BaseHost } from './BaseHost';
 import { WorkerAlert } from './WorkerAlert';
-import { WorkerOrderSheet } from './WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { useWorkerScannedWips, type WorkerScannedWipsProps } from './useWorkerScannedWips';
 
 // @v2 _ScannedWipHistorySheet
 export function WorkerScannedWipHistory(props: WorkerScannedWipsProps) {
   const { state, controller, rows, alert, p, t, presentation } = useWorkerScannedWips(props);
   const colors = useMaterialColors();
-  return <WorkerOrderSheet onClose={props.onClose} dismissible={!state.writing} preventDismiss={state.writing}
+  return <ContentSheet onClose={props.onClose} dismissible={!state.writing} preventDismiss={state.writing}
     compact={presentation.fitContent} fitContent={presentation.fitContent} measureContent={presentation.fitContent} heightFraction={0.76}>
     <View testID="scanned-wip-history-content" style={[styles.content, !presentation.fitContent && styles.expanded]}>
       <BaseHost matchContents={{ vertical: true }} style={styles.host}>
@@ -66,7 +66,7 @@ export function WorkerScannedWipHistory(props: WorkerScannedWipsProps) {
       </BaseHost>}
     </View>
     <View><WorkerAlert alert={alert} onDismiss={controller.cancelReturn} /></View>
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }
 const styles = StyleSheet.create({
   host: { width: '100%' }, content: { gap: 12, paddingBottom: 16 }, expanded: { flex: 1 }, inset: { paddingHorizontal: 20 },

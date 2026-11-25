@@ -40,7 +40,7 @@ import { WorkerOrderListItem } from './components/WorkerOrderListItem';
 import { useWorkerColors } from './components/useWorkerColors';
 import { WorkerSearchQueueList } from './components/WorkerSearchQueueList';
 import { workerQueueLimitFilter } from './components/workerQueueFilterProps';
-import { WorkerOrderSheet } from './components/WorkerOrderSheet';
+import { ContentSheet } from './shared/sheets/ContentSheet';
 import { WorkerOrderDetails, WorkerOrderFreezeDetails } from './components/WorkerOrderDetails';
 import { WorkerWipHistory, WorkerWipHistorySheet, type WorkerWipHistorySheetHandle } from './components/WorkerWipHistory';
 import { WorkerLongPressActions, type WorkerActionChoice } from './components/WorkerLongPressActions';
@@ -611,18 +611,18 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
         <WorkerBottomBar active={section} onSelect={selectDestination} onScan={openScanner} />
       </View>}
       {section !== 'daily' && section !== 'instructions' && section !== 'paddons' && section !== 'inventory' ? (renderPrimaryAction ? renderPrimaryAction(openScanner) : <WorkerFab onSelect={selectDestination} onScan={openScanner} showPaddons={showPaddons} bottomOffset={nativeNavigation ? 88 : navBarHeight + insets.bottom + 16} />) : null}
-      {activeOrder ? <WorkerOrderSheet key={activeOrder.presentationId} onClose={activeOrder.onClose!} onDismissStart={activeOrder.onDismissStart}>
+      {activeOrder ? <ContentSheet key={activeOrder.presentationId} onClose={activeOrder.onClose!} onDismissStart={activeOrder.onDismissStart}>
         {renderOrderRoute(activeOrder, activeOrder.onClose!, queue)}
-      </WorkerOrderSheet> : null}
+      </ContentSheet> : null}
       {Platform.OS !== 'android' && <WorkerWipHistorySheet key={`history:${readScope}`} ref={historySheet} session={session} presentationId={historyPresentation ?? undefined} onDismiss={() => {
         const id = historyPresentation;
         if (id === null || !sheetPresentation.current.dismiss(id)) return;
         setHistoryPresentation(null);
         setNativeOverlayOpen(false); preflightCheck.current++;
       }} />}
-      {actionOrder ? <WorkerOrderSheet key={actionOrder.presentationId} dismissible compact fitContent measureContent heightFraction={0.86} onClose={() => closeOrderActions(actionOrder.presentationId)}>
+      {actionOrder ? <ContentSheet key={actionOrder.presentationId} dismissible compact fitContent measureContent heightFraction={0.86} onClose={() => closeOrderActions(actionOrder.presentationId)}>
         <WorkerLongPressActions session={session} apparatusId={actionOrder.apparatusId} operation={queue?.machines.find(machine => machine.id === actionOrder.apparatusId)?.operation ?? ''} order={actionOrder.order} prepared={actionOrder.prepared} onChoose={actionOrder.onChoose} />
-      </WorkerOrderSheet> : null}
+      </ContentSheet> : null}
       <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
       <WorkerCutSheets notice={orderNotice} />
       {/* Keep the scanner alongside the mounted queue; opening it must not replace this page. */}

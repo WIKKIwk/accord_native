@@ -223,7 +223,7 @@ for (const platform of ['android', 'ios']) test(`${platform} picker resolves the
     controller: { finishPicker: (...args) => finished.push(args) } };
   const refs = [], react = { useRef: value => { const ref = { current: value }; refs.push(ref); return ref; }, useContext: () => () => closed.push(true) };
   const Sheet = load(`admin/ItemGroupsPickerSheet.${platform}.tsx`, { react,
-    [`../components/WorkerOrderSheet.${platform}`]: { WorkerOrderSheet: 'Sheet' }, '../components/workerSheetContext': { WorkerSheetCloseContext: {} },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
     [`../shared/orders/PickerSheetContent.${platform}`]: { PickerSheetContent: 'Content' } }).ItemGroupsPickerSheet;
   const tree = Sheet({ model });
   if (platform === 'android') refs[0].current = { hide: () => { closed.push(true); return hide.promise; } };

@@ -6,21 +6,21 @@ import type { Session } from '../auth';
 import { reprintPreparationInventoryAsset } from '../preparation/preparationInventoryReprint';
 import { PreparationReprintCancelled } from '../preparation/preparationReprint';
 import { movementBarcode, movementQuantity, movementStatus, movementTimestamp, type MovementAsset } from '../shared/inventoryMovementModel';
-import { WorkerOrderSheet } from './WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { WorkerSheetButton } from './WorkerSheetButton';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { useWorkerColors } from './useWorkerColors';
 import { useWorkerPrinterSelector } from './useWorkerPrinterSelector';
 import type { WorkerInventorySurface } from './useWorkerInventorySurface';
 
 export function WorkerInventorySheet({ session, surface, showFooter = true }: { session: Session; surface: WorkerInventorySurface; showFooter?: boolean }) {
   const sheet = surface.sheet;
-  return sheet ? <WorkerOrderSheet key={sheet.id} dismissible compact onClose={() => surface.dismiss(sheet.id)}>
+  return sheet ? <ContentSheet key={sheet.id} dismissible compact onClose={() => surface.dismiss(sheet.id)}>
     <SheetContent session={session} surface={surface} showFooter={showFooter} />
-  </WorkerOrderSheet> : null;
+  </ContentSheet> : null;
 }
 function SheetContent({ session, surface, showFooter }: { session: Session; surface: WorkerInventorySurface; showFooter: boolean }) {
-  const { sheet, t } = surface, close = useContext(WorkerSheetCloseContext), colors = useWorkerColors();
+  const { sheet, t } = surface, close = useContext(ContentSheetCloseContext), colors = useWorkerColors();
   const [printing, setPrinting] = useState(false);
   if (!sheet) return null;
   const after = (action: () => void) => { surface.afterClose(sheet.id, action); close?.(); };

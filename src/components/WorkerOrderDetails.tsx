@@ -13,7 +13,7 @@ import { useWorkerColors } from './useWorkerColors';
 import { WorkerOrderHeader, WorkerOrderImage } from './WorkerOrderHeader';
 import { WorkerIconButton } from './WorkerIconButton';
 import { WorkerOrderOverview } from './WorkerOrderOverview';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { adminText } from '../shared/localization';
 
@@ -22,7 +22,7 @@ type DetailResult = { key: string; detail: WorkerOrderDetail | null; error: stri
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 export function WorkerOrderDetails({ session, apparatusId, order, queueCursor, queueWindow = '', onClose }: Props) {
   const colors = useWorkerColors();
-  const close = useContext(WorkerSheetCloseContext) ?? onClose;
+  const close = useContext(ContentSheetCloseContext) ?? onClose;
   const [result, setResult] = useState<DetailResult | null>(null);
   const [imageOpen, setImageOpen] = useState(false);
   const epoch = queueCursor?.epoch, rev = queueCursor?.rev;
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
 export function WorkerOrderFreezeDetails({ order, apparatusName, onClose }: { order: CompletedOrder; apparatusName: string; onClose: () => void }) {
   const colors = useWorkerColors();
   const { locale, t } = useWorkerOrderText();
-  const close = useContext(WorkerSheetCloseContext) ?? onClose;
+  const close = useContext(ContentSheetCloseContext) ?? onClose;
   const code = order.code || order.title || order.id;
   const identity = [code, order.title && order.title !== code ? order.title : '', apparatusName].filter(Boolean).join(' • ');
   return <View style={styles.card}>

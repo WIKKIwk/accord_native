@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } fr
 import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
 import { WorkerOrderThumbnail } from '../components/WorkerOrderThumbnail';
 import { WorkerOrderImage } from '../components/WorkerOrderHeader';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
 import { useWorkerColors } from '../components/useWorkerColors';
 import { QolipCatalogActionMenu } from './QolipCatalogActionMenu';
@@ -79,8 +79,8 @@ export function QolipProductsScreen() {
       { id: 'choose', label: h.m('choose'), onPress: () => { void h.chooseSet(h.addProduct!); } },
       { id: 'new', label: h.m('new_set'), onPress: () => { const product = h.addProduct!; h.setAddProduct(null); void h.spec(product); } },
     ]} />}
-    {h.qrProduct && <WorkerOrderSheet onClose={() => h.setQrProduct(null)} dismissible compact><QolipCatalogCodeDetails product={h.qrProduct} copy={code => { void h.copy(code); }} close={() => h.setQrProduct(null)} cancelAsError /></WorkerOrderSheet>}
-    {h.imageId && <WorkerOrderSheet onClose={() => h.setImageId(null)} dismissible><WorkerOrderImage session={role.session} orderId={h.imageId} imageId="" onClose={() => h.setImageId(null)} /></WorkerOrderSheet>}
+    {h.qrProduct && <ContentSheet onClose={() => h.setQrProduct(null)} dismissible compact><QolipCatalogCodeDetails product={h.qrProduct} copy={code => { void h.copy(code); }} close={() => h.setQrProduct(null)} cancelAsError /></ContentSheet>}
+    {h.imageId && <ContentSheet onClose={() => h.setImageId(null)} dismissible><WorkerOrderImage session={role.session} orderId={h.imageId} imageId="" onClose={() => h.setImageId(null)} /></ContentSheet>}
     {h.editor.content}
   </View>;
 }

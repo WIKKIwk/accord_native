@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams, useNavigation, useRoute } from 'expo-router';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { SecurityContext } from '../../components/WorkerSecurity';
-import { WorkerOrderSheet } from '../../components/WorkerOrderSheet';
+import { ContentSheet } from '../../shared/sheets/ContentSheet';
 import { closeNativeSheet, getNativeSheet, mountNativeSheet, subscribeNativeSheet } from '../../nativeSheet';
 import { requestAdminClosedSheetTargetedPop } from '../../admin/adminClosedSheetTarget';
 
@@ -21,8 +21,8 @@ export default function NativeSheetRoute() {
 
   if (!sheet) return <Redirect href="/" />;
   return <SecurityContext.Provider value={sheet.security}>
-    <WorkerOrderSheet onClose={close} compact={sheet.options.compact} fitContent={sheet.options.fitContent} dismissible={sheet.options.dismissible} heightFraction={sheet.options.heightFraction}>
+    <ContentSheet onClose={close} compact={sheet.options.compact} fitContent={sheet.options.fitContent} dismissible={sheet.options.dismissible} heightFraction={sheet.options.heightFraction}>
       {sheet.content}
-    </WorkerOrderSheet>
+    </ContentSheet>
   </SecurityContext.Provider>;
 }

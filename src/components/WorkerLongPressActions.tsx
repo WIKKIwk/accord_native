@@ -8,7 +8,7 @@ import { runWorkerWipReactivation, workerReactivationDenialKey } from '../worker
 import type { QueueCursor } from '../workerOrderLogic';
 import type { QueueOrder } from '../workerApi';
 import { useWorkerColors } from './useWorkerColors';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { WorkerAlert } from './WorkerAlert';
 import type { WorkerAlertData } from './workerDialogTypes';
 import { WorkerIconButton } from './WorkerIconButton';
@@ -42,7 +42,7 @@ export function WorkerLongPressActions({ session, apparatusId, operation, order,
   const bodyStyle = [styles.body, Platform.OS === 'ios' && iosStyles.body, { color: colors.muted }];
   const actionHeight = Platform.OS === 'android' ? 56 : undefined;
   const { p } = useWorkerOrderText();
-  const close = useContext(WorkerSheetCloseContext);
+  const close = useContext(ContentSheetCloseContext);
   const menu = prepared.kind === 'menu' ? prepared.menu : null;
   const reactivation = prepared.kind === 'reactivation' ? prepared.reactivation : null;
   const [alert, setAlert] = useState<WorkerAlertData | null>(null);

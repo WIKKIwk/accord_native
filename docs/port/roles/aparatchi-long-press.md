@@ -35,6 +35,6 @@ V2 baseline: `f11910bb2c8c7081ce26770e69811b03fd0739ed`.
 - A failed opening produces the source short error notice (`MobileApiException.message` or `worker.error.sync`),
   without mounting a loading/error sheet. Failed handoff lookup uses `worker.error.machine_roll` and the source
   ordinary report menu. The next explicit gesture can try again.
-- Existing swipe, outside-tap and close-button dismissal remains owned by `WorkerOrderSheet` / `useNativeSheet`.
+- Existing swipe, outside-tap and close-button dismissal remains owned by `ContentSheet` / `useNativeSheet`.
 
 No new user-visible text or localization exceptions are required.

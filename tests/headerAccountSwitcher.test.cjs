@@ -338,17 +338,17 @@ test('iOS short tap, canceled hold, movement away and unmount cannot open the ch
 function sheetHarness(props = {}) {
   const react = hooks(), closed = [];
   const ScrollView = Object.assign(() => null, { Context: { Provider: 'ScrollTree' } });
-  const { WorkerOrderSheet } = load('components/WorkerOrderSheet.ios.tsx', {
+  const { ContentSheet } = load('shared/sheets/ContentSheet.ios.tsx', {
     '@expo/ui/swift-ui': { BottomSheet: 'BottomSheet', Group: 'Group', Host: 'Host', RNHostView: 'RNHostView' },
     '@expo/ui/swift-ui/modifiers': modifiers,
     react: { ...react.api, useCallback: fn => fn },
     'react-native': { ScrollView, View: 'View', PlatformColor: name => name,
       VirtualizedList: { contextType: { Provider: 'ListTree' } }, useWindowDimensions: () => ({ height: 800, width: 390 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 40, bottom: 20 }) },
-    './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'SheetClose' } },
-    './useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', direction: 'leftToRight', colors: { primary: '#aabbcc' } }) },
+    './contentSheetContext': { ContentSheetCloseContext: { Provider: 'SheetClose' } },
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', direction: 'leftToRight', colors: { primary: '#aabbcc' } }) },
   });
-  return { ScrollView, closed, render: () => react.render(() => WorkerOrderSheet({ children: 'content', onClose: () => closed.push('closed'), ...props })) };
+  return { ScrollView, closed, render: () => react.render(() => ContentSheet({ children: 'content', onClose: () => closed.push('closed'), ...props })) };
 }
 const sheetNode = (tree, type) => nodes(tree, node => node.type === type)[0];
 const sheetModifier = (tree, name) => sheetNode(tree, 'Group').props.modifiers.find(modifier => modifier.name === name);

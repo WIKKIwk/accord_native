@@ -1,4 +1,4 @@
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
 import { PreparationText, usePreparationText } from '../preparation/PreparationUI.android';
 import { DeviceSheet } from '../shared/printing/DeviceSheet';
@@ -13,8 +13,8 @@ function Action({ label, detail, onPress, disabled }: { label: string; detail?: 
 }
 export function RawSplitPickerOverlay({ request, owner }: { request: Request; owner: RawSplitPickerCoordinator }) {
   const close = useRawSplitPickerOverlay(request, owner);
-  return <WorkerOrderSheet onClose={close} dismissible fitContent>
+  return <ContentSheet onClose={close} dismissible fitContent>
     <DeviceSheet operator={request.adapter} close={close} useText={usePreparationText}
       Label={PreparationText} Action={Action} safe />
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }

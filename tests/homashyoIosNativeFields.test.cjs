@@ -30,14 +30,14 @@ test('iOS printer picker reuses the dismissible native sheet and all existing tr
   let closed = 0;
   const close = () => { closed++; };
   const mocks = { 'react/jsx-runtime': jsx,
-    '../components/WorkerOrderSheet': { WorkerOrderSheet: 'WorkerOrderSheet' },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' },
     '../shared/printing/DeviceSheet': { DeviceSheet: 'DeviceSheet' },
     '../preparation/PreparationUI': { usePreparationText: () => value => value },
     './useRawSplitPickerOverlay': { useRawSplitPickerOverlay: () => close } };
   mod.filename = filename; mod.paths = module.paths; mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, filename);
   const adapter = {}, tree = mod.exports.RawSplitPickerOverlay({ request: { adapter }, owner: {} });
-  assert.equal(tree.type, 'WorkerOrderSheet'); assert.equal(tree.props.dismissible, true);
+  assert.equal(tree.type, 'ContentSheet'); assert.equal(tree.props.dismissible, true);
   const picker = find(tree, node => node.type === 'DeviceSheet')[0];
   assert.equal(picker.props.operator, adapter); assert.equal(picker.props.safe, true); assert.equal(picker.props.printerOnly, undefined);
   tree.props.onClose(); picker.props.close(); assert.equal(closed, 2);

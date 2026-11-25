@@ -7,7 +7,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text as NativeText, View, useW
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
-import { WorkerOrderSheet } from '../components/WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
 import { OrdersList } from '../shared/orders/OrdersList';
 import { usePreparationContext } from './PreparationContext.android';
@@ -50,7 +50,7 @@ function VariantRow({ title, subtitle, disabled = false, first, last, onPress, o
 
 function ReusePicker({ controller, close, choose }: { controller: PreparationVariantsState; close: () => void; choose: (id: string) => void }) {
   const picker = usePreparationReusePicker(controller), query = useNativeState(''), t = usePreparationText();
-  return <WorkerOrderSheet onClose={close} dismissible>
+  return <ContentSheet onClose={close} dismissible>
     <View style={{ flex: 1, paddingTop: 8, gap: 12 }}>
       <View style={{ paddingHorizontal: 16, gap: 12 }}>
       <PreparationText title>{t('Shnek formulasini tanlang')}</PreparationText>
@@ -69,7 +69,7 @@ function ReusePicker({ controller, close, choose }: { controller: PreparationVar
           {picker.error ? <View style={styles.context}><PreparationText>{picker.error}</PreparationText><PreparationButton label="Qayta urinish" onPress={picker.retry} /></View> : null}</>} />
       <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><PreparationButton label="Bekor qilish" onPress={close} /></View>
     </View>
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }
 
 // @v2 _VariantNameDialog

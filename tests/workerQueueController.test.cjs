@@ -321,7 +321,7 @@ for (const platform of ['ios', 'android']) test(`${platform} real WorkerScreen o
   assert.ok(detail, 'a row tap must open its detail even while the list scope is revalidating');
   assert.equal(detail.type, 'OrderScreen'); assert.equal(detail.props.queueCursor, null);
   assert.equal(detail.props.preview.id, 'work-1'); assert.equal(detail.props.preview.state, 'in_progress');
-  if (platform === 'ios') assert.equal(nodes(tree, 'WorkerOrderSheet').length, 1);
+  if (platform === 'ios') assert.equal(nodes(tree, 'ContentSheet').length, 1);
   assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null, 'the old Navbat yangilanmoqda global gate must not block detail navigation');
 });
 
@@ -395,7 +395,7 @@ for (const platform of ['ios', 'android']) test(`${platform} open order receives
   x.render(); await flush(); let tree = x.render();
   screenRows(tree)[0].props.onPress(); tree = x.render();
   const initial = platform === 'ios' ? nodes(tree, 'OrderScreen')[0] : x.opened.at(-1);
-  const presentation = nodes(tree, 'WorkerOrderSheet')[0];
+  const presentation = nodes(tree, 'ContentSheet')[0];
   const initialEpoch = initial.props.queueCursor.epoch;
   for (const [revision, epoch] of [[8, initialEpoch], [9, initialEpoch], [1, 'new-epoch']]) {
     const next = structuredClone(x.queueState.queue);
@@ -409,7 +409,7 @@ for (const platform of ['ios', 'android']) test(`${platform} open order receives
     assert.equal(detail.props.apparatus, next.machines[0]); assert.equal(detail.props.apparatusCatalog, next.catalog);
     assert.equal(detail.key, initial.key, 'live refresh must preserve the order component and unfinished form state');
     assert.equal(detail.props.onClose, initial.props.onClose);
-    if (platform === 'ios') assert.equal(nodes(tree, 'WorkerOrderSheet')[0].key, presentation.key);
+    if (platform === 'ios') assert.equal(nodes(tree, 'ContentSheet')[0].key, presentation.key);
   }
   x.queueState.synchronized = false; tree = x.render();
   const retired = platform === 'ios' ? nodes(tree, 'OrderScreen')[0] : x.updates.at(-1);
@@ -514,7 +514,7 @@ test('opening Android Paddons cancels a pending order action before covering the
   assert.equal(x.preparation.calls[0][6].aborted, true);
   read.resolve(x.preparation.result); await opening; tree = x.render();
   assert.deepEqual(x.presentations.map(page => page.value.type), ['WorkerPaddonPage']);
-  assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0); assert.equal(nodes(tree, 'FilteredList').length, 1);
+  assert.equal(nodes(tree, 'ContentSheet').length, 0); assert.equal(nodes(tree, 'FilteredList').length, 1);
 });
 
 test('iOS Paddon navigation pushes above the existing home queue without replacing it', async () => {
@@ -633,7 +633,7 @@ test('iOS retained unvalidated rows can open a scoped action menu, but a changed
   assert.throws(getCursor, /worker.error.sync/);
 });
 function onlySheet(tree) {
-  const sheets = nodes(tree, 'WorkerOrderSheet');
+  const sheets = nodes(tree, 'ContentSheet');
   assert.equal(sheets.length, 1, 'there must be exactly one order presentation');
   assert.ok(sheets[0].key != null, 'each native presentation needs its own React identity');
   return sheets[0];
@@ -646,9 +646,9 @@ for (const platform of ['ios', 'android']) {
     const rows = screenRows(x.render()), first = rows[0].props.onLongPress();
     rows[0].props.onLongPress(); rows[1].props.onLongPress(); rows[1].props.onPress();
     assert.equal(x.preparation.feedback, 3); assert.equal(x.preparation.calls.length, 1);
-    assert.equal(nodes(x.render(), 'WorkerOrderSheet').length, 0); assert.equal(x.opened.length, 0);
+    assert.equal(nodes(x.render(), 'ContentSheet').length, 0); assert.equal(x.opened.length, 0);
     read.resolve({ kind: 'none' }); await first;
-    assert.equal(nodes(x.render(), 'WorkerOrderSheet').length, 0); assert.equal(x.opened.length, 0);
+    assert.equal(nodes(x.render(), 'ContentSheet').length, 0); assert.equal(x.opened.length, 0);
     rows[0].props.onPress();
     assert.equal(platform === 'ios' ? nodes(x.render(), 'OrderScreen').length : x.opened.length, 1, 'a no-action result releases its presentation owner');
   });
@@ -675,7 +675,7 @@ for (const platform of ['ios', 'android']) {
     const x = workerScreenHarness(platform); x.render(); await flush();
     const row = screenRows(x.render())[0]; x.preparation.error = new TypeError('Network request failed');
     await row.props.onLongPress(); let tree = x.render();
-    assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0); assert.equal(x.opened.length, 0);
+    assert.equal(nodes(tree, 'ContentSheet').length, 0); assert.equal(x.opened.length, 0);
     assert.equal(nodes(tree, 'WorkerCutSheets')[0].props.notice, 'worker.error.sync');
     assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null);
     x.preparation.error = null; await screenRows(tree)[0].props.onLongPress(); tree = x.render();
@@ -690,7 +690,7 @@ for (const platform of ['ios', 'android']) {
     nodes(x.render(), 'FilteredList')[0].props.onSearchChange('new query'); x.render();
     assert.equal(x.preparation.calls[0][6].aborted, true);
     read.resolve(x.preparation.result); await opening;
-    let tree = x.render(); assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0); assert.equal(x.opened.length, 0);
+    let tree = x.render(); assert.equal(nodes(tree, 'ContentSheet').length, 0); assert.equal(x.opened.length, 0);
     assert.equal(nodes(tree, 'WorkerCutSheets')[0].props.notice, '');
     x.preparation.pending = null; await screenRows(tree)[0].props.onLongPress(); tree = x.render();
     assert.equal(platform === 'ios' ? nodes(tree, 'WorkerLongPressActions').length : x.opened.length, 1);
@@ -702,7 +702,7 @@ for (const platform of ['ios', 'android']) {
     const opening = screenRows(x.render())[0].props.onLongPress();
     x.preparation.blur(); assert.equal(x.preparation.calls[0][6].aborted, true);
     read.resolve(x.preparation.result); await opening;
-    assert.equal(nodes(x.render(), 'WorkerOrderSheet').length, 0); assert.equal(x.opened.length, 0);
+    assert.equal(nodes(x.render(), 'ContentSheet').length, 0); assert.equal(x.opened.length, 0);
   });
 
   test(`${platform} a pending order with prior astatka opens its report directly with no intermediate menu`, async () => {
@@ -760,7 +760,7 @@ test('iOS twenty mixed detail/menu cycles reject old callbacks without exhaustin
     tree = x.render(); assert.equal(onlySheet(tree).key, current.key);
     assert.equal(nodes(tree, 'OrderScreen').length + nodes(tree, 'WorkerLongPressActions').length, 1);
     current.props.onClose(); oldDismissals.push(current.props.onClose);
-    tree = x.render(); assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0);
+    tree = x.render(); assert.equal(nodes(tree, 'ContentSheet').length, 0);
   }
   rows[0].props.onPress(); tree = x.render();
   assert.ok(onlySheet(tree));
@@ -785,7 +785,7 @@ test('iOS menu selection hands off to detail only after native dismissal and ign
   row.props.onLongPress(); await flush(); tree = x.render(); const nextMenu = onlySheet(tree);
   actions.props.onChoose('complete');
   nextMenu.props.onClose(); tree = x.render();
-  assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0, 'a retired menu choice must not enqueue an action on the new menu');
+  assert.equal(nodes(tree, 'ContentSheet').length, 0, 'a retired menu choice must not enqueue an action on the new menu');
 });
 
 test('iOS completed history holds the shared owner through dismissal and cannot release a later sheet', async () => {
@@ -795,7 +795,7 @@ test('iOS completed history holds the shared owner through dismissal and cannot 
   completed.props.onPress(); row.props.onPress(); row.props.onLongPress();
   tree = x.render();
   assert.equal(x.historyOpened.length, 1);
-  assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0, 'detail and menu cannot overlap completed history');
+  assert.equal(nodes(tree, 'ContentSheet').length, 0, 'detail and menu cannot overlap completed history');
   const history = nodes(tree, 'WorkerWipHistorySheet')[0];
   completed.props.onPress(); assert.equal(x.historyOpened.length, 1);
   history.props.onDismiss(); row.props.onLongPress(); await flush(); tree = x.render(); const menu = onlySheet(tree);
@@ -819,7 +819,7 @@ test('iOS read-scope changes retire detail, menu and history generations without
 
     x.session.profile.ref = 'replacement-account';
     x.render(); await flush(); tree = x.render();
-    assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0, `${kind} must leave the new read scope`);
+    assert.equal(nodes(tree, 'ContentSheet').length, 0, `${kind} must leave the new read scope`);
     assert.notEqual(nodes(tree, 'WorkerWipHistorySheet')[0].key, originalHistoryKey, 'history selection must be remounted at an account boundary');
     const rows = screenRows(tree);
     rows[0].props.onLongPress(); await flush(); tree = x.render(); const replacement = onlySheet(tree);
@@ -829,7 +829,7 @@ test('iOS read-scope changes retire detail, menu and history generations without
     assert.equal(onlySheet(tree).key, replacement.key, `${kind} callbacks cannot unlock a new account's menu`);
     assert.equal(nodes(tree, 'OrderScreen').length, 0);
     replacement.props.onClose(); tree = x.render();
-    assert.equal(nodes(tree, 'WorkerOrderSheet').length, 0, 'retired choices cannot create a cross-account handoff');
+    assert.equal(nodes(tree, 'ContentSheet').length, 0, 'retired choices cannot create a cross-account handoff');
     rows[1].props.onPress(); tree = x.render();
     assert.equal(nodes(tree, 'OrderScreen')[0].props.orderId, rows[1].props.orderId);
   }

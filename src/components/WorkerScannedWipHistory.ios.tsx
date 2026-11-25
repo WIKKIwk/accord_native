@@ -5,20 +5,20 @@ import { useContext } from 'react';
 import { PlatformColor, StyleSheet, View } from 'react-native';
 import { BaseHost } from './BaseHost';
 import { WorkerAlert } from './WorkerAlert';
-import { WorkerOrderSheet } from './WorkerOrderSheet';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { useWorkerScannedWips, type WorkerScannedWipsProps } from './useWorkerScannedWips';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { WorkerHistoryButton } from './WorkerHistoryButton';
 
 function CloseHistory({ onClose, writing, label }: { onClose: () => void; writing: boolean; label: string }) {
-  const close = useContext(WorkerSheetCloseContext) ?? onClose;
+  const close = useContext(ContentSheetCloseContext) ?? onClose;
   return <WorkerHistoryButton icon="close" label={label} onPress={close} disabled={writing} testID="scanned-wip-history-close" />;
 }
 
 // @v2 _ScannedWipHistorySheet
 export function WorkerScannedWipHistory(props: WorkerScannedWipsProps) {
   const { state, controller, rows, alert, p, t, presentation } = useWorkerScannedWips(props);
-  return <WorkerOrderSheet onClose={props.onClose} dismissible={!state.writing} preventDismiss={state.writing}
+  return <ContentSheet onClose={props.onClose} dismissible={!state.writing} preventDismiss={state.writing}
     compact={presentation.fitContent} fitContent={presentation.fitContent} measureContent={presentation.fitContent} heightFraction={0.76}>
     <View testID="scanned-wip-history-content" style={[styles.content, !presentation.fitContent && styles.expanded]}>
       <View style={styles.inset}>
@@ -76,7 +76,7 @@ export function WorkerScannedWipHistory(props: WorkerScannedWipsProps) {
       </BaseHost>}
     </View>
     <View><WorkerAlert alert={alert} onDismiss={controller.cancelReturn} /></View>
-  </WorkerOrderSheet>;
+  </ContentSheet>;
 }
 const styles = StyleSheet.create({
   content: { gap: 12, paddingBottom: 16 }, expanded: { flex: 1 }, inset: { paddingHorizontal: 20 }, host: { width: '100%' },

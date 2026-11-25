@@ -119,7 +119,7 @@ test('Android printer picker reuses the native bottom sheet and shared device co
   const request = { adapter: {} }, owner = {}, closed = [];
   const { RawSplitPickerOverlay } = load('RawSplitPickerOverlay.android.tsx', {
     'react/jsx-runtime': jsx,
-    '../components/WorkerOrderSheet': { WorkerOrderSheet: 'WorkerOrderSheet' },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' },
     '../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'light' }) },
     '../components/WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
     '../preparation/PreparationUI.android': { PreparationText: 'PreparationText', usePreparationText: () => value => value },
@@ -129,7 +129,7 @@ test('Android printer picker reuses the native bottom sheet and shared device co
     } },
   });
   const tree = RawSplitPickerOverlay({ request, owner });
-  assert.equal(tree.type, 'WorkerOrderSheet'); assert.equal(tree.props.dismissible, true); assert.equal(tree.props.fitContent, true);
+  assert.equal(tree.type, 'ContentSheet'); assert.equal(tree.props.dismissible, true); assert.equal(tree.props.fitContent, true);
   const content = tree.props.children;
   assert.equal(content.type, 'DeviceSheet'); assert.equal(content.props.operator, request.adapter);
   assert.equal(content.props.safe, true); assert.equal(content.props.printerOnly, undefined);

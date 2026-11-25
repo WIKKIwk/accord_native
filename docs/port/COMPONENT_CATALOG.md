@@ -1,6 +1,6 @@
 # Accord Mobile V4 component catalog
 
-For the public imports, platform behavior, and usage examples for shared pages, buttons, drawers, and filtered lists, see the [V4 UI reuse guide](../ui-catalog.md).
+For public imports, platform behavior, and usage examples, see the [V4 UI reuse guide](../ui-catalog.md).
 
 ## Reference implementations
 
@@ -193,6 +193,7 @@ Consumer totals count distinct V4 source files that render, forward or re-export
 | `Check` | `src/brigader/BrigaderForm.android.tsx:39` | Renders check content. | android · Compose | 4 · `src/brigader/BrigaderApparatusSurfaces.tsx:14` |
 | `ChoiceChips` | `src/brigader/` `BrigaderForm.android.tsx:36`, `BrigaderForm.ios.tsx:24` | Renders selectable form choices with role-owned state. | android, ios · Compose / SwiftUI | 2 · `src/brigader/BrigaderApparatusSurfaces.tsx:20` |
 | `Columns` | `src/brigader/` `BrigaderForm.android.tsx:40`, `BrigaderForm.ios.tsx:26` | Renders columns content. | android, ios · Compose / SwiftUI | 3 · `src/brigader/BrigaderCapacityPanel.android.tsx:17` |
+| `ContentSheet` | `src/shared/sheets/` `ContentSheet.android.tsx:11`, `ContentSheet.ios.tsx:13`, `ContentSheet.tsx:7` | Hosts a native bottom sheet with dismissal, size and scroll policy. | android, ios, base · Compose / RN / SwiftUI | 24 · `src/WorkerScreen.tsx:614` |
 | `CorrectionField` | `src/components/DailyWorkCorrectionFields.ios.tsx:10` | Shows correction field. Uses `TextField`. | ios · SwiftUI / RN | 1 · `src/components/WorkerFormField.ios.tsx:8` |
 | `CustomerControls` | `src/admin/` `AdminCustomerDetailNative.android.tsx:33`, `AdminCustomerDetailNative.ios.tsx:29` | Renders customer controls content. | android, ios · Compose / RN / SwiftUI | 2 · `src/admin/AdminCustomerDetailScreen.android.tsx:45` |
 | `CustomerDeliveryDetailScreen` | `src/customer/` `CustomerDelivery.android.tsx:20`, `CustomerDelivery.ios.tsx:20` | Shows customer delivery detail screen. Uses `Host`, `ScrollView`. | android, ios · Compose / RN / SwiftUI / Expo universal | 2 · `src/customer/CustomerRoutes.android.tsx:57` |
@@ -422,7 +423,6 @@ Consumer totals count distinct V4 source files that render, forward or re-export
 | `WorkerOrderMergeDialog` | `src/components/WorkerOrderMergeDialog.tsx:9` | Shows worker order merge dialog. | base · RN | 1 · `src/OrderScreen.tsx:1289` |
 | `WorkerOrderOverview` | `src/components/` `WorkerOrderOverview.android.tsx:13`, `WorkerOrderOverview.ios.tsx:11`, `WorkerOrderOverview.tsx:7` | Renders worker order overview content. Uses `Host`. | android, ios, base · Compose / Expo universal / RN / SwiftUI | 5 · `src/OrderScreen.tsx:1270` |
 | `WorkerOrderPauseStatus` | `src/components/` `WorkerOrderPauseStatus.android.tsx:4`, `WorkerOrderPauseStatus.tsx:3` | Renders worker order pause status content. | android, base · Compose / RN | 1 · `src/OrderScreen.tsx:1196` |
-| `WorkerOrderSheet` | `src/components/` `WorkerOrderSheet.android.tsx:11`, `WorkerOrderSheet.ios.tsx:13`, `WorkerOrderSheet.tsx:9` | Hosts a native bottom sheet with dismissal, size and scroll policy. | android, ios, base · Compose / RN / SwiftUI | 24 · `src/WorkerScreen.tsx:596` |
 | `WorkerOrderSyncProgress` | `src/components/WorkerOrderSyncProgress.tsx:5` | Renders worker order sync progress content. | base · RN | 2 · `src/OrderScreen.tsx:1195` |
 | `WorkerOrderThumbnail` | `src/components/WorkerOrderThumbnail.tsx:10` | Renders worker order thumbnail content. | base · RN | 16 · `src/brigader/BrigaderFactoryOrderDetail.tsx:31` |
 | `WorkerOutputProgress` | `src/components/` `WorkerOutputProgress.android.tsx:5`, `WorkerOutputProgress.ios.tsx:6`, `WorkerOutputProgress.tsx:11` | Renders worker output progress content. Uses `Host`. | android, ios, base · Compose / SwiftUI | 1 · `src/OrderScreen.tsx:1256` |
@@ -561,40 +561,33 @@ export function WorkerTabs(props: WorkerTabsProps) {
 
 - **Behavior** Android mounts keyed pages after measuring the pager and keeps them mounted while tab IDs are stable. Its RN FlatList virtualizes rows, defers thumbnails and coordinates inactive scroll offsets with the header. iOS renders the selected child. Durable per-tab search or scroll is a caller responsibility on iOS. Android tabs expose selected accessibility state. `src/shared/orders/OrdersWorkspace.android.tsx:33` and `src/shared/orders/OrdersWorkspace.ios.tsx:32`.
 
-#### Order bottom sheet
+#### ContentSheet in order details
 
-```ts
-type WorkerOrderSheetProps = {
-  children: ReactNode; onClose: () => void;
-  dismissible?: boolean; preventDismiss?: boolean;
-  compact?: boolean; fitContent?: boolean; measureContent?: boolean;
-  heightFraction?: number;
-};
-```
+See the UI catalog for the shared API and how to reuse it. [ContentSheet](../ui-catalog.md#contentsheet)
 
-`src/WorkerScreen.tsx:596`
+`src/WorkerScreen.tsx:614`
 
 ```tsx
-{activeOrder ? <WorkerOrderSheet key={activeOrder.presentationId} onClose={activeOrder.onClose!}>
+{activeOrder ? <ContentSheet key={activeOrder.presentationId} onClose={activeOrder.onClose!} onDismissStart={activeOrder.onDismissStart}>
   {renderOrderRoute(activeOrder, activeOrder.onClose!, queue)}
-</WorkerOrderSheet> : null}
+</ContentSheet> : null}
 ```
 
-`src/app/sheet/[id].tsx:18`
+`src/app/sheet/[id].tsx:23`
 
 ```tsx
 return <SecurityContext.Provider value={sheet.security}>
-  <WorkerOrderSheet onClose={close} compact={sheet.options.compact} fitContent={sheet.options.fitContent} dismissible={sheet.options.dismissible} heightFraction={sheet.options.heightFraction}>
+  <ContentSheet onClose={close} compact={sheet.options.compact} fitContent={sheet.options.fitContent} dismissible={sheet.options.dismissible} heightFraction={sheet.options.heightFraction}>
     {sheet.content}
-  </WorkerOrderSheet>
+  </ContentSheet>
 </SecurityContext.Provider>;
 ```
 
-- **Android** An Expo Router transparent-modal host wraps a Compose ModalBottomSheet and skips partial expansion. The measured content target is 86% of usable height for full and 65% for compact. It includes a bottom safe-area inset. `src/components/WorkerOrderSheet.android.tsx:15` and `src/app/_layout.tsx:25`.
+- **Android** An Expo Router transparent-modal host wraps a Compose ModalBottomSheet and skips partial expansion. The measured content target is 86% of usable height for full and 65% for compact. It includes a bottom safe-area inset. `src/shared/sheets/ContentSheet.android.tsx:15` and `src/app/_layout.tsx:25`.
 
-- **iOS** SwiftUI BottomSheet defaults to a 90% full detent. Compact fixed mode uses 50% and 90% or the requested fraction. A 100% override uses large. Measured compact mode bounds the content based on screen space with a 180 minimum target and uses 16 top padding if dismissible. `src/components/WorkerOrderSheet.ios.tsx:14` and `src/components/WorkerOrderSheet.ios.tsx:46`.
+- **iOS** SwiftUI BottomSheet defaults to a 90% full detent. Compact fixed mode uses 50% and 90% or the requested fraction. A 100% override uses large. Measured compact mode bounds the content based on screen space with a 180 minimum target and uses 16 top padding if dismissible. `src/shared/sheets/ContentSheet.ios.tsx:14` and `src/shared/sheets/ContentSheet.ios.tsx:52`.
 
-- **Behavior** Worker tap rejects frozen orders, keeps read-only detail available where applicable and prevents competing sheets. Android closes via the route registry and iOS retires the presentation ID. Both supply close context. Compact content has RN scrolling and retains keyboard taps. Gestures and back/outside dismissal follow platform flags. `src/WorkerScreen.tsx:206` and `src/components/workerSheetContext.ts:1`.
+- **Behavior** Worker tap rejects frozen orders, keeps read-only detail available where applicable and prevents competing sheets. Android closes via the route registry and iOS retires the presentation ID. Both supply close context. Compact content has RN scrolling and retains keyboard taps. Gestures and back/outside dismissal follow platform flags. `src/WorkerScreen.tsx:206` and `src/shared/sheets/contentSheetContext.ts:3`.
 
 #### Icon and sheet buttons
 
@@ -903,7 +896,7 @@ return <PickerSheetContent title={t(title)} hint={t('Qidirish')} closeLabel={t('
 | --- | --- | --- |
 | Filter + list | Track apparatus, queue limit, raw text plus committed search and loaded window. Preview cached rows locally while a 350 ms debounce starts the server query. Limit is saved per origin, role and ref. Apparatus and query are screen state. | `src/WorkerScreen.tsx:117` · `src/workerSearchInput.ts:30` · `src/workerQueueLimit.ts:27` |
 | Data loading | useWorkerQueue owns a controller per session/query/limit. It claims a warm lease, restores disk data, reads a baseline and follows live updates. Refresh reloads queue and catalog. Show the error retry or stable empty state after the loaded window catches up. | `src/components/useWorkerQueue.ts:15` · `src/workerQueueController.ts:248` · `src/WorkerScreen.tsx:550` |
-| Item tap → bottom sheet | Guard frozen or overlapping presentations and preserve fresh-detail checks for previews. Android pushes the native-sheet route. iOS stores a keyed presentation in the screen. Order bodies own mutations and guards. See the detents in A2. | `src/WorkerScreen.tsx:206` · `src/nativeSheet.tsx:92` · `src/components/WorkerOrderSheet.ios.tsx:46` |
+| Item tap → bottom sheet | Guard frozen or overlapping presentations and preserve fresh-detail checks for previews. Android pushes the native-sheet route. iOS stores a keyed presentation in the screen. Order bodies own mutations and guards. See the detents in A2. | `src/WorkerScreen.tsx:206` · `src/nativeSheet.tsx:92` · `src/shared/sheets/ContentSheet.ios.tsx:52` |
 | Search in top bar | Use native input text on the edit path and subscribe the queue to the committed query. Worker Android mounts OrdersHeader in the pager overlay. Worker iOS uses the native toolbar searchable modifier over the selected list. | `src/components/WorkerSearchHeader.tsx:8` · `src/WorkerScreen.tsx:542` · `src/shared/orders/OrdersWorkspace.ios.tsx:26` |
 | Tabs with lists | Worker derives tabs from apparatus and Completed. Android retains pages while IDs are stable and virtualizes each list. iOS mounts selected content. Worker shares query/limit across tabs. Preserve independent tab state only when the role controller owns it. | `src/components/workerTabModel.ts:1` · `src/shared/orders/OrdersWorkspace.android.tsx:221` · `src/shared/orders/OrdersWorkspace.ios.tsx:32` |
 | Drawer + dock | WorkerDrawer maps role destinations and permissions into RoleDrawer. Android Worker renders WorkerBottomBar and WorkerFab in its screen. iOS layout owns RoleTabs, route navigation and drawer open state. Keep Chat badge and action availability in the role owner. | `src/WorkerScreen.tsx:592` · `src/components/WorkerDrawer.android.tsx:7` · `src/app/ios-worker/_layout.tsx:36` |
@@ -975,7 +968,7 @@ These are reference files for the stated context. The conflict list gives the al
 | Filter and catalog duplication | Admin users, item create, warehouses and work map each build native filter/group rows. Item create and users also own search focus handling. `src/admin/AdminItemCreateList.android.tsx:24` · `src/admin/AdminUsersScreen.android.tsx:56` · `src/admin/AdminWarehouseMainScreen.android.tsx:78`. |
 | Uneven list capabilities | Android OrdersList exposes onEndReached. iOS callers use final-row onAppear or a separate More action. `src/shared/orders/OrdersList.android.tsx:99` · `src/shared/orders/OrdersList.ios.tsx:8` · `src/shared/orders/PickerSheetContent.ios.tsx:42`. |
 | Generic detail metadata and tap feedback | V2's InfoRow, DetailField and press-motion contracts have local V4 compositions. Item detail and daily work differ in width and alignment. `src/admin/AdminItemDetailNative.android.tsx:22` · `src/components/DailyWorkScreen.android.tsx:40`. |
-| Body/sheet ownership | Admin-owned pages and Worker sheets own dismissal, gestures and safe area in different layers. `src/admin/AdminItemCreateOverlays.android.tsx:17` · `src/nativeSheet.tsx:92` · `src/components/WorkerOrderSheet.ios.tsx:43`. |
+| Body/sheet ownership | Admin-owned pages and Worker sheets own dismissal, gestures and safe area in different layers. `src/admin/AdminItemCreateOverlays.android.tsx:17` · `src/nativeSheet.tsx:92` · `src/shared/sheets/ContentSheet.ios.tsx:52`. |
 | Visual state families | Admin's expressive loader, Worker connection spinner, PreparationStatus and FeatureError share intent and differ in UI/props. See A2. `src/admin/AdminLoadingIndicator.android.tsx:6` · `src/preparation/PreparationUI.ios.tsx:18` · `src/brigader/BrigaderList.android.tsx:20`. |
 | Preparation home navigation | Production uses push on Android and replace on iOS. The module array and iOS buttons are defined separately, allowing drift. `src/preparation/PreparationHome.android.tsx:78` · `src/preparation/PreparationHome.ios.tsx:49`. |
 | Identical tab adapters | The two WorkerTabs platform files both forward props and getWorkerTabs to OrdersWorkspace. The platform split starts in OrdersWorkspace. `src/components/WorkerTabs.android.tsx:4` · `src/components/WorkerTabs.ios.tsx:4`. |

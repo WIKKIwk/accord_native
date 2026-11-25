@@ -120,23 +120,24 @@ const standardButton = (version = '26.1.1') => load('shared/buttons/StandardButt
 const byId = (tree, id) => nodes(tree, item => item.props.modifiers?.some(modifier => modifier.name === 'accessibilityIdentifier' && modifier.args[0] === id))[0];
 
 test('Android compact sheet fits its content and limits tall menus to the available screen', () => {
-  const { WorkerOrderSheet } = load('components/WorkerOrderSheet.android.tsx', {
+  const { ContentSheet } = load('shared/sheets/ContentSheet.android.tsx', {
     '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: 'ModalBottomSheet', RNHostView: 'RNHostView' },
     'react-native': { ScrollView: 'ScrollView', View: 'View', useWindowDimensions: () => ({ width: 400, height: 800 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 16 }) },
-    './useWorkerColors': { useWorkerColors: () => ({ field: 'surface' }) },
-    './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'Provider' } },
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerHighest: 'surface' } }) },
+    './contentSheetContext': { ContentSheetCloseContext: { Provider: 'Provider' } },
   });
   let closed = 0;
-  const tree = WorkerOrderSheet({ children: 'actions', onClose: () => closed++, dismissible: true, compact: true, fitContent: true, heightFraction: 0.86 });
+  const tree = ContentSheet({ children: 'actions', onClose: () => closed++, dismissible: true, compact: true, fitContent: true, heightFraction: 0.86 });
   const sheet = nodes(tree, item => item.type === 'ModalBottomSheet')[0];
   const container = nodes(tree, item => item.type === 'View')[0];
   const scroll = nodes(tree, item => item.type === 'ScrollView')[0];
   assert.deepEqual(container.props.style, { width: 400, maxHeight: Math.round((800 - 24) * 0.86), paddingBottom: 16 });
   assert.deepEqual(scroll.props.style, { flexGrow: 0, flexShrink: 1 });
+  assert.equal(sheet.props.containerColor, 'surface');
   assert.equal(sheet.props.sheetGesturesEnabled, true);
   sheet.props.onDismissRequest(); assert.equal(closed, 1);
-  const fixed = WorkerOrderSheet({ children: 'other sheet', onClose: () => {}, compact: true });
+  const fixed = ContentSheet({ children: 'other sheet', onClose: () => {}, compact: true });
   assert.equal(nodes(fixed, item => item.type === 'View')[0].props.style.height, Math.round((800 - 24) * 0.65));
 });
 
@@ -328,14 +329,14 @@ test('order actions use system glass controls on iOS 26 and native bordered cont
 
 test('iOS full-height sheets use the native large detent in compact and tall viewports', () => {
   for (const height of [568, 844]) {
-    const { WorkerOrderSheet } = load('components/WorkerOrderSheet.ios.tsx', {
+    const { ContentSheet } = load('shared/sheets/ContentSheet.ios.tsx', {
       ...mocks, react: { useCallback: fn => fn, useState: value => [value, () => {}], useRef: value => ({ current: value }) },
       'react-native': { PlatformColor: name => name, View: 'View', ScrollView: 'ScrollView', VirtualizedList: {}, useWindowDimensions: () => ({ width: 390, height }) },
       'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 59, bottom: 34 }) },
-      './useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
-      './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'CloseProvider' } },
+      '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
+      './contentSheetContext': { ContentSheetCloseContext: { Provider: 'CloseProvider' } },
     });
-    const tree = WorkerOrderSheet({ children: 'scrollable history', onClose() {}, dismissible: true, heightFraction: 1 });
+    const tree = ContentSheet({ children: 'scrollable history', onClose() {}, dismissible: true, heightFraction: 1 });
     const detents = nodes(tree, node => node.type === 'Group')[0].props.modifiers.find(modifier => modifier.name === 'presentationDetents');
     assert.deepEqual(detents.args[0], ['large']); assert.equal(detents.args[1].selection, 'large');
     assert.equal(nodes(tree, node => node.type === 'RNHostView')[0].props.matchContents, false);
@@ -344,15 +345,15 @@ test('iOS full-height sheets use the native large detent in compact and tall vie
 });
 
 test('iOS action sheet fits measured content with bounded scrolling and no half/full-screen snap points', () => {
-  const { WorkerOrderSheet } = load('components/WorkerOrderSheet.ios.tsx', {
+  const { ContentSheet } = load('shared/sheets/ContentSheet.ios.tsx', {
     ...mocks, react: { useCallback: fn => fn, useState: value => [value, () => {}], useRef: value => ({ current: value }) },
     'react-native': { PlatformColor: name => name, View: 'View', ScrollView: 'ScrollView', VirtualizedList: {},
       useWindowDimensions: () => ({ width: 390, height: 844 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 59, bottom: 34 }) },
-    './useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
-    './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'CloseProvider' } },
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
+    './contentSheetContext': { ContentSheetCloseContext: { Provider: 'CloseProvider' } },
   });
-  const tree = WorkerOrderSheet({ children: 'all actions', onClose() {}, dismissible: true, compact: true, fitContent: true, heightFraction: 0.86 });
+  const tree = ContentSheet({ children: 'all actions', onClose() {}, dismissible: true, compact: true, fitContent: true, heightFraction: 0.86 });
   assert.equal(nodes(tree, item => item.type === 'BottomSheet')[0].props.fitToContents, true);
   assert.deepEqual(nodes(tree, item => item.type === 'RNHostView')[0].props.matchContents, { vertical: true });
   const group = nodes(tree, item => item.type === 'Group')[0];
@@ -365,15 +366,15 @@ test('iOS action sheet fits measured content with bounded scrolling and no half/
 
 test('action sheet follows asynchronous menu height and keeps oversized content scrollable', () => {
   const runner = require('./support/workerPaddonHarness.cjs').hooks();
-  const { WorkerOrderSheet } = load('components/WorkerOrderSheet.ios.tsx', {
+  const { ContentSheet } = load('shared/sheets/ContentSheet.ios.tsx', {
     ...mocks, react: runner.react,
     'react-native': { PlatformColor: name => name, View: 'View', ScrollView: 'ScrollView', VirtualizedList: {},
       useWindowDimensions: () => ({ width: 390, height: 844 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 59, bottom: 34 }) },
-    './useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
-    './workerSheetContext': { WorkerSheetCloseContext: { Provider: 'CloseProvider' } },
+    '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
+    './contentSheetContext': { ContentSheetCloseContext: { Provider: 'CloseProvider' } },
   });
-  const render = () => { runner.begin(); return WorkerOrderSheet({ children: 'menu', onClose() {}, dismissible: true, compact: true, fitContent: true, measureContent: true, heightFraction: 0.86 }); };
+  const render = () => { runner.begin(); return ContentSheet({ children: 'menu', onClose() {}, dismissible: true, compact: true, fitContent: true, measureContent: true, heightFraction: 0.86 }); };
   const heightOf = tree => {
     const mod = nodes(tree, node => node.type === 'Group')[0].props.modifiers.find(item => item.name === 'presentationDetents');
     assert.deepEqual(mod.args[1].selection, mod.args[0][0]);

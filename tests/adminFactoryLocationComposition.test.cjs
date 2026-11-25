@@ -17,7 +17,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 test('Android native picker waits for hide and delivers its detached result only once after dismissal', async () => {
   const events = [], refs = [];
   const Sheet = load('admin/FactoryLocationPickerSheet.android.tsx', { react: { useRef: value => { const ref = { current: value }; refs.push(ref); return ref; } },
-    '../components/WorkerOrderSheet.android': { WorkerOrderSheet: 'Sheet' }, './FactoryApparatusPicker.android': { FactoryApparatusPicker: 'Picker' } }).FactoryLocationPickerSheet;
+    '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' }, './FactoryApparatusPicker.android': { FactoryApparatusPicker: 'Picker' } }).FactoryLocationPickerSheet;
   const tree = Sheet({ apparatus: [], initialSelected: new Set(), onConfirm: value => events.push([...value]), onCancel: () => events.push('cancel') });
   let resolveHide; refs[0].current = { hide: () => new Promise(resolve => { resolveHide = resolve; }) };
   assert.equal(tree.props.heightFraction, 0.78); assert.equal(tree.props.dismissible, true);
@@ -27,7 +27,7 @@ test('Android native picker waits for hide and delivers its detached result only
 test('iOS native picker resolves confirmation after the native sheet onDismiss callback', () => {
   const events = [], refs = [];
   const Sheet = load('admin/FactoryLocationPickerSheet.ios.tsx', { react: { useRef: value => { const ref = { current: value }; refs.push(ref); return ref; }, useContext: () => () => events.push('hide') },
-    '../components/WorkerOrderSheet.ios': { WorkerOrderSheet: 'Sheet' }, '../components/workerSheetContext': { WorkerSheetCloseContext: {} },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
     './FactoryApparatusPicker.ios': { FactoryApparatusPicker: 'Picker' } }).FactoryLocationPickerSheet;
   const tree = Sheet({ apparatus: [], initialSelected: new Set(), onConfirm: value => events.push([...value]), onCancel: () => events.push('cancel') });
   assert.equal(tree.props.heightFraction, 0.78); assert.equal(tree.props.dismissible, true);

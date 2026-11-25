@@ -1,7 +1,7 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { NativeSheetOptions } from '../nativeSheet';
-import { WorkerOrderSheet } from './WorkerOrderSheet';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheet } from '../shared/sheets/ContentSheet';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 
 type Owner = { id: number; isClosing: () => boolean; requestClose: () => void; attachClose: (close: (() => void) | null) => () => void };
 type Presentation = { owner: Owner; content: ReactNode; options: NativeSheetOptions };
@@ -19,7 +19,7 @@ function createOwner(id: number): Owner {
 }
 
 function WipSheetContent({ owner, children }: { owner: Owner; children: ReactNode }) {
-  const close = useContext(WorkerSheetCloseContext);
+  const close = useContext(ContentSheetCloseContext);
   useLayoutEffect(() => owner.attachClose(close), [owner, close]);
   return children;
 }
@@ -58,10 +58,10 @@ export function useWorkerWipSheet() {
     const callback = current.current.options.onDismiss;
     current.current = null; setPresentation(null); callback?.();
   };
-  return { sheet, dialogs: presentation ? <WorkerOrderSheet key={presentation.owner.id}
+  return { sheet, dialogs: presentation ? <ContentSheet key={presentation.owner.id}
     dismissible={presentation.options.dismissible} compact={presentation.options.compact}
     fitContent={presentation.options.fitContent} heightFraction={presentation.options.heightFraction}
     onClose={() => dismissed(presentation.owner)}>
     <WipSheetContent owner={presentation.owner}>{presentation.content}</WipSheetContent>
-  </WorkerOrderSheet> : null };
+  </ContentSheet> : null };
 }

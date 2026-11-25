@@ -8,7 +8,7 @@ import { wipText, type WipApparatusNames, type WipBatch, type WipOrder } from '.
 import { workerWipDetailRows, workerWipDetailsItemName } from '../workerWipDetailsPresentation';
 import { useWorkerPrinterSelector } from './useWorkerPrinterSelector';
 import { WorkerWipBatchDetailsView } from './WorkerWipBatchDetailsView';
-import { WorkerSheetCloseContext } from './workerSheetContext';
+import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { WorkerPaddonFeedback } from './WorkerPaddonFeedback';
 
@@ -24,7 +24,7 @@ export function WorkerWipBatchDetails({ session, order, batch, apparatusNames, o
   session: Session; order: WipOrder; batch: WipBatch; apparatusNames: WipApparatusNames; onClose: () => void; onEdit?: () => void; allowReprint?: boolean; isCurrent?: () => boolean;
   title?: string; itemName?: string; detailRows?: [string, string][];
 }) {
-  const close = useContext(WorkerSheetCloseContext) ?? onClose;
+  const close = useContext(ContentSheetCloseContext) ?? onClose;
   const { p, t } = useWorkerOrderText();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');

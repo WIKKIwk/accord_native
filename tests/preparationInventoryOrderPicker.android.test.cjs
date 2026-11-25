@@ -147,7 +147,7 @@ test('native picker waits for its sheet to close before returning the selected o
       StyleSheet: { create: value => value, hairlineWidth: 1 }, useWindowDimensions: () => ({ height: 800 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 24 }) },
     '../components/WorkerIconButton.android': { WorkerIconButton: 'WorkerIconButton' },
-    '../components/WorkerOrderSheet.android': { WorkerOrderSheet: 'WorkerOrderSheet' },
+    '../shared/sheets/ContentSheet': { ContentSheet: 'ContentSheet' },
     '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' },
     '../shared/orders/PickerSheetContent': { PickerSheetContent: 'PickerSheetContent' },
     './preparationOrderCandidateSearch': { preparationOrderCandidateLabel: value => value.order.map.title },
