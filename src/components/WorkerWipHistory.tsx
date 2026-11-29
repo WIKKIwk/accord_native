@@ -9,10 +9,10 @@ import type { Apparatus, CompletedOrder } from '../workerApi';
 import { useWorkerColors } from './useWorkerColors';
 import { useWorkerWipHistoryPalette } from './useWorkerWipHistoryPalette';
 import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerFormDialog } from './WorkerFormDialog';
 import { WorkerFormField } from './WorkerFormField';
-import type { WorkerAlertData } from './workerDialogTypes';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { WorkerIconButton } from './WorkerIconButton';
 import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { loadWorkerWipBatches, wipBatchKind, wipText, type WipApparatusNames, type WipBatch, type WipOrder } from '../workerWip';
@@ -94,7 +94,7 @@ export function WorkerWipHistory({ session, order, onClose, stageHistory = false
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null);
   const { sheet: detailsSheet, dialogs: detailDialogs } = useWorkerWipSheet();
   const [permission, requestPermission] = useCameraPermissions();
   const [searching, setSearching] = useState(false);
@@ -232,7 +232,7 @@ export function WorkerWipHistory({ session, order, onClose, stageHistory = false
       {searching && !permission?.granted && <Host matchContents={{ vertical: true }}><Button label={t('Kameraga ruxsat berish')} onPress={() => { void requestPermission(); }} /></Host>}
       {searching && <WorkerFormField label={p('worker.wip.history.enter_qr')} onChangeText={setManualQr} />}
     </WorkerFormDialog>
-    <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />{reactivation.dialogs}{detailDialogs}
+    <StandardAlert alert={alert} onDismiss={() => setAlert(null)} />{reactivation.dialogs}{detailDialogs}
   </View>;
 }
 

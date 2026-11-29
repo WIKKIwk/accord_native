@@ -33,7 +33,7 @@ function fixture(platform, { items = [], highlighted = new Set(), store = {}, on
     'expo-router': { Stack: { Screen: 'Screen' } }, 'expo-symbols': components('SymbolView'),
     'react-native': { ...components('ActivityIndicator Pressable RefreshControl ScrollView Text View'), PlatformColor: value => value },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0 }) },
-    '../components/WorkerAlert': components('WorkerAlert'), '../components/WorkerQueueCard.android': components('WorkerQueueCard'),
+    '../shared/dialogs/StandardAlert': components('StandardAlert'), '../components/WorkerQueueCard.android': components('WorkerQueueCard'),
     '../preparation/PreparationUI': components('PreparationList PreparationText'),
     '../shared/navigation/RoleHeader.android': components('RoleHeader'), '../shared/navigation/RoleHeaderButton': components('RoleHeaderButton'),
     './supplierScreenModel': model, './useSupplierNotifications': { useSupplierNotifications: () => notificationState },
@@ -104,15 +104,15 @@ for (const platform of ['ios', 'android']) {
     if (header) { press(header.props.options.headerLeft()); press(header.props.options.headerRight()); }
     else { nodes.find(node => node?.type === 'RoleHeader').props.navigation.onPress(); press(nodes.find(node => node?.type === 'IconButton')); }
     assert.deepEqual(f.calls, ['drawer']);
-    nodes = f.render(); const alert = nodes.find(node => node?.type === 'WorkerAlert').props.alert;
+    nodes = f.render(); const alert = nodes.find(node => node?.type === 'StandardAlert').props.alert;
     assert.deepEqual([alert.title, alert.message, alert.cancelLabel, alert.confirmLabel],
       ['clearTitle', 'clearAllNotificationsPrompt', 'no', 'yes']);
-    nodes.find(node => node?.type === 'WorkerAlert').props.onDismiss();
-    assert.equal(f.render().find(node => node?.type === 'WorkerAlert').props.alert, null);
+    nodes.find(node => node?.type === 'StandardAlert').props.onDismiss();
+    assert.equal(f.render().find(node => node?.type === 'StandardAlert').props.alert, null);
     assert.deepEqual(f.calls, ['drawer']);
     nodes = f.render(); header = nodes.find(node => node?.type === 'Screen');
     if (header) press(header.props.options.headerRight()); else press(nodes.find(node => node?.type === 'IconButton'));
-    f.render().find(node => node?.type === 'WorkerAlert').props.alert.onConfirm();
+    f.render().find(node => node?.type === 'StandardAlert').props.alert.onConfirm();
     assert.deepEqual(f.calls, ['drawer', 'clear']);
     f.props.onRootBack = () => f.calls.push('back'); nodes = f.render(); header = nodes.find(node => node?.type === 'Screen');
     if (header) press(header.props.options.headerLeft()); else nodes.find(node => node?.type === 'RoleHeader').props.navigation.onPress();

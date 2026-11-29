@@ -8,7 +8,7 @@ test('both native notification lists use shared unread state, clear confirmation
     const source = fs.readFileSync(path.resolve(__dirname, '../src/supplier', `SupplierNotificationsScreen.${platform}.tsx`), 'utf8');
     for (const expected of ['@v2 SupplierNotificationsScreen', 'useSupplierNotifications', 'highlighted.has(record.id)',
       'supplierNotificationMetric(record)', 'supplierNotificationSecondary(record)', 'supplierNotificationStatusIcon(record)',
-      'clearAllNotificationsPrompt', 'controller.clearAll()', 'controller.open(record.id)', 'WorkerAlert',
+      'clearAllNotificationsPrompt', 'controller.clearAll()', 'controller.open(record.id)', 'StandardAlert',
       'noNotifications', 'serverDisconnectedRetry', 'props.onOpenDrawer', 'props.footer']) {
       assert.ok(source.includes(expected), `${platform}: ${expected}`);
     }

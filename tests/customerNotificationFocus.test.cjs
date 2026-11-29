@@ -26,7 +26,7 @@ function fixture() {
       ['shapes', { rectangle: () => 'rectangle', roundedRectangle: value => value }],
     ])),
     'expo-symbols': { SymbolView: 'SymbolView' }, 'react-native': { PlatformColor: value => value },
-    '../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' }, './CustomerContext': { useCustomerText: () => ({ locale: 'uz', text: key => key }) },
+    '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' }, './CustomerContext': { useCustomerText: () => ({ locale: 'uz', text: key => key }) },
     './CustomerStates': { CustomerEmptyFeedState: 'CustomerEmptyFeedState', CustomerLoadingState: 'CustomerLoadingState', CustomerRetryState: 'CustomerRetryState' },
     './customerPresentation': { customerLayoutDirection: () => 'leftToRight', customerNotificationRecord: () => ({ icon: 'schedule', name: 'item', code: 'code', body: 'body', created: 'date' }) },
     './useCustomerScreens': { useCustomerNotifications: () => state },

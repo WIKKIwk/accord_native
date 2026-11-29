@@ -4,8 +4,8 @@ import { Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState, type ReactElement } from 'react';
 import { PlatformColor, Pressable, View } from 'react-native';
-import { WorkerAlert } from '../components/WorkerAlert';
-import type { WorkerAlertData } from '../components/workerDialogTypes';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { PreparationList } from '../preparation/PreparationUI';
 import { RoleHeaderButton } from '../shared/navigation/RoleHeaderButton';
 import { supplierNotificationMetric, supplierNotificationSecondary, supplierNotificationStatusIcon } from './supplierScreenModel';
@@ -23,7 +23,7 @@ function ReceiptRow({ children, onPress, highlighted }: { children: ReactElement
 // @v2 SupplierNotificationsScreen
 export function SupplierNotificationsScreen(props: SupplierNotificationsProps) {
   const { controller, items, highlighted, store } = useSupplierNotifications(props), { l, menuTooltip } = useSupplierText();
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null);
   const loading = !store.loadedHistory && store.historyError == null && !items.length;
   const failed = !store.loadedHistory && store.historyError != null && !items.length;
   const clear = () => setAlert({ title: l('clearTitle'), message: l('clearAllNotificationsPrompt'),
@@ -44,5 +44,5 @@ export function SupplierNotificationsScreen(props: SupplierNotificationsProps) {
               <Text>{supplierNotificationSecondary(record)}</Text><HStack><Text>{supplierNotificationMetric(record)}</Text>
                 <Spacer /><Text>{record.created_label}</Text></HStack></VStack>
           </ReceiptRow>)}</Section>}
-    </PreparationList>{props.footer}<WorkerAlert alert={alert} onDismiss={() => setAlert(null)} /></View>;
+    </PreparationList>{props.footer}<StandardAlert alert={alert} onDismiss={() => setAlert(null)} /></View>;
 }

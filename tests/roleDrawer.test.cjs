@@ -302,7 +302,7 @@ test('iOS Worker opens the drawer around native tabs and routes Paddon selection
     react: runner.react,
     'react-native': { Platform: { OS: 'ios' }, View: 'View', ActivityIndicator: 'Spinner', useColorScheme: () => 'light' },
     '../../auth': { loadSession: async () => session },
-    '../../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+    '../dialogs/StandardAlert': { StandardAlert: 'StandardAlert' },
     '../../components/Drawer': { Drawer: 'Drawer' },
     '../../components/WorkerSession': { WorkerSessionContext: { Provider: 'WorkerSessionProvider' } },
     '../../components/WorkerSecurity': { WorkerSecurityProvider: 'WorkerSecurityProvider' },

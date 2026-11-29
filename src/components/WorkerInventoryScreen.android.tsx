@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Session } from '../auth';
 import { DropdownFilter } from '../shared/filters/DropdownFilter.android';
 import type { MovementTab } from '../shared/inventoryMovementModel';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerFormField } from './WorkerFormField';
 import { WorkerInventoryScanner } from './WorkerInventoryScanner';
 import { WorkerInventorySheet } from './WorkerInventorySheet';
@@ -61,6 +61,6 @@ function renderWorkerInventoryContent({ session, onBack, surface, colors }: { se
     </PullToRefreshBox></Host>
     {!state.scanning ? <WorkerSheetButton label={t('QR orqali izlash')} onPress={() => owner.toggleScanning()} /> : null}
     <WorkerInventorySheet session={session} surface={surface} />
-    <WorkerAlert alert={surface.alert} onDismiss={surface.dismissAlert} />
+    <StandardAlert alert={surface.alert} onDismiss={surface.dismissAlert} />
   </SafeAreaView>;
 }

@@ -3,8 +3,8 @@ import { fillMaxWidth, testID } from '@expo/ui/jetpack-compose/modifiers';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WorkerAlert } from '../../components/WorkerAlert';
-import type { WorkerAlertData } from '../../components/workerDialogTypes';
+import { StandardAlert } from '../dialogs/StandardAlert';
+import type { StandardAlertData } from '../dialogs/standardAlertTypes';
 import { PreparationRow, PreparationText, usePreparationText } from '../../preparation/PreparationUI';
 import { PreparationNotice } from '../../preparation/PreparationNotice';
 import { localizedGetter } from '../localization';
@@ -37,7 +37,7 @@ export function NotificationDetailScreen(props: NotificationDetailScreenProps) {
   const { controller, state, policy, role, notice } = useNotificationDetail(props);
   const t = usePreparationText(), locale = useSyncExternalStore(subscribeLocale, currentLocale, currentLocale);
   const colors = useMaterialColors(), insets = useSafeAreaInsets(), input = useNativeState('');
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null), [rejecting, setRejecting] = useState(false);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null), [rejecting, setRejecting] = useState(false);
   useEffect(() => { if (!state.comment) input.set(''); }, [input, state.comment]);
   const confirm = (kind: 'approve' | 'acknowledge') => setAlert({ title: 'Tasdiqlash',
     message: kind === 'approve' ? 'Haqiqatan ham tasdiqlaysizmi?' : 'Haqiqatan ham shu holatni tasdiqlaysizmi?',
@@ -94,7 +94,7 @@ export function NotificationDetailScreen(props: NotificationDetailScreenProps) {
         </ScrollView>}
     {notificationRoleHasDock(role) ? props.footer : null}
     <PreparationNotice message={t(notice)} />
-    <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
+    <StandardAlert alert={alert} onDismiss={() => setAlert(null)} />
     {rejecting && <ReasonDialog close={() => setRejecting(false)} confirm={reason => {
       setRejecting(false); void controller.respond(false, reason);
     }} />}

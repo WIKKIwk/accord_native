@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import type { Session } from '../auth';
 import type { MovementTab } from '../shared/inventoryMovementModel';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerInventoryScanner } from './WorkerInventoryScanner';
 import { WorkerInventorySheet } from './WorkerInventorySheet';
 import { useWorkerInventorySurface, type WorkerInventorySurface } from './useWorkerInventorySurface';
@@ -68,6 +68,6 @@ function renderWorkerInventoryContent({ session, onBack, surface, sourceMode = f
       </VStack>
     </Host>
     <WorkerInventorySheet session={session} surface={surface} showFooter={sourceMode ? false : undefined} />
-    <WorkerAlert alert={surface.alert} onDismiss={surface.dismissAlert} />
+    <StandardAlert alert={surface.alert} onDismiss={surface.dismissAlert} />
   </View>;
 }

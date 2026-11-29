@@ -60,7 +60,7 @@ src/<domain>/
 |---|---|---|
 | Layout and controls | `@expo/ui/jetpack-compose`, wrapped in `Host` | `src/shared/navigation/RoleFab.android.tsx` |
 | Modifiers and motion | `@expo/ui/jetpack-compose/modifiers`, `animated`, `spring` | `src/shared/navigation/RoleFab.android.tsx` |
-| Dialogs | `AlertDialog` with its slots | `WorkerAlert.android.tsx` |
+| Dialogs | `AlertDialog` with its slots | `StandardAlert.android.tsx` |
 | Bottom sheets | `useNativeSheet` from `src/nativeSheet.tsx`, which renders `ModalBottomSheet` plus `RNHostView` | `WorkerOrderSheet.android.tsx` |
 | FAB and FAB menu | `FloatingActionButton`, with the AndroidX motion constants | `src/shared/navigation/RoleFab.android.tsx` |
 | Tabs, drawer, bottom bar | Existing navigation components | `WorkerTabs.android.tsx`, `src/shared/navigation/RoleDrawer.android.tsx`, `WorkerBottomBar.android.tsx` |

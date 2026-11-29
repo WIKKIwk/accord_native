@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { Session } from '../auth';
 import { movementAssigned, movementAvailable, movementAssetKey, movementCanSelect, movementQuantity, movementStatus, movementTimestamp,
   type MovementAsset, type MovementLocation, type MovementTransfer } from '../shared/inventoryMovementModel';
-import type { WorkerAlertData } from './workerDialogTypes';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { useWorkerInventory } from './useWorkerInventory';
 import { useWorkerOrderText } from './useWorkerOrderText';
 
@@ -18,7 +18,7 @@ export function useWorkerInventorySurface(session: Session) {
 /** Reuse the native inventory surface with an independently captured role owner. */
 export function useInventorySurface(session: Session, inventory: ReturnType<typeof useWorkerInventory>) {
   const { owner, state } = inventory, { t } = useWorkerOrderText();
-  const [sheet, setSheet] = useState<InventorySheet | null>(null), [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const [sheet, setSheet] = useState<InventorySheet | null>(null), [alert, setAlert] = useState<StandardAlertData | null>(null);
   const sequence = useRef(0), currentSheet = useRef<number | null>(null), continuation = useRef<(() => void) | null>(null);
   const open = (content: SheetContent) => {
     if (!owner.current() || currentSheet.current !== null) return;

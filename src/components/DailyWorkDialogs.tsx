@@ -7,7 +7,7 @@ import { WorkerFormDialog } from './WorkerFormDialog';
 import { DailyWorkCorrectionFields } from './DailyWorkCorrectionFields';
 import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { WorkerWipBatchDetails } from './WorkerWipBatchDetails';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { useWorkerColors } from './useWorkerColors';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { dailyWorkProductTitle, dailyWorkQrRows } from '../dailyWorkPresentation';
@@ -39,6 +39,6 @@ export function DailyWorkDialogs({ session, model, actions }: { session: Session
       {error ? <Text accessibilityRole="alert" style={{ color: colors.error }}>{p(error.key, errorValues)}</Text> : null}
     </WorkerFormDialog>
     <WorkerPaddonFeedback message={state.notice ? p(state.notice) : ''} />
-    <WorkerAlert alert={actions.alert} onDismiss={actions.dismissAlert} />
+    <StandardAlert alert={actions.alert} onDismiss={actions.dismissAlert} />
   </>;
 }

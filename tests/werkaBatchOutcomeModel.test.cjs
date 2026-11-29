@@ -57,10 +57,10 @@ test('partial result labels match f119 text and require actual failed-line count
 test('partial result dialog presents real counts and reports only one dismissal', () => {
   const jsx = { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
   const dialog = compile('werka/WerkaBatchPartialResultDialog.tsx', { 'react/jsx-runtime': jsx,
-    react: { useRef: value => ({ current: value }) }, '../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+    react: { useRef: value => ({ current: value }) }, '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' },
     './werkaBatchOutcomeModel': model }).WerkaBatchPartialResultDialog;
   let dismissals = 0; const tree = dialog({ createdCount: 2, failedCount: 1, locale: 'en', onDismiss: () => { dismissals++; } });
-  assert.equal(tree.type, 'WorkerAlert'); assert.deepEqual(tree.props.alert, { title: 'Result',
+  assert.equal(tree.type, 'StandardAlert'); assert.deepEqual(tree.props.alert, { title: 'Result',
     message: '2 shipments created\n1 shipments failed', confirmLabel: 'Close' });
   assert.equal(dismissals, 0); tree.props.onDismiss(); tree.props.onDismiss(); assert.equal(dismissals, 1);
 });

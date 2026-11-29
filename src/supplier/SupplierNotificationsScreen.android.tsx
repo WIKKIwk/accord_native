@@ -4,8 +4,8 @@ import { SymbolView, type AndroidSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WorkerAlert } from '../components/WorkerAlert';
-import type { WorkerAlertData } from '../components/workerDialogTypes';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
 import { PreparationText } from '../preparation/PreparationUI';
 import { RoleHeader } from '../shared/navigation/RoleHeader.android';
@@ -21,7 +21,7 @@ const icons: Record<ReturnType<typeof supplierNotificationStatusIcon>, AndroidSy
 // @v2 SupplierNotificationsScreen
 export function SupplierNotificationsScreen(props: SupplierNotificationsProps) {
   const { controller, items, highlighted, store } = useSupplierNotifications(props), { l, menuTooltip } = useSupplierText();
-  const colors = useMaterialColors(), insets = useSafeAreaInsets(), [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const colors = useMaterialColors(), insets = useSafeAreaInsets(), [alert, setAlert] = useState<StandardAlertData | null>(null);
   const loading = !store.loadedHistory && store.historyError == null && !items.length;
   const failed = !store.loadedHistory && store.historyError != null && !items.length;
   const clear = () => setAlert({ title: l('clearTitle'), message: l('clearAllNotificationsPrompt'),
@@ -53,6 +53,6 @@ export function SupplierNotificationsScreen(props: SupplierNotificationsProps) {
           </WorkerQueueCard>;
         })}
     </ScrollView>}
-    {props.footer}<WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
+    {props.footer}<StandardAlert alert={alert} onDismiss={() => setAlert(null)} />
   </View>;
 }

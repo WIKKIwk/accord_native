@@ -6,7 +6,7 @@ import { canCorrectDailyWip, DailyWorkCorrectionController } from '../dailyWorkC
 import { adminProgressBatchCorrect } from '../productionProgressCorrectionApi';
 import type { useDailyWork } from './useDailyWork';
 import { useWorkerOrderText } from './useWorkerOrderText';
-import type { WorkerAlertData } from './workerDialogTypes';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { WorkerSheetPresentation } from '../workerSheetPresentation';
 
 function createOwner(session: Session) {
@@ -58,7 +58,7 @@ export function useDailyWorkActions(session: Session, model: ReturnType<typeof u
     const pending = pendingEdit.current; pendingEdit.current = null;
     if (pending && owner.current()) controller.open(pending);
   };
-  const alert: WorkerAlertData | null = missingQr ? { title: p('worker.daily.wip_qr_missing'), message: p('worker.daily.wip_qr_missing.body'), confirmLabel: p('worker.action.close') } : null;
+  const alert: StandardAlertData | null = missingQr ? { title: p('worker.daily.wip_qr_missing'), message: p('worker.daily.wip_qr_missing.body'), confirmLabel: p('worker.action.close') } : null;
   return { controller, state, qrBatch, qrPresentationId: qrSelection?.presentationId, showQr, qrClosed, canEdit, edit: controller.open,
     queueEdit: (batch: DailyWorkBatch) => { if (owner.current() && qrSelection && qrPresentation.current.isCurrent(qrSelection.presentationId)) pendingEdit.current = batch; }, alert,
     dismissAlert: () => { setMissingQr(false); controller.dismissNotice(); } };

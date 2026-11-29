@@ -375,7 +375,7 @@ Consumer totals count distinct V4 source files that render, forward or re-export
 | `WorkerActivePaddonButton` | `src/components/WorkerActivePaddon.tsx:1` | Public alias for `WorkerActivePaddonButton`. | base · Compose / RN · re-export | 1 · `src/components/WorkerCutControls.tsx:33` |
 | `WorkerActivePaddonPicker` | `src/components/` `WorkerActivePaddon.android.tsx:34`, `WorkerActivePaddon.ios.tsx:19` | Shows worker active paddon picker. | android, ios · Compose / RN / SwiftUI | 2 · `src/components/WorkerCutControls.tsx:41` |
 | `WorkerActivePaddonPicker` | `src/components/WorkerActivePaddon.tsx:1` | Public alias for `WorkerActivePaddonPicker`. | base · Compose / RN · re-export | 1 · `src/components/WorkerCutControls.tsx:41` |
-| `WorkerAlert` | `src/components/` `WorkerAlert.android.tsx:5`, `WorkerAlert.ios.tsx:5`, `WorkerAlert.tsx:6` | Displays a short native alert or confirmation from declarative alert data. | android, ios, base · Compose / RN / SwiftUI / Expo universal | 23 · `src/WorkerScreen.tsx:608` |
+| `StandardAlert` | `src/shared/dialogs/` `StandardAlert.android.tsx:5`, `StandardAlert.ios.tsx:5`, `StandardAlert.tsx:6` | Displays a short native alert or confirmation from declarative alert data. | android, ios, base · Compose / RN / SwiftUI / Expo universal | 23 · `src/WorkerScreen.tsx:626` |
 | `WorkerAssignedMaterialQr` | `src/components/WorkerAssignedMaterialQr.tsx:19` | Renders worker assigned material qr content. Uses `ScrollView`. | base · RN | 3 · `src/OrderScreen.tsx:1036` |
 | `WorkerBottomBar` | `src/components/` `WorkerBottomBar.android.tsx:11`, `WorkerBottomBar.tsx:12` | Shows worker bottom bar. | android, base · Expo universal / RN | 4 · `src/WorkerScreen.tsx:593` |
 | `WorkerCutControls` | `src/components/WorkerCutControls.tsx:18` | Renders worker cut controls content. | base | 1 · `src/WorkerScreen.tsx:536` |
@@ -821,7 +821,7 @@ type ChoiceChipsProps = {
 #### Confirmations and form dialogs
 
 ```ts
-type WorkerAlertProps = { alert: WorkerAlertData | null; onDismiss: () => void; onCancel?: () => void };
+type StandardAlertProps = { alert: StandardAlertData | null; onDismiss: () => void; onCancel?: () => void };
 type WorkerFormDialogProps = {
   visible: boolean; title: string; children: ReactNode;
   confirmLabel: string; onConfirm: () => void; confirmDisabled?: boolean;
@@ -829,17 +829,17 @@ type WorkerFormDialogProps = {
 };
 ```
 
-`src/WorkerScreen.tsx:608`
+`src/WorkerScreen.tsx:626`
 
 ```tsx
-<WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
+<StandardAlert alert={alert} onDismiss={() => setAlert(null)} />
 ```
 
 - **Android** Compose AlertDialog supplies native chrome and text buttons. The progress variant caps width at 480, uses 48-high actions with 14 corners and a scroll body at 60% screen height. The ordinary form scroll cap is 55%. `src/components/WorkerFormDialog.android.tsx:13`.
 
-- **iOS** Simple alerts use SwiftUI Alert. WorkerFormDialog has an RN modal frame up to 560 wide with radius 26, padding 20, gap 16, 22 semibold title and native min-48 action buttons. `src/components/WorkerAlert.ios.tsx:9` and `src/components/WorkerFormDialog.ios.tsx:19`.
+- **iOS** Simple alerts use SwiftUI Alert. WorkerFormDialog has an RN modal frame up to 560 wide with radius 26, padding 20, gap 16, 22 semibold title and native min-48 action buttons. `src/shared/dialogs/StandardAlert.ios.tsx:9` and `src/components/WorkerFormDialog.ios.tsx:19`.
 
-- **Behavior** Alert data is nullable and has an optional confirm callback. Form controls own disabled and busy gates, scroll the keyboard body and manage cancel or backdrop according to props. The iOS form marks accessibilityViewIsModal and uses interactive keyboard dismissal. `src/components/workerDialogTypes.ts:4` and `src/components/WorkerFormDialog.ios.tsx:24`.
+- **Behavior** Alert data is nullable and has an optional confirm callback. Form controls own disabled and busy gates, scroll the keyboard body and manage cancel or backdrop according to props. The iOS form marks accessibilityViewIsModal and uses interactive keyboard dismissal. `src/shared/dialogs/standardAlertTypes.ts:1` and `src/components/WorkerFormDialog.ios.tsx:24`.
 
 #### Controlled form input
 
@@ -952,7 +952,7 @@ These are reference files for the stated context. The conflict list gives the al
 | C10 | RoleDock / AdminDock / AdminFabActionMenu | WorkerBottomBar/Fab, RoleBottomBar/RoleFab, native RoleTabs and Admin create hub/owned dock. | Route ownership, safe-area and keyboard handling are different contracts. | `src/WorkerScreen.tsx:593` · `src/app/ios-worker/_layout.tsx:51` · `src/admin/AdminOwnedRoutePage.ios.tsx:25` · `src/admin/AdminCreateHubHost.ios.tsx:13` |
 | C11 | M3PickerSheet / M3AsyncPickerSheet | Shared PickerSheetContent, AdminItemCreatePicker and a dedicated Worker pallet picker. | Paging and search ownership differ. Dedicated pickers can add role-specific actions or staged results. | `src/preparation/PreparationSeriyoPicker.ios.tsx:11` · `src/admin/AdminItemCreatePicker.android.tsx:55` · `src/components/WorkerPaddonPicker.ios.tsx:1` |
 | C12 | AppStatusChip / AppInfoRow / AppDetailField | iOS order status and role metadata chips, daily work InfoRow, Admin ItemDetailRow. | Status/card treatment and label/value sizing differ. No common field contract resolves all uses. | `src/shared/orders/OrderListItem.ios.tsx:43` · `src/admin/AdminCustomerDetailNative.android.tsx:73` · `src/components/DailyWorkScreen.android.tsx:40` · `src/admin/AdminItemDetailNative.android.tsx:22` |
-| C13 | AlertDialog / AppTextInput dialog | WorkerAlert, WorkerFormDialog, PreparationInputDialog and direct native Alert in scoped flows. | Form validation, cancellation, keyboard containment and confirmation ownership differ. | `src/components/WorkerAlert.android.tsx:9` · `src/components/WorkerFormDialog.ios.tsx:19` · `src/preparation/PreparationInputDialog.ios.tsx:9` · `src/preparation/PreparationInventoryAssignmentSection.ios.tsx:21` |
+| C13 | AlertDialog / AppTextInput dialog | StandardAlert, WorkerFormDialog, PreparationInputDialog and direct native Alert in scoped flows. | Form validation, cancellation, keyboard containment and confirmation ownership differ. | `src/shared/dialogs/StandardAlert.android.tsx:9` · `src/components/WorkerFormDialog.ios.tsx:19` · `src/preparation/PreparationInputDialog.ios.tsx:9` · `src/preparation/PreparationInventoryAssignmentSection.ios.tsx:21` |
 | C14 | AppActionSheet | WorkerLongPressActions, Werka PDF BottomSheet and Preparation native menu. | Role adapters expose different action data and dismissal/result semantics. | `src/components/WorkerLongPressActions.tsx:39` · `src/werka/WerkaArchivePdfActionSheet.android.tsx:8` · `src/preparation/PreparationHome.ios.tsx:53` |
 | C15 | Preparation module list / M3SegmentSpacedColumn | Android grouped Compose ListItem menu and iOS Section/Button menu. | Visual grouping is platform-native. Production journal navigation is push vs replace. | `src/preparation/PreparationHome.android.tsx:73` · `src/preparation/PreparationHome.ios.tsx:43` |
 | C16 | PressableScale / SpringPressable | Worker row ripple, RoleHeaderButton pressed style and native SwiftUI controls. | Action semantics carry over. Press scale/spring timing is absent from the shared adapter props. | `src/components/WorkerQueueCard.android.tsx:17` · `src/shared/navigation/RoleHeaderButton.tsx:25` · `src/components/WorkerIconButton.ios.tsx:23` |

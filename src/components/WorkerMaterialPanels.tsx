@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef } from 'react';
 import { Text, View } from 'react-native';
 import { materialLinkStatusLabel } from '../workerMaterialLinkApi';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerOrderButton } from './WorkerOrderControls';
 import { useWorkerColors } from './useWorkerColors';
 import { useMaterialLinkRequestPanel, useWorkerMaterialUsePanel, type WorkerMaterialPanelProps } from './useWorkerMaterialPanels';
@@ -23,7 +23,7 @@ export function WorkerMaterialUsePanel(props: WorkerMaterialPanelProps) {
         }} /> : <WorkerOrderButton label={t('Kameraga ruxsat berish')} onPress={() => { void askPermission(); }} />}
       <Text accessibilityLiveRegion="polite" style={{ color: state.feedback === 'rejected' ? colors.error : colors.text, textAlign: 'center' }}>{state.feedbackText || p('worker.material_use.scan')}</Text>
     </View>}
-    <WorkerAlert alert={alert} onDismiss={dismissAlert} onCancel={cancelAlert} />
+    <StandardAlert alert={alert} onDismiss={dismissAlert} onCancel={cancelAlert} />
   </View>;
 }
 

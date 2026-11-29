@@ -7,7 +7,7 @@ import { sessionReadScope } from '../sessionReadScope';
 import { productionDataRevision } from '../shared/productionDataRevisionRuntime';
 import { createMaterialLinkRequests, decideMaterialLinkRequest, materialLinkRequests, useWorkerMaterial, workerMaterialCandidates, type MaterialLinkRoll } from '../workerMaterialLinkApi';
 import { MaterialLinkRequestState, WorkerMaterialUseState } from '../workerMaterialState';
-import type { WorkerAlertData } from './workerDialogTypes';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { WorkerMaterialRollPicker } from './WorkerMaterialRollPicker';
 import { useWorkerOrderText } from './useWorkerOrderText';
 
@@ -28,7 +28,7 @@ function useMaterialLifecycle(controller: Controller, visibleRef: RefObject<bool
 }
 export function useWorkerMaterialUsePanel(props: WorkerMaterialPanelProps) {
   const text = useWorkerOrderText(), [, redraw] = useReducer(value => value + 1, 0);
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null);
   const confirm = useRef<((value: boolean) => void) | null>(null), mounted = useRef(true), latest = useRef(props), labels = useRef(text);
   const visible = useRef(false);
   useLayoutEffect(() => { latest.current = props; labels.current = text; }, [props, text]);

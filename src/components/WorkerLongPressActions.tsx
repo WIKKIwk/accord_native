@@ -9,8 +9,8 @@ import type { QueueCursor } from '../workerOrderLogic';
 import type { QueueOrder } from '../workerApi';
 import { useWorkerColors } from './useWorkerColors';
 import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
-import { WorkerAlert } from './WorkerAlert';
-import type { WorkerAlertData } from './workerDialogTypes';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 import { WorkerIconButton } from './WorkerIconButton';
 import type { WorkerSheetIcon } from './WorkerSheetButton';
 import { StandardButton } from '../shared/buttons/StandardButton';
@@ -19,7 +19,7 @@ import { sessionReadScope } from '../sessionReadScope';
 
 export type WorkerActionChoice = 'astatka' | 'complete' | 'resume' | 'detach_roll' | {
   run: (readCursor: () => QueueCursor | null) => Promise<string>;
-  confirmation?: Omit<WorkerAlertData, 'onConfirm'>;
+  confirmation?: Omit<StandardAlertData, 'onConfirm'>;
 };
 type Props = { session: Session; apparatusId: string; operation: string; order: QueueOrder; prepared: WorkerPreparedActionSheet; onChoose: (action: WorkerActionChoice) => void };
 const labels: Record<WorkerMenuAction, string> = { cancel_start: '', temporary_pause: 'worker.temporary_pause.action', re_pause: 'worker.re_pause.action', reclose: 'worker.reclose.action', astatka: 'worker.bosma.astatka.title', finish: 'worker.finish.title', reopen: 'worker.print_preflight.reopen.action', resume: '', detach_roll: '' };
@@ -45,7 +45,7 @@ export function WorkerLongPressActions({ session, apparatusId, operation, order,
   const close = useContext(ContentSheetCloseContext);
   const menu = prepared.kind === 'menu' ? prepared.menu : null;
   const reactivation = prepared.kind === 'reactivation' ? prepared.reactivation : null;
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null);
   const chosen = useRef(false);
 
   function pick(choice: WorkerActionChoice) {
@@ -137,7 +137,7 @@ export function WorkerLongPressActions({ session, apparatusId, operation, order,
         <Text style={bodyStyle}>{p('worker.bosma.finish.description')}</Text>{actionButton('finish', 'filled')}
       </View>}
     </>}
-    <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
+    <StandardAlert alert={alert} onDismiss={() => setAlert(null)} />
   </View>;
 }
 

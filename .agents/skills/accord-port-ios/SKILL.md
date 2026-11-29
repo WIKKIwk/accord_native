@@ -55,10 +55,10 @@ src/<domain>/
 
 | Need | Use | Example |
 |---|---|---|
-| Layout and controls | `@expo/ui/swift-ui`, wrapped in `Host` | `WorkerAlert.ios.tsx` |
+| Layout and controls | `@expo/ui/swift-ui`, wrapped in `Host` | `StandardAlert.ios.tsx` |
 | Modifiers | `@expo/ui/swift-ui/modifiers` | `WorkerQueueList.ios.tsx` |
 | Long lists with pull to refresh | `List` with `listStyle`, `refreshable` | `WorkerQueueList.ios.tsx` |
-| Alerts | `Alert` with `Alert.Trigger`, `Alert.Message`, `Alert.Actions` | `WorkerAlert.ios.tsx` |
+| Alerts | `Alert` with `Alert.Trigger`, `Alert.Message`, `Alert.Actions` | `StandardAlert.ios.tsx` |
 | Menus | `MenuView` from `@expo/ui/community/menu` | `WorkerFab.ios.tsx` |
 | Bottom sheets | `useNativeSheet` from `src/nativeSheet.tsx`. It opens `src/app/sheet/[id].tsx`, which renders `BottomSheet` from `@expo/ui/community/bottom-sheet` | `WorkerOrderSheet.ios.tsx` |
 | Tabs | `NativeTabs` from `expo-router/native-tabs` | `src/app/ios-worker/_layout.tsx` |

@@ -1,8 +1,8 @@
 import { Alert, Button, Host, Text } from '@expo/ui/swift-ui';
 import { useWindowDimensions } from 'react-native';
-import type { WorkerAlertProps } from './workerDialogTypes';
+import type { StandardAlertProps } from './standardAlertTypes';
 
-export function WorkerAlert({ alert, onDismiss, onCancel }: WorkerAlertProps) {
+export function StandardAlert({ alert, onDismiss, onCancel }: StandardAlertProps) {
   const { width, height } = useWindowDimensions();
   if (!alert) return null;
   return <Host style={{ position: 'absolute', top: 0, left: 0, width, height }} pointerEvents="none">

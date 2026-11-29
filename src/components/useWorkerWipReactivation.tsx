@@ -12,7 +12,7 @@ import { WorkerPaddonFeedback } from './WorkerPaddonFeedback';
 import { useWorkerPaddonPresentation } from './useWorkerPaddonPresentation';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { useWorkerColors } from './useWorkerColors';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
 
 type Choice = 'reactivate' | 'details' | null;
@@ -33,7 +33,7 @@ function WipReactivationMenu({ review, choose }: { review: WorkerWipReactivation
     {!review.target && ['final_stage_closed', 'order_closed'].includes(review.reason) ? <WorkerSheetButton label={p('worker.reactivate.reason_details')}
       onPress={() => setReasonOpen(true)} /> : null}
     <WorkerSheetButton label={p('worker.reactivate.details')} icon={{ android: 'info', ios: 'info.circle' }} onPress={() => pick('details')} />
-    <WorkerAlert alert={reasonOpen ? { title: p(review.actionKey), message: p(reason), confirmLabel: p('worker.action.close') } : null} onDismiss={() => setReasonOpen(false)} />
+    <StandardAlert alert={reasonOpen ? { title: p(review.actionKey), message: p(reason), confirmLabel: p('worker.action.close') } : null} onDismiss={() => setReasonOpen(false)} />
   </View>;
 }
 

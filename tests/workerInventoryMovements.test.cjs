@@ -221,7 +221,7 @@ for (const platform of ['ios', 'android']) test(`${platform} actual inventory sc
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
     './useWorkerInventory': { useWorkerInventoryKey: () => 'account-key' },
     './useWorkerInventorySurface': { useWorkerInventorySurface: () => surface },
-    './WorkerAlert': { WorkerAlert: 'WorkerAlert' }, './WorkerFormField': { WorkerFormField: 'WorkerFormField' },
+    '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' }, './WorkerFormField': { WorkerFormField: 'WorkerFormField' },
     './WorkerInventoryScanner': { WorkerInventoryScanner: 'WorkerInventoryScanner' }, './WorkerInventorySheet': { WorkerInventorySheet: 'WorkerInventorySheet' },
     './WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' }, '../shared/filters/DropdownFilter.android': { DropdownFilter: 'DropdownFilter' },
   };

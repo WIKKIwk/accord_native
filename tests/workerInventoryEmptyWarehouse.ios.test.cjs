@@ -10,7 +10,7 @@ function render(warehouses) {
     '@expo/ui/swift-ui': new Proxy({}, { get: (_target, key) => key }),
     '@expo/ui/swift-ui/modifiers': new Proxy({}, { get: (_target, key) => (...args) => ({ name: key, args }) }),
     'expo-router': { Stack: { Screen: 'Screen' } }, 'react-native': { View: 'View' },
-    './WorkerAlert': { WorkerAlert: 'Alert' }, './WorkerInventoryScanner': {}, './WorkerInventorySheet': { WorkerInventorySheet: 'Sheet' },
+    '../shared/dialogs/StandardAlert': { StandardAlert: 'Alert' }, './WorkerInventoryScanner': {}, './WorkerInventorySheet': { WorkerInventorySheet: 'Sheet' },
     './useWorkerInventorySurface': { useWorkerInventorySurface: () => surface }, './useWorkerInventory': { useWorkerInventoryKey: () => 'worker' },
   };
   mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);

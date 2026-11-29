@@ -4,7 +4,7 @@ import { adminTemporarilyPauseWork, type AdminTemporaryPauseControl } from '../w
 import { prepareWorkerFabQr, workerFabErrorText, workerFabTemporaryPause, workerFabChanged } from '../workerFabQr';
 import { workerFabQrReads } from '../workerFabQrReads';
 import type { Apparatus } from '../workerApi';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerSwitchPrompt } from './WorkerSwitchPrompt';
 import { useWorkerOrderText } from './useWorkerOrderText';
 
@@ -82,7 +82,7 @@ export function WorkerInitialOrderSwitch(props: Props) {
   if (prompt.temporary) return <WorkerSwitchPrompt apparatus={apparatus.name} order={orderLabel} canComplete={prompt.complete}
     onChoose={choice => { if (choice === null) { choosing.current = true; setPrompt(null); } else void choose(choice === 'temporary_pause'); }} />;
   const bodyKey = prompt.mode === 'in_progress' ? 'worker.order.switch.complete_current' : ['laminate', 'glue', 'cut'].includes(apparatus.operation) ? 'worker.order.switch.report_current' : 'worker.order.switch.stop_current';
-  return <WorkerAlert alert={{ title: p('worker.order.switch.title'), message: `${p('worker.order.switch.current_order', { apparatus: apparatus.name, order: orderLabel })}\n\n${p(bodyKey)}`,
+  return <StandardAlert alert={{ title: p('worker.order.switch.title'), message: `${p('worker.order.switch.current_order', { apparatus: apparatus.name, order: orderLabel })}\n\n${p(bodyKey)}`,
     cancelLabel: p('worker.action.no'), confirmLabel: p('worker.order.switch.confirm'), onConfirm: () => { void choose(false); } }}
     onDismiss={() => setPrompt(null)} onCancel={() => { choosing.current = true; setPrompt(null); }} />;
 }

@@ -131,7 +131,7 @@ test('iOS scanned-WIP close requests native dismissal before releasing its paren
     react: { useContext: () => () => calls.push('native-close') },
     '@expo/ui/swift-ui': { Button: 'Button' }, '@expo/ui/swift-ui/modifiers': modifiers,
     './WorkerHistoryButton': { WorkerHistoryButton: 'HistoryButton' },
-    'react-native': { View: 'View', StyleSheet: { create: value => value } }, './BaseHost': {}, './WorkerAlert': {}, '../shared/sheets/ContentSheet': {}, './useWorkerScannedWips': {}, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
+    'react-native': { View: 'View', StyleSheet: { create: value => value } }, './BaseHost': {}, '../shared/dialogs/StandardAlert': {}, '../shared/sheets/ContentSheet': {}, './useWorkerScannedWips': {}, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
   }, '\nexport { CloseHistory };');
   const tree = CloseHistory({ onClose: () => calls.push('parent-unmount'), writing: false, label: 'Close' });
   tree.props.onPress(); assert.deepEqual(calls, ['native-close']);
@@ -201,7 +201,7 @@ test('daily QR sheet retains source detail order without generic history fields'
   const { DailyWorkDialogs } = load('components/DailyWorkDialogs.tsx', {
     react: { useEffect() {} }, './WorkerPaddonFeedback': { WorkerPaddonFeedback: 'Feedback' },
     'react-native': { Text: 'Text' }, './WorkerFormDialog': { WorkerFormDialog: 'Form' }, './DailyWorkCorrectionFields': {}, '../shared/sheets/ContentSheet': { ContentSheet: 'Sheet' },
-    './WorkerWipBatchDetails': { WorkerWipBatchDetails: 'Details' }, './WorkerAlert': { WorkerAlert: 'Alert' }, './useWorkerColors': { useWorkerColors: () => ({}) },
+    './WorkerWipBatchDetails': { WorkerWipBatchDetails: 'Details' }, '../shared/dialogs/StandardAlert': { StandardAlert: 'Alert' }, './useWorkerColors': { useWorkerColors: () => ({}) },
     './useWorkerOrderText': { useWorkerOrderText: () => ({ p, t: p }) }, '../dailyWorkPresentation': presentation,
   });
   const tree = DailyWorkDialogs({ session: { assigned_apparatus: [] }, model: { apparatusNames: {} }, actions: { controller: {}, state: {}, qrBatch: row, qrPresentationId: 8, canEdit: () => false } });

@@ -4,7 +4,7 @@ import { buttonStyle, contentShape, controlSize, disabled,
 import { useContext } from 'react';
 import { PlatformColor, StyleSheet, View } from 'react-native';
 import { BaseHost } from './BaseHost';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { useWorkerScannedWips, type WorkerScannedWipsProps } from './useWorkerScannedWips';
 import { ContentSheetCloseContext } from '../shared/sheets/contentSheetContext';
@@ -75,7 +75,7 @@ export function WorkerScannedWipHistory(props: WorkerScannedWipsProps) {
         </List>
       </BaseHost>}
     </View>
-    <View><WorkerAlert alert={alert} onDismiss={controller.cancelReturn} /></View>
+    <View><StandardAlert alert={alert} onDismiss={controller.cancelReturn} /></View>
   </ContentSheet>;
 }
 const styles = StyleSheet.create({

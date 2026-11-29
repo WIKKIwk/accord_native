@@ -16,7 +16,7 @@ test('shared scanner dialog retains the manual barcode label and value on iOS', 
   const calls = [], labels = { manual: 'Kodni kiriting', payload: 'QR / shtrix-kod', cancel: 'Bekor qilish', verify: 'Tekshirish' };
   const model = { labels, error: '', manualOpen: true, manual: 'ROLL-123', busy: false,
     setManual: value => calls.push(value), cancelManual() {}, confirmManual() {}, manualDismissed() {}, clearError() {} };
-  const mocks = { 'react/jsx-runtime': jsx, './WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+  const mocks = { 'react/jsx-runtime': jsx, '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' },
     './WorkerFormDialog': { WorkerFormDialog: 'WorkerFormDialog' }, './WorkerFormField': { WorkerFormField: 'WorkerFormField' } };
   mod.filename = filename; mod.paths = module.paths; mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, filename);

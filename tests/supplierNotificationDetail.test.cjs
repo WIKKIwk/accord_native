@@ -158,7 +158,7 @@ test.todo('an old response resolving after account reset must not mutate the nex
 test('both platform detail views keep native dialog, feedback and role navigation hooks', () => {
   for (const platform of ['ios', 'android']) {
     const source = fs.readFileSync(path.resolve(__dirname, '../src/shared/notification', `NotificationDetailScreen.${platform}.tsx`), 'utf8');
-    for (const expected of ['@v2 NotificationDetailScreen', 'WorkerAlert', 'PreparationNotice', 'ReasonDialog',
+    for (const expected of ['@v2 NotificationDetailScreen', 'StandardAlert', 'PreparationNotice', 'ReasonDialog',
       'controller.respond(false, reason)', 'controller.acknowledge()', 'controller.sendComment()',
       'notificationWerkaAction(policy, record, props.onWerkaDetail)', 'props.onBack', 'props.footer']) assert.ok(source.includes(expected), `${platform}: ${expected}`);
     if (platform === 'ios') assert.match(source, /<Modal visible transparent/);

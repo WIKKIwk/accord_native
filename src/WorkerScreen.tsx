@@ -44,8 +44,8 @@ import { ContentSheet } from './shared/sheets/ContentSheet';
 import { WorkerOrderDetails, WorkerOrderFreezeDetails } from './components/WorkerOrderDetails';
 import { WorkerWipHistory, WorkerWipHistorySheet, type WorkerWipHistorySheetHandle } from './components/WorkerWipHistory';
 import { WorkerLongPressActions, type WorkerActionChoice } from './components/WorkerLongPressActions';
-import { WorkerAlert } from './components/WorkerAlert';
-import type { WorkerAlertData } from './components/workerDialogTypes';
+import { StandardAlert } from './shared/dialogs/StandardAlert';
+import type { StandardAlertData } from './shared/dialogs/standardAlertTypes';
 import { DEFAULT_QUEUE_LIMIT, QUEUE_LIMITS, loadQueueLimit, saveQueueLimit, type QueueLimit } from './workerQueueLimit';
 import { useWorkerOrderText } from './components/useWorkerOrderText';
 import { workerPaddonApparatus } from './workerActivePaddon';
@@ -117,7 +117,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
   const { input: searchInput, query: searchScope } = useWorkerSearchInput(sessionReadScope(session));
   const [queueLimit, setQueueLimit] = useState<QueueLimit>(DEFAULT_QUEUE_LIMIT);
   const [limitReady, setLimitReady] = useState(false);
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null);
   const screenMounted = useRef(true);
   const queueRef = useRef<WorkerQueue | null>(null);
   const pendingAction = useRef<WorkerActionChoice | null>(null);
@@ -623,7 +623,7 @@ export function WorkerScreen({ session, onLogout, nativeNavigation = false, onNa
       {actionOrder ? <ContentSheet key={actionOrder.presentationId} dismissible compact fitContent measureContent heightFraction={0.86} onClose={() => closeOrderActions(actionOrder.presentationId)}>
         <WorkerLongPressActions session={session} apparatusId={actionOrder.apparatusId} operation={queue?.machines.find(machine => machine.id === actionOrder.apparatusId)?.operation ?? ''} order={actionOrder.order} prepared={actionOrder.prepared} onChoose={actionOrder.onChoose} />
       </ContentSheet> : null}
-      <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
+      <StandardAlert alert={alert} onDismiss={() => setAlert(null)} />
       <WorkerCutSheets notice={orderNotice} />
       {/* Keep the scanner alongside the mounted queue; opening it must not replace this page. */}
       {scannerOpen && <WorkerQrScanner key={scannerMachineId} session={session} apparatusId={scannerMachineId} apparatus={selectedMachine}

@@ -4,7 +4,7 @@ import { combinedClickable, fillMaxSize, fillMaxWidth, padding, semantics, size,
 import { SymbolView } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 import { BaseHost } from './BaseHost';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { ContentSheet } from '../shared/sheets/ContentSheet';
 import { useWorkerScannedWips, type WorkerScannedWipsProps } from './useWorkerScannedWips';
 
@@ -65,7 +65,7 @@ export function WorkerScannedWipHistory(props: WorkerScannedWipsProps) {
         </FieldGroup>
       </BaseHost>}
     </View>
-    <View><WorkerAlert alert={alert} onDismiss={controller.cancelReturn} /></View>
+    <View><StandardAlert alert={alert} onDismiss={controller.cancelReturn} /></View>
   </ContentSheet>;
 }
 const styles = StyleSheet.create({

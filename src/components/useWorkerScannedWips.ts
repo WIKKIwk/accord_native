@@ -4,7 +4,7 @@ import { adminReturnScannedWip, adminScannedWips } from '../scannedWipApi';
 import { sessionReadScope } from '../sessionReadScope';
 import { WorkerScannedWipsController, scannedWipLabels } from '../workerScannedWips';
 import { useWorkerOrderText } from './useWorkerOrderText';
-import type { WorkerAlertData } from './workerDialogTypes';
+import type { StandardAlertData } from '../shared/dialogs/standardAlertTypes';
 
 export type WorkerScannedWipsProps = { session: Session; apparatus: string; orderId: string; stage: string;
   onClose(): void; onMutationAttempted(): void };
@@ -26,7 +26,7 @@ export function useWorkerScannedWips({ session, apparatus, orderId, stage, onMut
     return () => { unsubscribe(); controller.deactivate(); };
   }, [controller, session]);
   const { p, t } = useWorkerOrderText();
-  const alert: WorkerAlertData | null = state.confirmation ? { title: p('worker.scanned_wip.return'),
+  const alert: StandardAlertData | null = state.confirmation ? { title: p('worker.scanned_wip.return'),
     message: `${state.confirmation.qr_payload}\n\n${p('worker.scanned_wip.confirm')}`,
     confirmLabel: p('worker.scanned_wip.return'), cancelLabel: p('worker.cancel_start.back'),
     onConfirm: () => { void controller.confirmReturn(state.confirmation); } } : null;

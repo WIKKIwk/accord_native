@@ -322,7 +322,7 @@ for (const platform of ['ios', 'android']) test(`${platform} real WorkerScreen o
   assert.equal(detail.type, 'OrderScreen'); assert.equal(detail.props.queueCursor, null);
   assert.equal(detail.props.preview.id, 'work-1'); assert.equal(detail.props.preview.state, 'in_progress');
   if (platform === 'ios') assert.equal(nodes(tree, 'ContentSheet').length, 1);
-  assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null, 'the old Navbat yangilanmoqda global gate must not block detail navigation');
+  assert.equal(nodes(tree, 'StandardAlert')[0].props.alert, null, 'the old Navbat yangilanmoqda global gate must not block detail navigation');
 });
 
 async function readyIosScreen() {
@@ -383,7 +383,7 @@ for (const platform of ['ios', 'android']) test(`${platform}: preflight confirma
   x.preparation.draftQuery = 'film';
   const list = queuePage(x.render(), station);
   await list.props.renderRow(list.props.rows[0], 0, 1, true).props.onLongPress();
-  const alert = nodes(x.render(), 'WorkerAlert')[0].props.alert;
+  const alert = nodes(x.render(), 'StandardAlert')[0].props.alert;
   assert.equal(typeof alert.onConfirm, 'function');
   alert.onConfirm(); await flush();
   assert.deepEqual(x.preparation.menuActionCursors, [null]);
@@ -435,7 +435,7 @@ test('worker drawer transfer opens the real inventory screen and permission loss
   const drawer = nodes(tree, 'Drawer')[0];
   drawer.props.onSelect('transfer'); tree = x.render();
   assert.equal(nodes(tree, 'WorkerInventoryScreen').length, 0);
-  assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null);
+  assert.equal(nodes(tree, 'StandardAlert')[0].props.alert, null);
   x.session.capabilities.push('inventory.movement.manage'); tree = x.render();
   nodes(tree, 'Drawer')[0].props.onSelect('transfer'); tree = x.render();
   assert.equal(nodes(tree, 'WorkerInventoryScreen').length, 1);
@@ -628,7 +628,7 @@ test('iOS retained unvalidated rows can open a scoped action menu, but a changed
   const getCursor = x.preparation.calls[0][4];
   assert.equal(getCursor(), null, 'the fresh scoped control read owns authorization while the list is unvalidated');
   assert.equal(menu.props.prepared, x.preparation.result);
-  assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null);
+  assert.equal(nodes(tree, 'StandardAlert')[0].props.alert, null);
   nodes(tree, 'FilteredList')[0].props.onSearchChange('new query'); x.render();
   assert.throws(getCursor, /worker.error.sync/);
 });
@@ -677,7 +677,7 @@ for (const platform of ['ios', 'android']) {
     await row.props.onLongPress(); let tree = x.render();
     assert.equal(nodes(tree, 'ContentSheet').length, 0); assert.equal(x.opened.length, 0);
     assert.equal(nodes(tree, 'WorkerCutSheets')[0].props.notice, 'worker.error.sync');
-    assert.equal(nodes(tree, 'WorkerAlert')[0].props.alert, null);
+    assert.equal(nodes(tree, 'StandardAlert')[0].props.alert, null);
     x.preparation.error = null; await screenRows(tree)[0].props.onLongPress(); tree = x.render();
     assert.equal(platform === 'ios' ? nodes(tree, 'WorkerLongPressActions').length : x.opened.length, 1);
     assert.equal(x.preparation.calls.length, 2);

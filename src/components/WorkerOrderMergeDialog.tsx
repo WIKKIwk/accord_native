@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 import type { WorkerMergeState } from '../workerOrderMerge';
-import { WorkerAlert } from './WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerFormDialog } from './WorkerFormDialog';
 import { useWorkerOrderText } from './useWorkerOrderText';
 import { useWorkerColors } from './useWorkerColors';
@@ -18,7 +18,7 @@ export function WorkerOrderMergeDialog({ state, orderNumber, onCancel, onConfirm
         `QR: ${state.qrLabel ?? ''}`, p('worker.merge.confirm.warning')].map((line, index) =>
         <Text key={index} style={{ color: colors.text, fontSize: 16 }}>{line}</Text>)}
     </WorkerFormDialog>
-    <WorkerAlert alert={state.phase === 'guidance' ? { title: p('worker.qr.guidance.title'), message: state.message ?? '',
+    <StandardAlert alert={state.phase === 'guidance' ? { title: p('worker.qr.guidance.title'), message: state.message ?? '',
       confirmLabel: p('worker.action.close') } : null} onDismiss={onCancel} />
   </>;
 }

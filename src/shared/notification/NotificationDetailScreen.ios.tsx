@@ -3,8 +3,8 @@ import { disabled, lineLimit } from '@expo/ui/swift-ui/modifiers';
 import { Stack } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { KeyboardAvoidingView, Modal, PlatformColor, Pressable, StyleSheet, View } from 'react-native';
-import { WorkerAlert } from '../../components/WorkerAlert';
-import type { WorkerAlertData } from '../../components/workerDialogTypes';
+import { StandardAlert } from '../dialogs/StandardAlert';
+import type { StandardAlertData } from '../dialogs/standardAlertTypes';
 import { useWorkerColors } from '../../components/useWorkerColors';
 import { PreparationList, usePreparationText } from '../../preparation/PreparationUI';
 import { PreparationNotice } from '../../preparation/PreparationNotice';
@@ -42,7 +42,7 @@ export function NotificationDetailScreen(props: NotificationDetailScreenProps) {
   const { controller, state, policy, role, notice } = useNotificationDetail(props);
   const t = usePreparationText(), locale = useSyncExternalStore(subscribeLocale, currentLocale, currentLocale);
   const input = useNativeState('');
-  const [alert, setAlert] = useState<WorkerAlertData | null>(null), [rejecting, setRejecting] = useState(false);
+  const [alert, setAlert] = useState<StandardAlertData | null>(null), [rejecting, setRejecting] = useState(false);
   useEffect(() => { if (!state.comment) input.set(''); }, [input, state.comment]);
   const confirm = (kind: 'approve' | 'acknowledge') => setAlert({ title: 'Tasdiqlash',
     message: kind === 'approve' ? 'Haqiqatan ham tasdiqlaysizmi?' : 'Haqiqatan ham shu holatni tasdiqlaysizmi?',
@@ -92,7 +92,7 @@ export function NotificationDetailScreen(props: NotificationDetailScreenProps) {
     </PreparationList>
     {notificationRoleHasDock(role) ? props.footer : null}
     <PreparationNotice message={t(notice)} />
-    <WorkerAlert alert={alert} onDismiss={() => setAlert(null)} />
+    <StandardAlert alert={alert} onDismiss={() => setAlert(null)} />
     {rejecting && <ReasonDialog close={() => setRejecting(false)} confirm={reason => {
       setRejecting(false); void controller.respond(false, reason);
     }} />}

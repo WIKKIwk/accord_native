@@ -34,7 +34,7 @@ function fixture(platform, state, confirm = false, locale = 'uz') {
     '@expo/ui/jetpack-compose': { useMaterialColors: () => ({ surfaceContainerLow: 'bg', surfaceContainer: 'card', surfaceContainerHighest: 'icon-bg', onSurface: 'fg', onSurfaceVariant: 'muted', secondaryContainer: 'highlight', onSecondaryContainer: 'selected', outlineVariant: 'outline' }) },
     'expo-symbols': { SymbolView: 'SymbolView' }, 'expo-router': { useFocusEffect: fn => { const clean = fn(); if (clean) cleanups.push(clean); } }, 'react-native': { ActivityIndicator: 'ActivityIndicator', FlatList: 'FlatList', Pressable: 'Pressable', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl',
       Text: 'Text', View: 'View', PlatformColor: value => value },
-    '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' }, '../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+    '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' }, '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' },
     './CustomerContext': { useCustomerText: () => ({ locale, text: key => key }) }, './CustomerStates': loadCustomerStates(platform), './customerPresentation': presentation,
     './useCustomerScreens': { useCustomerNotifications: () => state } };
   return { ...load(`CustomerNotificationsView.${platform}.tsx`, mocks), updates, cleanups, refs };
@@ -102,7 +102,7 @@ test('clear action presents V2 confirmation and only its confirm callback clears
     first.CustomerNotificationsScreen({ onOpenDetail() {}, onClearActionChanged: value => { clearAction = value; } });
     assert.equal(typeof clearAction, 'function'); clearAction(); assert.deepEqual(first.updates, [true]); assert.equal(clears, 0);
     const screen = fixture(platform, state, true).CustomerNotificationsScreen({ onOpenDetail() {} });
-    const alert = nodes(screen, item => item.type === 'WorkerAlert')[0].props.alert;
+    const alert = nodes(screen, item => item.type === 'StandardAlert')[0].props.alert;
     assert.deepEqual([alert.title, alert.message, alert.cancelLabel, alert.confirmLabel], ['clearTitle', 'clearAllNotificationsPrompt', 'no', 'yes']);
     alert.onConfirm(); await Promise.resolve(); assert.equal(clears, 1);
   }
@@ -115,7 +115,7 @@ test('initial feed loading takes priority, uses the common centered native state
     const loadingView = nodes(screen, n => n.type?.name === 'CustomerLoadingState')[0]; assert.ok(loadingView);
     assert.equal(nodes(screen, n => n.type === 'FlatList' || n.type === 'ScrollView' || n.type === 'List').length, 0);
     assert.ok(nodes(loadingView.type(loadingView.props), n => n.type === (platform === 'ios' ? 'ProgressView' : 'LoadingIndicator')).length);
-    assert.equal(nodes(screen, n => n.type === 'WorkerAlert')[0].props.alert.title, 'clearTitle');
+    assert.equal(nodes(screen, n => n.type === 'StandardAlert')[0].props.alert.title, 'clearTitle');
   }
 });
 

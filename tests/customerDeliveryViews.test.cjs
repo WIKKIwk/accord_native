@@ -38,7 +38,7 @@ function fixture(platform, state, stateValues = [false, null], text = key => key
       surfaceContainerHigh: 'header', outlineVariant: 'outline', secondaryContainer: 'status-bg', onSecondaryContainer: 'status-fg' }) },
     '@expo/ui/jetpack-compose/modifiers': { defaultMinSize: value => ['defaultMinSize', value], fillMaxWidth: () => ['fillMaxWidth'], testID: value => ['testID', value] },
     'react-native': { ActivityIndicator: 'ActivityIndicator', RefreshControl: 'RefreshControl', ScrollView: 'ScrollView', Text: 'Text', View: 'View', PlatformColor: value => value },
-    '../components/WorkerAlert': { WorkerAlert: 'WorkerAlert' }, '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' },
+    '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' }, '../components/WorkerQueueCard.android': { WorkerQueueCard: 'WorkerQueueCard' },
     './CustomerContext': { useCustomerText: () => ({ locale, text }) }, './CustomerStates': loadCustomerStates(platform, { text }),
     './customerLogic': logic, './customerDeliveryView': view, './customerPresentation': presentation,
     './CustomerReturnDialog': { CustomerReturnDialog: 'CustomerReturnDialog' }, './CustomerSnackbar': { CustomerSnackbar: 'CustomerSnackbar' },
@@ -64,7 +64,7 @@ test('both detail views preserve action order, discussion ID and reload on retur
 test('confirm and return actions send the V2 request parameters', async () => {
   for (const platform of ['ios', 'android']) {
     const calls = [], approved = fixture(platform, state(calls), [true, null]).CustomerDeliveryDetailScreen({ deliveryNoteID: 'dn', onChanged() {} });
-    const alert = nodes(approved, n => n.type === 'WorkerAlert')[0].props.alert;
+    const alert = nodes(approved, n => n.type === 'StandardAlert')[0].props.alert;
     assert.deepEqual([alert.title, alert.message, alert.cancelLabel, alert.confirmLabel], ['confirmTitle', 'confirmQuestion', 'no', 'yes']);
     alert.onConfirm(); await Promise.resolve(); assert.deepEqual(calls[0], { deliveryNoteID: 'dn', approve: true, mode: 'acceptAll' });
     for (const kind of ['partial', 'reject', 'claim']) {

@@ -241,7 +241,7 @@ for (const locale of ['uz', 'en', 'ru', 'ur']) test(`${locale}: confirmation pre
   const h = fixture(), p = harness('ios', {}, locale).p;
   h.flow.toggle(); await h.flow.scan('ROLL-002');
   const view = load('components/WorkerOrderMergeDialog.tsx', { 'react-native': { Text: 'Text' },
-    './WorkerFormDialog': { WorkerFormDialog: 'WorkerFormDialog' }, './WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+    './WorkerFormDialog': { WorkerFormDialog: 'WorkerFormDialog' }, '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' },
     './useWorkerOrderText': { useWorkerOrderText: () => ({ p }) }, './useWorkerColors': { useWorkerColors: () => ({ text: '#fff' }) } });
   let cancelled = 0, confirmed = 0;
   const tree = view.WorkerOrderMergeDialog({ state: h.flow.state, orderNumber: '0198', onCancel: () => cancelled++, onConfirm: () => confirmed++ });

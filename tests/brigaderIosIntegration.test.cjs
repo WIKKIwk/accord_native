@@ -161,7 +161,7 @@ test('iOS source inventory keeps feedback transient and removes the extra sheet 
   const modifiers = new Proxy({}, { get: (_target, name) => (...args) => ({ name, args }) });
   const api = load('components/WorkerInventoryScreen.ios.tsx', {
     '@expo/ui/swift-ui': new Proxy({}, { get: (_target, name) => String(name) }), '@expo/ui/swift-ui/modifiers': modifiers,
-    'react-native': { View: 'View' }, 'expo-router': { Stack: { Screen: 'Screen' } }, './WorkerAlert': { WorkerAlert: 'WorkerAlert' },
+    'react-native': { View: 'View' }, 'expo-router': { Stack: { Screen: 'Screen' } }, '../shared/dialogs/StandardAlert': { StandardAlert: 'StandardAlert' },
     './WorkerInventorySheet': { WorkerInventorySheet: 'WorkerInventorySheet' }, './useWorkerInventorySurface': { useWorkerInventorySurface: () => surface },
     './useWorkerInventory': { useWorkerInventoryKey: () => 'worker' },
   });

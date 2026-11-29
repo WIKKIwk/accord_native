@@ -72,7 +72,7 @@ function switchSetup({ temporary = true, complete = true, astatka = false, faile
       h.events.push(['read', order]); if (h.readGate) await h.readGate;
       return { bootstrap: order === 'new' ? { control_state: { control: { allowed_actions: ['start'] } } } : data };
     } }; } },
-    './WorkerAlert': { WorkerAlert: 'Alert' }, './WorkerSwitchPrompt': { WorkerSwitchPrompt: 'Prompt' }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p }) } });
+    '../shared/dialogs/StandardAlert': { StandardAlert: 'Alert' }, './WorkerSwitchPrompt': { WorkerSwitchPrompt: 'Prompt' }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p }) } });
   h.props = { session: {}, apparatus: { id: 'apparatus', name: 'Apparat', operation: 'laminate' }, orderId: 'old', orderLabel: 'Old', qr: 'QR', ready: true, data,
     current: () => h.valid, snapshot: () => null, onError: message => h.events.push(['error', message]), onReport: action => h.events.push(['report', action]),
     onPauseStart: () => h.events.push(['pause-start']), onPauseEnd: success => h.events.push(['pause-end', success]), onProceed: () => h.events.push(['proceed']) };

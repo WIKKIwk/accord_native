@@ -23,7 +23,7 @@ function setup(extra = {}) {
       runWorkerWipReactivation: async () => { h.writes++; return h.write ? h.write.promise : { attempted: true, succeeded: true, reason: '' }; } },
     './WorkerSheetButton': { WorkerSheetButton: 'Action' }, './WorkerPaddonDialog': { WorkerPaddonDialog: 'Dialog' }, './WorkerPaddonFeedback': { WorkerPaddonFeedback: 'Feedback' },
     './useWorkerPaddonPresentation': { useWorkerPaddonPresentation: () => presentation }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p }) },
-    './useWorkerColors': { useWorkerColors: () => ({}) }, './WorkerAlert': { WorkerAlert: 'Alert' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
+    './useWorkerColors': { useWorkerColors: () => ({}) }, '../shared/dialogs/StandardAlert': { StandardAlert: 'Alert' }, '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} },
   };
   mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, file);
@@ -131,7 +131,7 @@ function completedMenu(completed = true, platform = 'ios') {
       workerReactivationDenialKey: reason => `worker.reactivate.reason.${reason}`,
       runWorkerWipReactivation: async (_session, candidate, current) => { assert.equal(candidate, review); if (!current()) return { attempted: false, succeeded: false, reason: '' }; h.writes++; return { attempted: true, succeeded: true, reason: '' }; } },
     './useWorkerColors': { useWorkerColors: () => ({}) }, './useWorkerOrderText': { useWorkerOrderText: () => ({ p }) },
-    '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} }, './WorkerAlert': { WorkerAlert: 'Alert' }, './WorkerIconButton': { WorkerIconButton: 'Icon' }, '../shared/buttons/StandardButton': { StandardButton: 'Action' },
+    '../shared/sheets/contentSheetContext': { ContentSheetCloseContext: {} }, '../shared/dialogs/StandardAlert': { StandardAlert: 'Alert' }, './WorkerIconButton': { WorkerIconButton: 'Icon' }, '../shared/buttons/StandardButton': { StandardButton: 'Action' },
   };
   mod.require = id => Object.hasOwn(mocks, id) ? mocks[id] : require(id);
   mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, file);

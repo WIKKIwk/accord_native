@@ -1,9 +1,9 @@
 import { Button, Host } from '@expo/ui';
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import type { WorkerAlertProps } from './workerDialogTypes';
-import { useWorkerColors } from './useWorkerColors';
+import type { StandardAlertProps } from './standardAlertTypes';
+import { useWorkerColors } from '../../components/useWorkerColors';
 
-export function WorkerAlert({ alert, onDismiss, onCancel }: WorkerAlertProps) {
+export function StandardAlert({ alert, onDismiss, onCancel }: StandardAlertProps) {
   const colors = useWorkerColors();
   if (!alert) return null;
   return <Modal visible transparent animationType="fade" onRequestClose={onCancel ?? onDismiss}>

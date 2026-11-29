@@ -5,7 +5,7 @@ import { accessibilityHidden, background, buttonStyle, contentShape, fixedSize, 
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlatformColor, RefreshControl, ScrollView } from 'react-native';
-import { WorkerAlert } from '../components/WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { useCustomerText } from './CustomerContext';
 import { CustomerEmptyFeedState, CustomerLoadingState, CustomerRetryState } from './CustomerStates';
 import { customerLayoutDirection, customerNotificationRecord } from './customerPresentation';
@@ -63,7 +63,7 @@ export function CustomerNotificationsScreen({ onOpenDetail, onClearActionChanged
             </Button>;
           })}</Section>
       </List></Host>}
-    <WorkerAlert alert={confirm ? { title: text('clearTitle'), message: text('clearAllNotificationsPrompt'),
+    <StandardAlert alert={confirm ? { title: text('clearTitle'), message: text('clearAllNotificationsPrompt'),
       cancelLabel: text('no'), confirmLabel: text('yes'), onConfirm: () => { void state.clearAll(); } } : null} onDismiss={() => setConfirm(false)} />
   </>;
 }

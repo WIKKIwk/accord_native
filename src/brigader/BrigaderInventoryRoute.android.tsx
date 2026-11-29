@@ -8,7 +8,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAdminShell } from '../admin/AdminShellContext';
 import { AdminCreateMenu } from '../admin/AdminCreateMenu.android';
-import { WorkerAlert } from '../components/WorkerAlert';
+import { StandardAlert } from '../shared/dialogs/StandardAlert';
 import { WorkerInventoryScanner } from '../components/WorkerInventoryScanner';
 import { WorkerInventorySheet } from '../components/WorkerInventorySheet';
 import { WorkerQueueCard } from '../components/WorkerQueueCard.android';
@@ -94,7 +94,7 @@ export function BrigaderInventoryRoute() {
     </OrdersWorkspace>
     <AdminCreateMenu actions={actions} isCurrent={owner.current} openLabel={t('Amallar')} closeLabel={t('Yopish')} bottomOffset={insets.bottom + 16} />
     <WorkerInventorySheet session={shell.session} surface={surface} showFooter={false} />
-    <WorkerAlert alert={surface.alert} onDismiss={surface.dismissAlert} />
+    <StandardAlert alert={surface.alert} onDismiss={surface.dismissAlert} />
     <Host matchContents style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 }}><SnackbarHost ref={snackbar} /></Host>
   </View>;
 }
