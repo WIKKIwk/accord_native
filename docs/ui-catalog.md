@@ -36,6 +36,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | `ToolbarSheet` | Ichidagi ro‘yxat surilganda sarlavha va ✓ yopish tugmasini tepada saqlaydigan katta bottom sheet. | [src/shared/sheets/ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) | iOS | Tayyor |
 | `ContentSheet` | Tafsilotlar, tanlovlar va amallar uchun bottom sheet. Balandligi sozlanadi, sarlavha va tugmalarni ichki mazmun bilan berish mumkin. | `src/shared/sheets/ContentSheet` | iOS, Android | Tayyor |
 | `TwoPaneTransfer` | Ikki ro‘yxatni ustma-ust ko‘rsatadi va elementlarni biridan ikkinchisiga sudrab ko‘chirish imkonini beradi. Panellar orasidagi chiziqni tortib, ularning balandligini o‘zgartirish mumkin. | [src/shared/transfer](../src/shared/transfer/index.ts) | iOS, Android | Tayyor |
+| `QuickScanner` | Kichik kvadrat kamera oynasida QR yoki Data Matrix kodini o‘qiydi. Oyna ichida yo‘naltiruvchi to‘r, burchak belgilari va holat yozuvi bor. Sheet yoki sahifa ichiga joylanadi. | [src/shared/camera/QuickScanner](../src/shared/camera/QuickScanner.tsx) | iOS, Android | Tayyor |
 | `StandardAlert` | Qisqa xabar yoki tasdiqlash oynasini platformaning native dialogida ko‘rsatadi. | `src/shared/dialogs/StandardAlert` | iOS, Android | Tayyor |
 | `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
 | `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
@@ -115,6 +116,20 @@ const zone = (product: Product | null) => product
 
 Qolipchi → **Mahsulotga ko‘chirish** sahifasi shu komponentdan foydalanadi. Tanlash, 100 ta limit, tasdiqlash va ko‘chirish qoidalari `QolipProductTransferState`da qoladi. [Qolip ulanishi](../src/qolip/QolipProductTransferContent.tsx), [Props](../src/shared/transfer/transferTypes.ts)
 
+### QuickScanner
+
+`QuickScanner` alohida sahifa ochmasdan kamerani joyida ko‘rsatadi. Uni ixcham `ContentSheet` yoki sahifa kontenti ichiga joylang. Kamera holati ekranning o‘z hook’ida qoladi. Komponentga `camera` obyektini bering: `active`, ruxsat (`permission`, `checking`), `isCurrent`, `sessionKey`, `ready`, `failed` va ixtiyoriy `torch`. O‘qilgan kod `onDetect(raw, display)` orqali qaytadi. `status` kamera ichidagi pastki yozuvni, `busy` esa uning yonidagi indikatorni boshqaradi. Kamera ishga tushmasa, `failedText` ko‘rsatiladi. Chiroq yoki qo‘lda kiritish tugmasini `accessory`ga, kartaning ostidagi qatorni `children`ga bering. Android’da kamera `clipped` rejimida chiziladi, shuning uchun yumaloq burchak va scroll chegarasidan chiqib ketmaydi.
+
+```tsx
+import { QuickScanner } from '../shared/camera/QuickScanner';
+
+<QuickScanner status={status} busy={checking} failedText="Kamera ochilmadi"
+  camera={{ active, permission, checking: permissionChecking, isCurrent, sessionKey: `scan:${generation}`, ready, failed }}
+  onDetect={raw => { void lookup(raw); }} />
+```
+
+Qolipchi → **Mahsulotga ko‘chirish** sahifasidagi QR tugmasi skanerni shu komponent bilan ixcham sheet’da ochadi. [Qolip sheet’i](../src/qolip/QolipQrScanSheet.tsx), [Worker buyurtma skaneri](../src/OrderScreen.tsx)
+
 ### StandardAlert
 
 `StandardAlert`ni platforma suffiksisiz import qiling. `alert`ga sarlavha va xabarni bering. `null` qiymati oynani yopadi. `onConfirm` berilganda tasdiqlash va bekor qilish tugmalari chiqadi. Ekran tugma matnlarini va bajariladigan amalni uzatadi. `onDismiss` ochilish holatini tozalaydi. Bekor qilish uchun alohida amal kerak bo‘lsa, `onCancel`ni uzating. [Props](../src/shared/dialogs/standardAlertTypes.ts)
@@ -187,6 +202,7 @@ Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelec
 | `ContentSheet` balandligi, scroll va yopilish tartibi | [iOS](../src/shared/sheets/ContentSheet.ios.tsx), [Android](../src/shared/sheets/ContentSheet.android.tsx) |
 | Ikki panelli ko‘chirish: chiziq, drag, qabul qilish va xiralashish qoidalari | [TwoPaneTransfer](../src/shared/transfer/TwoPaneTransfer.tsx), [Umumiy qoidalar](../src/shared/transfer/transferModel.ts) |
 | Ko‘chirish qatori, sarlavha va ushlagich ko‘rinishi | [iOS](../src/shared/transfer/TransferParts.ios.tsx), [Android](../src/shared/transfer/TransferParts.android.tsx) |
+| Tezkor skaner kartasi, to‘r va holat yozuvi | [QuickScanner](../src/shared/camera/QuickScanner.tsx), [Android kamerani kesish](../src/shared/camera/cameraTexturePreview.ts) |
 | `StandardAlert` ko‘rinishi va tugmalari | [iOS](../src/shared/dialogs/StandardAlert.ios.tsx), [Android](../src/shared/dialogs/StandardAlert.android.tsx) |
 | Matnli standart tugma o‘lchami va ko‘rinishi | [StandardButton iOS](../src/shared/buttons/StandardButton.ios.tsx), [StandardButton Android](../src/shared/buttons/StandardButton.android.tsx), [Android tugma ko‘rinishi](../src/shared/buttons/SheetButton.tsx), [Android forma tugmasi](../src/shared/buttons/SubmitButton.android.tsx) |
 | Yopish X tugmasining ko‘rinishi | [StandardX iOS](../src/shared/buttons/StandardX.ios.tsx), [StandardX Android](../src/shared/buttons/StandardX.android.tsx), [Android bosish maydoni](../src/shared/buttons/StandardXPressable.tsx) |

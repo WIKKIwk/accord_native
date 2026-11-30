@@ -81,3 +81,7 @@ Paths in the first column are under V2 `lib/src/features/qolip/presentation/` un
 ## Source oracle exceptions
 
 The baseline product-transfer widget test uses an 800×600 surface: two confirmation/cancel taps miss offscreen buttons. A read-only harness using 800×1000 makes those two tests pass (four of five pass). The remaining test-mode assertion expects `DEMO-SALAD`, but location.itemCode stays `DEMO-HOTLUNCH`: V2 `mobile_api_qolip_product_transfer.dart:82–96` updates transfer/catalog overrides without updating `_testModeQolipLocations`; `methods_02.dart:5–10` returns that unchanged list. This is a source demo-state inconsistency, not a V4 live-transfer failure. V2 was never edited.
+
+## Deviations (user-requested)
+
+- Product transfer QR scan opens the shared `QuickScanner` in a compact sheet instead of V2's full `QolipRawQrScanScreen` page (user request, 2026-11-30). Scanner rules, raw-mode result and lookup are unchanged. `src/qolip/QolipQrScanSheet.tsx`.

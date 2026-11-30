@@ -3,6 +3,7 @@ import { CameraView, type BarcodeScanningResult, type BarcodeType, type CameraMo
 import { useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { CameraSurfaceGate } from './CameraSurfaceGate';
+import { cameraTexturePreviewSupported } from './cameraTexturePreview';
 import { isSynchronouslyTrue } from './synchronousGuard';
 
 export type CameraSurfaceProps = {
@@ -21,11 +22,13 @@ export type CameraSurfaceProps = {
   onDetection(event: BarcodeScanningResult): void;
   onMountError(event: CameraMountError): void;
   onReady?(): void;
+  /** Clip the preview to rounded or scrolled bounds (Android TextureView where the patched camera supports it). */
+  clipped?: boolean;
 };
 
 /** Permission requests, UI, parser, deduplication and navigation belong to the caller. */
 export function CameraSurface({ active, permission, checking, facing, torch, barcodeTypes, sessionKey, style, cameraRef,
-  isCurrent, onDetection, onMountError, onReady }: CameraSurfaceProps) {
+  isCurrent, onDetection, onMountError, onReady, clipped = false }: CameraSurfaceProps) {
   const enabled = active && checking === false && permission?.granted === true;
   const configKey = JSON.stringify([sessionKey, facing, barcodeTypes]);
   const token = useMemo(() => ({ enabled, configKey }), [enabled, configKey]);
@@ -44,7 +47,8 @@ export function CameraSurface({ active, permission, checking, facing, torch, bar
       gate.deliver(token, event, accepted => receive(snapshot, accepted));
     });
   };
-  return <CameraView key={configKey} ref={cameraRef} style={style} facing={facing} enableTorch={torch} barcodeScannerSettings={{ barcodeTypes }}
+  const texture = clipped && cameraTexturePreviewSupported ? { accordTexturePreview: true } : {};
+  return <CameraView key={configKey} {...texture} ref={cameraRef} style={style} facing={facing} enableTorch={torch} barcodeScannerSettings={{ barcodeTypes }}
     onBarcodeScanned={event => deliver(event, (snapshot, value) => snapshot.onDetection(value))}
     onMountError={event => deliver(event, (snapshot, value) => snapshot.onMountError(value))}
     onCameraReady={() => deliver(undefined, snapshot => snapshot.onReady?.())} />;

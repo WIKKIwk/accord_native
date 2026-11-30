@@ -317,6 +317,7 @@ Consumer totals count distinct V4 source files that render, forward or re-export
 | `QolipStorageMoldDetails` | `src/qolip/QolipStorageMoldDetails.tsx:19` | Renders qolip storage mold details content. Uses `ScrollView`. | base · RN | 4 · `src/qolip/QolipArchiveDetailScreenContent.tsx:47` |
 | `QolipStorageMoldPicker` | `src/qolip/QolipStorageMoldPickerContent.tsx:29` | Shows qolip storage mold picker. Uses `ActivityIndicator`. | base · RN | 4 · `src/qolip/QolipPaddonScreenContent.tsx:48` |
 | `QolipStorageQrDialog` | `src/qolip/` `QolipStorageQrDialog.android.tsx:12`, `QolipStorageQrDialog.ios.tsx:14` | Shows qolip storage qr dialog. Uses `Host`. | android, ios · Compose / RN / SwiftUI | 2 · `src/qolip/QolipArchiveDetailScreenContent.tsx:69` |
+| `QuickScanner` | `src/shared/camera/QuickScanner.tsx:29` | Small square camera card with guide grid, corner marks, status and optional torch/manual controls. | android, ios · RN | 1 · `src/qolip/QolipQrScanSheet.tsx:20` |
 | `RawSplitBusy` | `src/homashyo/` `RawSplitBusy.android.tsx:5`, `RawSplitBusy.ios.tsx:4` | Renders raw split busy content. Uses `Host`. | android, ios · Compose / SwiftUI | 4 · `src/homashyo/RawSplitFrame.android.tsx:32` |
 | `RawSplitDock` | `src/homashyo/RawSplitDock.android.tsx:9` | Renders raw split dock content. | android | 2 · `src/app/android-homashyo/chat/index.tsx:5` |
 | `RawSplitDrawer` | `src/homashyo/RawSplitDrawer.tsx:11` | Shows raw split drawer. | base · RN · Platform.OS | 2 · `src/app/android-homashyo/_layout.tsx:5` |

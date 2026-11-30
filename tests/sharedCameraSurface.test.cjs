@@ -17,7 +17,7 @@ function harness() {
   };
   const jsx = { jsx: (type, props, key) => ({ type, props, key }) };
   const { CameraSurface } = load('shared/camera/CameraSurface.tsx', { react, 'react/jsx-runtime': jsx,
-    'expo-camera': { CameraView: 'CameraView' }, './CameraSurfaceGate': gate,
+    'expo-camera': { CameraView: 'CameraView' }, './CameraSurfaceGate': gate, './cameraTexturePreview': { cameraTexturePreviewSupported: false },
     './synchronousGuard': load('shared/camera/synchronousGuard.ts') }, true);
   let props = { active: true, permission: { granted: true, canAskAgain: true }, checking: false, facing: 'back', torch: false,
     barcodeTypes: ['qr', 'datamatrix'], sessionKey: '1', isCurrent: () => true, onDetection: value => events.push(['detected', value]),

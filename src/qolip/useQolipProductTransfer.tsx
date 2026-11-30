@@ -5,7 +5,7 @@ import { MobileApiException } from '../shared/mobileApiException';
 import { qolipDataRevision } from '../shared/qolipDataRevision';
 import { QolipCatalogConfirm } from './QolipCatalogConfirm';
 import { QolipHomePicker } from './QolipHomePicker';
-import { QolipQrScannerScreen } from './QolipQrScanner';
+import { QolipQrScanSheet } from './QolipQrScanSheet';
 import { useQolipRole } from './QolipRoleContext';
 import type { QolipCatalogConfirmation } from './qolipCatalogConfirmation';
 import { qolipTransferProducts } from './qolipProductActionsApi';
@@ -51,8 +51,8 @@ export function useQolipProductTransfer() {
       const env = live.current; if (!env.role.isCurrent() || env.presentation.isOpen()) { resolve(null); return; }
       let result: string | null = null, finished = false;
       const finish = () => { if (finished) return; finished = true; pending.current.delete(finish); resolve(env.role.isCurrent() ? result : null); }; pending.current.add(finish);
-      env.presentation.open(<QolipQrScannerScreen session={env.role.session} boundary={env.role.boundary} mode="raw" onClose={() => env.presentation.close()}
-        onResult={value => { if (typeof value === 'string') result = value; env.presentation.close(); }} />, { presentation: 'page', onDismiss: finish });
+      env.presentation.open(<QolipQrScanSheet session={env.role.session} boundary={env.role.boundary} mode="raw" onClose={() => env.presentation.close()}
+        onResult={value => { if (typeof value === 'string') result = value; env.presentation.close(); }} />, { compact: true, fitContent: true, dismissible: true, onDismiss: finish });
     }),
     lookup: code => qolipScanQr(role.session, code, role.isCurrent),
     pickCandidate: candidates => showProduct(live.current.text('product_transfer.source'), async (query, offset, limit) => candidates.filter(item => `${item.code} ${item.name}`.toLowerCase().includes(query.trim().toLowerCase())).slice(offset, offset + limit), true),
