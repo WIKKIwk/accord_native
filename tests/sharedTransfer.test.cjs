@@ -8,7 +8,7 @@ const ts = require('typescript');
 
 const filename = path.resolve(__dirname, '../src/shared/transfer/transferModel.ts'), loaded = new Module(filename, module);
 loaded._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, filename);
-const { transferAccepts, transferBlocked, transferContains, transferDragItems, TransferSplit } = loaded.exports;
+const { transferAccepts, transferBlocked, transferContains, transferDragItems, transferFlex, TransferSplit } = loaded.exports;
 
 const id = item => item.id, movable = item => !item.locked, same = (a, b) => a === b;
 const a = { id: 'a' }, b = { id: 'b', locked: true }, c = { id: 'c' }, d = { id: 'd' };
@@ -38,14 +38,16 @@ test('drop hit-testing includes the zone edges', () => {
   assert.equal(transferContains(rect, { x: 50, y: 19 }), false);
 });
 
-test('divider follows touch delta over height within 24–76% and ignores ended touches', () => {
+test('divider follows each drag delta over height within 24–76%', () => {
   const split = new TransferSplit(); let changes = 0; const stop = split.subscribe(() => changes++);
-  assert.deepEqual(split.flex(), { top: 500, bottom: 500 });
-  split.start([{ identifier: 1, pageY: 100 }]); split.move([{ identifier: 1, pageY: 200 }]); assert.equal(split.getSnapshot(), 0.5, 'no height yet');
-  split.setHeight(1000); split.move([{ identifier: 1, pageY: 300 }]); assert.equal(split.getSnapshot(), 0.6); assert.deepEqual(split.flex(), { top: 600, bottom: 400 });
-  split.move([{ identifier: 1, pageY: 900 }]); assert.equal(split.getSnapshot(), 0.76);
-  split.move([{ identifier: 1, pageY: -2000 }]); assert.equal(split.getSnapshot(), 0.24);
-  split.end([{ identifier: 1, pageY: 0 }]); const before = split.getSnapshot(), seen = changes;
-  split.move([{ identifier: 1, pageY: 500 }]); assert.equal(split.getSnapshot(), before); assert.equal(changes, seen);
+  const flex = () => transferFlex(split.getSnapshot());
+  assert.deepEqual(flex(), { top: 500, bottom: 500 });
+  split.begin(); split.drag(100); assert.equal(split.getSnapshot(), 0.5, 'no height yet');
+  split.setHeight(1000); split.drag(200); assert.equal(split.getSnapshot(), 0.6); assert.deepEqual(flex(), { top: 600, bottom: 400 });
+  split.drag(800); assert.equal(split.getSnapshot(), 0.76);
+  split.drag(790); assert.equal(split.getSnapshot(), 0.75, 'reversing moves immediately after a clamp');
+  split.drag(-2000); assert.equal(split.getSnapshot(), 0.24); assert.deepEqual(flex(), { top: 240, bottom: 760 });
+  split.begin(); split.drag(111.4); assert.equal(flex().top, 351, 'a new drag starts from the current ratio');
+  const seen = changes; split.drag(NaN); assert.equal(changes, seen);
   stop();
 });

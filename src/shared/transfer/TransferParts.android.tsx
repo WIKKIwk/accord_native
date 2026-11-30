@@ -1,6 +1,7 @@
 import { Row, Text as NativeText } from '@expo/ui/jetpack-compose';
 import { weight } from '@expo/ui/jetpack-compose/modifiers';
 import { SymbolView } from 'expo-symbols';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BaseHost } from '../../components/BaseHost';
 import { useBaseTheme } from '../../components/useBaseTheme';
@@ -8,6 +9,11 @@ import type { TransferPickerHeaderProps, TransferRowProps } from './transferType
 
 // V2 M3SegmentedListGeometry: 18 dp outer corners, 6 dp joins and middle rows, 2 dp gaps.
 const large = 18, small = 6, gap = 2;
+
+/** Android headers and bottom bars already sit outside the screen content. */
+export function TransferPage({ children }: { children: ReactNode }) {
+  return <View style={styles.page}>{children}</View>;
+}
 
 /** M3 segmented row: index badge, `code • title`, supporting text and the drag handle. */
 export function TransferRow({ content, index, first, last, selected, disabled, lifted = false, onPress, handle, testID }: TransferRowProps) {
@@ -73,6 +79,7 @@ export function TransferVeil() {
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1 },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 8, overflow: 'hidden' },
   lifted: { elevation: 6 },
   content: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },

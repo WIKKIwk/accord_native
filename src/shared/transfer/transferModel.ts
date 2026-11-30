@@ -2,7 +2,6 @@
 
 export type TransferPoint = { x: number; y: number };
 export type TransferRect = { x: number; y: number; width: number; height: number };
-type Touch = { identifier: number | string; pageY: number };
 
 /**
  * V2 qolip and paddon payload: a selected row carries every selected, movable row of its zone in list order;
@@ -30,29 +29,25 @@ export function transferContains(rect: TransferRect, point: TransferPoint) {
   return point.x >= rect.x && point.x <= rect.x + rect.width && point.y >= rect.y && point.y <= rect.y + rect.height;
 }
 
-/** V2 TwoPaneTransfer divider: pointer delta over the layout height, kept within 24–76%. */
+/** V2 TwoPaneTransfer divider: each vertical drag delta over the layout height, kept within 24–76%. */
 export class TransferSplit {
   private ratio = 0.5;
   private height = 0;
-  private points = new Map<number | string, number>();
+  private last = 0;
   private listeners = new Set<() => void>();
   getSnapshot = () => this.ratio;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   setHeight(value: number) { this.height = Number.isFinite(value) ? value : 0; }
-  start(touches: readonly Touch[]) {
-    for (const touch of touches) if (Number.isFinite(touch.pageY)) this.points.set(touch.identifier, touch.pageY);
-  }
-  move(touches: readonly Touch[]) {
-    let next = this.ratio;
-    for (const touch of touches) {
-      if (!Number.isFinite(touch.pageY)) { this.points.delete(touch.identifier); continue; }
-      const previous = this.points.get(touch.identifier);
-      if (previous == null) continue;
-      this.points.set(touch.identifier, touch.pageY);
-      if (this.height > 0) next = Math.max(0.24, Math.min(0.76, next + (touch.pageY - previous) / this.height));
-    }
+  begin() { this.last = 0; }
+  /** `translationY` is the distance since the drag began; only its change moves the divider. */
+  drag(translationY: number) {
+    if (!Number.isFinite(translationY)) return;
+    const delta = translationY - this.last; this.last = translationY;
+    if (this.height <= 0) return;
+    const next = Math.max(0.24, Math.min(0.76, this.ratio + delta / this.height));
     if (next !== this.ratio) { this.ratio = next; this.listeners.forEach(listener => listener()); }
   }
-  end(touches: readonly Touch[]) { for (const touch of touches) this.points.delete(touch.identifier); }
-  flex() { const top = Math.round(this.ratio * 1000); return { top, bottom: 1000 - top }; }
 }
+
+/** Pane weights from the rendered ratio. Keep this a pure function of the snapshot: React Compiler caches method results. */
+export function transferFlex(ratio: number) { const top = Math.round(ratio * 1000); return { top, bottom: 1000 - top }; }

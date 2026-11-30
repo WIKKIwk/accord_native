@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from 'react-native';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
-import { TransferDropZone, TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
+import { TransferDropZone, TransferMessage, TransferPage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
 import { QolipProductTransferControls } from './QolipProductTransferNative';
 import { useQolipProductTransfer } from './useQolipProductTransfer';
 import type { QolipTransferProduct } from './qolipProductTransferState';
@@ -12,7 +12,7 @@ const sameProduct = (a: QolipTransferProduct, b: QolipTransferProduct) => normal
 export function QolipProductTransferContent() {
   const model = useQolipProductTransfer();
   if (model.loading) return <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
-  if (model.error) return <WorkerSheetButton label={model.text('action.retry')} onPress={() => { void model.controller.reload(); }} />;
+  if (model.error) return <TransferPage><WorkerSheetButton label={model.text('action.retry')} onPress={() => { void model.controller.reload(); }} /></TransferPage>;
   const disabled = model.saving || model.scanning;
   const header = (side: 'source' | 'target') => <TransferPickerHeader testID={`qolip-product-transfer-${side}`}
     title={model[side]?.name ?? model.text(`product_transfer.${side}`)} disabled={disabled} onPress={() => model.pickProduct(side === 'source')}
@@ -31,12 +31,12 @@ export function QolipProductTransferContent() {
       onMove={(molds, from, to) => { void model.controller.move(molds.map(moldId), from, to); }}
       empty={model.text('product_transfer.empty')} batchLabel={count => model.text('product_transfer.move', { count })} />;
   };
-  return <View style={{ flex: 1, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 16 }}>
+  return <TransferPage><View style={{ flex: 1, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 16 }}>
     <QolipProductTransferControls hint={model.text('product_transfer.hint')} scanLabel={model.text('scanner.title.mold')} refreshLabel={model.text('tasks.check')}
       disabled={disabled} scan={() => { void model.controller.scanSource(); }} refresh={() => { void model.controller.reload(); }} />
     <View style={{ flex: 1, paddingTop: 8 }}>
       <TwoPaneTransfer topHeader={header('source')} topBody={pane('source')} bottomHeader={header('target')} bottomBody={pane('target')} />
     </View>
     {model.content}
-  </View>;
+  </View></TransferPage>;
 }

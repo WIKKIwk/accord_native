@@ -2,11 +2,18 @@ import { Text as NativeText, VStack } from '@expo/ui/swift-ui';
 import { font, foregroundStyle, lineLimit, truncationMode } from '@expo/ui/swift-ui/modifiers';
 import { BlurView } from 'expo-blur';
 import { SymbolView } from 'expo-symbols';
+import type { ReactNode } from 'react';
 import { PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-screens/experimental';
 import { BaseHost } from '../../components/BaseHost';
 import type { TransferPickerHeaderProps, TransferRowProps } from './transferTypes';
 
 const corner = 12;
+
+/** The iOS 26 header and tab bar float over the screen; the native safe area keeps both panes between them. */
+export function TransferPage({ children }: { children: ReactNode }) {
+  return <SafeAreaView edges={{ top: true, bottom: true }}>{children}</SafeAreaView>;
+}
 
 /** Inset-grouped row: number badge, `code • title`, supporting text and the drag handle. */
 export function TransferRow({ content, index, first, last, selected, disabled, lifted = false, onPress, handle, testID }: TransferRowProps) {

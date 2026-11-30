@@ -5,7 +5,7 @@ import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-na
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useBaseTheme } from '../../components/useBaseTheme';
 import { TransferBatchLabel, TransferDragHandle, TransferMessage, TransferRow, TransferVeil } from './TransferParts';
-import { transferAccepts, transferBlocked, transferContains, transferDragItems, TransferSplit, type TransferPoint, type TransferRect } from './transferModel';
+import { transferAccepts, transferBlocked, transferContains, transferDragItems, transferFlex, TransferSplit, type TransferPoint, type TransferRect } from './transferModel';
 import type { TransferDropZoneProps, TwoPaneTransferProps } from './transferTypes';
 
 type NativeView = ComponentRef<typeof View>;
@@ -28,7 +28,7 @@ const rectOf = (view: NativeView) => new Promise<TransferRect>(resolve => view.m
 /** @v2 TwoPaneTransfer: two panes, a draggable divider holding the bottom header, and one drag across both panes. */
 export function TwoPaneTransfer({ topHeader, topBody, bottomHeader, bottomBody, testID }: TwoPaneTransferProps) {
   const { colors, direction } = useBaseTheme(), split = useMemo(() => new TransferSplit(), []);
-  useSyncExternalStore(split.subscribe, split.getSnapshot, split.getSnapshot);
+  const ratio = useSyncExternalStore(split.subscribe, split.getSnapshot, split.getSnapshot);
   const root = useRef<NativeView>(null), zones = useRef(new Map<object, Zone>()), active = useRef<{ drag: Drag; token: number } | null>(null), tokens = useRef(0);
   const [drag, setDrag] = useState<Drag | null>(null), [placement, setPlacement] = useState<Placement | null>(null), lift = useSharedValue(0);
   const clear = useCallback(() => { active.current = null; setDrag(null); setPlacement(null); lift.set(0); }, [lift]);
@@ -56,7 +56,12 @@ export function TwoPaneTransfer({ topHeader, topBody, bottomHeader, bottomBody, 
   }), [clear, lift]);
   const value = useMemo<TransferDrag>(() => ({ ...actions, drag }), [actions, drag]);
   const lifted = useAnimatedStyle(() => ({ transform: [{ translateY: lift.get() }] }));
-  const flex = split.flex();
+  const flex = transferFlex(ratio);
+  // The whole divider row drags, including the bottom header; a tap still reaches the header.
+  const divider = usePanGesture({ activeOffsetY: [-6, 6], runOnJS: true,
+    onActivate: () => split.begin(),
+    onUpdate: event => split.drag(event.translationY),
+  });
   return <GestureHandlerRootView style={styles.fill}><DragContext.Provider value={value}>
     <View ref={root} collapsable={false} testID={testID} style={[styles.fill, { direction: direction === 'rightToLeft' ? 'rtl' : 'ltr' }]}
       onLayout={event => split.setHeight(event.nativeEvent.layout.height)}>
@@ -65,13 +70,11 @@ export function TwoPaneTransfer({ topHeader, topBody, bottomHeader, bottomBody, 
         <View style={styles.gap} />
         <View style={styles.fill}>{topBody}</View>
       </View>
-      <View testID="transfer-divider" style={styles.divider} onTouchStart={event => split.start(event.nativeEvent.changedTouches)}
-        onTouchMove={event => split.move(event.nativeEvent.changedTouches)} onTouchEnd={event => split.end(event.nativeEvent.changedTouches)}
-        onTouchCancel={event => split.end(event.nativeEvent.changedTouches)}>
+      <GestureDetector gesture={divider}><View testID="transfer-divider" collapsable={false} style={styles.divider}>
         <View style={[styles.line, { backgroundColor: colors.outlineVariant }]} />
         <View style={styles.bottomHeader}>{bottomHeader}</View>
         <View style={[styles.line, { backgroundColor: colors.outlineVariant }]} />
-      </View>
+      </View></GestureDetector>
       <View style={{ flex: flex.bottom }}>{bottomBody}</View>
       {drag && placement && <Animated.View pointerEvents="none" style={[styles.feedback, { left: placement.left, top: placement.top, width: placement.width }, lifted]}>
         {drag.feedback}{drag.label != null && <TransferBatchLabel text={drag.label} />}
