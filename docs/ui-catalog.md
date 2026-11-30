@@ -35,6 +35,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
 | `ToolbarSheet` | Ichidagi ro‘yxat surilganda sarlavha va ✓ yopish tugmasini tepada saqlaydigan katta bottom sheet. | [src/shared/sheets/ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) | iOS | Tayyor |
 | `ContentSheet` | Tafsilotlar, tanlovlar va amallar uchun bottom sheet. Balandligi sozlanadi, sarlavha va tugmalarni ichki mazmun bilan berish mumkin. | `src/shared/sheets/ContentSheet` | iOS, Android | Tayyor |
+| `TwoPaneTransfer` | Ikki ro‘yxatni ustma-ust ko‘rsatadi va elementlarni biridan ikkinchisiga sudrab ko‘chirish imkonini beradi. Panellar orasidagi chiziqni tortib, ularning balandligini o‘zgartirish mumkin. | [src/shared/transfer](../src/shared/transfer/index.ts) | iOS, Android | Tayyor |
 | `StandardAlert` | Qisqa xabar yoki tasdiqlash oynasini platformaning native dialogida ko‘rsatadi. | `src/shared/dialogs/StandardAlert` | iOS, Android | Tayyor |
 | `RoleDrawer` | Sarlavha, bo‘limlar, faol band va ixtiyoriy pastki amal bilan yon menyuni ko‘rsatadi. | `src/shared/navigation/RoleDrawer` | iOS, Android | Tayyor |
 | `Drawer` | Worker bo‘limlari, biriktirilgan apparatlarning Paddon bandlari va chiqish tasdig‘ini bir joyda ulaydi. | [src/components/Drawer](../src/components/Drawer.native.tsx) | iOS, Android | Tayyor |
@@ -85,6 +86,34 @@ function SheetCloseButton() {
 `dismissible` pastga tortib yopishni yoqadi. `compact` kichikroq balandlik va ichki scroll beradi, `fitContent` oynani mazmuniga moslaydi. Maxsus balandlik kerak bo‘lsa, `heightFraction`ni uzating. [Props](../src/shared/sheets/contentSheetTypes.ts)
 
 Worker buyurtma tafsilotlarini standart balandlikda, uzoq bosish menyusini esa mazmuniga mos balandlikda ochadi. Admin apparat tanlashda `heightFraction={0.78}`dan foydalanadi. [Worker](../src/WorkerScreen.tsx), [Admin Android](../src/admin/FactoryLocationPickerSheet.android.tsx)
+
+### TwoPaneTransfer
+
+Barcha qismlarni `src/shared/transfer`dan platforma suffiksisiz import qiling. `TwoPaneTransfer`ga to‘rtta slot bering: `topHeader`, `topBody`, `bottomHeader`, `bottomBody`. Pastki sarlavha panellar orasidagi chiziq ichida turadi. Chiziqni tortganda yuqori panel balandligi 24% dan 76% gacha o‘zgaradi. Sarlavha uchun `TransferPickerHeader`dan foydalaning. Unga ko‘rinadigan nom, `icon: { ios, android }` va tanlash oynasini ochadigan `onPress` bering. Panel hali tanlanmagan bo‘lsa, `TransferMessage` ko‘rsating.
+
+Har bir panel tanasi `TransferDropZone`. Ekran unga panelning `zone` qiymatini, `items` ro‘yxatini, element ID’sini qaytaradigan `itemId`ni va ikki panel bir xilligini tekshiradigan `sameZone`ni beradi. Qator matni `row(item)` orqali `{ code, title, subtitle }` shaklida beriladi. Tanlangan ID’lar `selectedIds`da saqlanadi, qator bosilganda `onToggleSelect(id, zone)` chaqiriladi. `isItemDisabled` qatorni va uning ushlagichini o‘chiradi. `canMoveTo(item, target, source)` element qaysi panelga o‘ta olishini belgilaydi.
+
+Drag ≡ ushlagichni uzoq bosish bilan boshlanadi. Tanlangan qator sudralsa, shu paneldagi barcha tanlangan va o‘chirilmagan elementlar birga ko‘chadi. Boshqa qoida kerak bo‘lsa, `dragItems`ni bering. Bo‘sh massiv qaytarilsa, drag boshlanmaydi. Drag paytida ko‘chayotgan qatorlar o‘z panelidan yig‘ilib turadi. Kamida bitta element o‘ta olmaydigan panel xiralashadi. iOS’da u qo‘shimcha ravishda blur bilan yopiladi. Element boshqa panelga tashlanganda `onMove(items, from, to)` chaqiriladi. Tasdiqlash oynasi, API so‘rovi va natijani ko‘rsatish ekranning o‘zida qoladi. Bir nechta element sudralganda barmoq ostidagi qator tagida `batchLabel(count)` matni chiqadi. `scrollToTopKey`ning har yangi qiymati ro‘yxatni boshiga qaytaradi.
+
+```tsx
+import { TransferDropZone, TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
+
+const zone = (product: Product | null) => product
+  ? <TransferDropZone zone={product} items={moldsOf(product)} itemId={mold => mold.id} sameZone={(a, b) => a.code === b.code}
+      row={mold => ({ code: mold.code, title: mold.name, subtitle: mold.size })} selectedIds={selected}
+      isItemDisabled={mold => mold.inUse} canMoveTo={(mold, to, from) => !mold.inUse && to.code !== from.code}
+      onToggleSelect={toggle} onMove={(molds, from, to) => { void move(molds, from, to); }}
+      empty="Qolip yo‘q" batchLabel={count => `${count} ta qolip`} />
+  : <TransferMessage text="Mahsulotni tanlang" />;
+
+<TwoPaneTransfer
+  topHeader={<TransferPickerHeader title={source?.name ?? 'Manba'} icon={{ ios: 'shippingbox', android: 'inventory_2' }} onPress={pickSource} />}
+  topBody={zone(source)}
+  bottomHeader={<TransferPickerHeader title={target?.name ?? 'Nishon'} icon={{ ios: 'folder', android: 'drive_file_move' }} onPress={pickTarget} />}
+  bottomBody={zone(target)} />
+```
+
+Qolipchi → **Mahsulotga ko‘chirish** sahifasi shu komponentdan foydalanadi. Tanlash, 100 ta limit, tasdiqlash va ko‘chirish qoidalari `QolipProductTransferState`da qoladi. [Qolip ulanishi](../src/qolip/QolipProductTransferContent.tsx), [Props](../src/shared/transfer/transferTypes.ts)
 
 ### StandardAlert
 
@@ -156,6 +185,8 @@ Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelec
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
 | iOS sheet balandligi, scroll paytidagi sarlavha va ✓ tugmasi | [ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) |
 | `ContentSheet` balandligi, scroll va yopilish tartibi | [iOS](../src/shared/sheets/ContentSheet.ios.tsx), [Android](../src/shared/sheets/ContentSheet.android.tsx) |
+| Ikki panelli ko‘chirish: chiziq, drag, qabul qilish va xiralashish qoidalari | [TwoPaneTransfer](../src/shared/transfer/TwoPaneTransfer.tsx), [Umumiy qoidalar](../src/shared/transfer/transferModel.ts) |
+| Ko‘chirish qatori, sarlavha va ushlagich ko‘rinishi | [iOS](../src/shared/transfer/TransferParts.ios.tsx), [Android](../src/shared/transfer/TransferParts.android.tsx) |
 | `StandardAlert` ko‘rinishi va tugmalari | [iOS](../src/shared/dialogs/StandardAlert.ios.tsx), [Android](../src/shared/dialogs/StandardAlert.android.tsx) |
 | Matnli standart tugma o‘lchami va ko‘rinishi | [StandardButton iOS](../src/shared/buttons/StandardButton.ios.tsx), [StandardButton Android](../src/shared/buttons/StandardButton.android.tsx), [Android tugma ko‘rinishi](../src/shared/buttons/SheetButton.tsx), [Android forma tugmasi](../src/shared/buttons/SubmitButton.android.tsx) |
 | Yopish X tugmasining ko‘rinishi | [StandardX iOS](../src/shared/buttons/StandardX.ios.tsx), [StandardX Android](../src/shared/buttons/StandardX.android.tsx), [Android bosish maydoni](../src/shared/buttons/StandardXPressable.tsx) |
