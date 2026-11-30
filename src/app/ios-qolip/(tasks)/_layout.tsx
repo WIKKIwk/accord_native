@@ -1,2 +1,3 @@
 import { Stack } from 'expo-router';
-export default function Layout() { return <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }} />; }
+import { TabFreeze } from '../../../shared/navigation/TabFreeze';
+export default function Layout() { return <TabFreeze><Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }} /></TabFreeze>; }
