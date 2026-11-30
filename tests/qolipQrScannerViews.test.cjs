@@ -26,13 +26,15 @@ for (const platform of ['ios', 'android']) {
     const modifiers = new Proxy({}, { get: (_target, key) => (...args) => ({ key, args }) });
     const mocks = { react: { useCallback: fn => fn },
       'expo-router': { Stack: Object.assign(() => {}, { Screen: 'Screen' }), useFocusEffect: effect => effect() },
-      'react-native': { View: 'View', ActivityIndicator: 'ActivityIndicator', BackHandler: { addEventListener: (_name, callback) => {
+      'react-native': { View: 'View', Text: 'Label', Platform: { Version: '26' }, StyleSheet: { create: value => value },
+        ActivityIndicator: 'ActivityIndicator', BackHandler: { addEventListener: (_name, callback) => {
         back.press = callback; return { remove() {} }; } } },
       'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 34 }) },
       'expo-symbols': { SymbolView: 'SymbolView' },
       '@expo/ui/swift-ui': native, '@expo/ui/swift-ui/modifiers': modifiers,
       '@expo/ui/jetpack-compose': native, '@expo/ui/jetpack-compose/modifiers': modifiers,
       '../preparation/PreparationNotice': { PreparationNotice: 'Notice' },
+      '../shared/buttons': { StandardX: 'StandardX' }, 'expo-glass-effect': { GlassView: 'GlassView' },
       './QolipQrScannerPreview': { QolipQrScannerPreview: 'Preview' },
       './useQolipQrScanner': { useQolipQrScanner: () => scan },
     };
@@ -51,12 +53,16 @@ for (const platform of ['ios', 'android']) {
     assert.ok(preview); assert.equal(find(preview.props.status, node => node.type === 'Text')[0].props.children, 'source prompt');
     const retry = find(preview.props.error, node => node.type === 'Button')[0];
     (retry.props.onPress ?? retry.props.onClick)();
-    const flash = find(preview.props.torch, node => node.type === 'Button' || node.type === 'IconButton')[0];
+    const flash = find(platform === 'ios' ? preview.props.header : preview.props.torch, node => node.type === 'Button' || node.type === 'IconButton')[0];
     (flash.props.onPress ?? flash.props.onClick)(); assert.deepEqual(f.calls, ['retry', 'torch']);
     assert.equal(find(tree, node => node.type === 'Notice')[0].props.message, 'source snackbar');
     if (platform === 'ios') {
       const options = find(tree, node => node.type === 'Screen')[0].props.options; assert.equal(options.title, 'source title');
-      const button = find(options.headerLeft(), node => node.type === 'Button')[0]; button.props.onPress();
+      assert.equal(options.headerShown, false, 'the camera page draws its own floating controls');
+      assert.equal(preview.props.viewfinder, true);
+      assert.equal(find(preview.props.header, node => node.type === 'Label')[0].props.children, 'source title');
+      const close = find(preview.props.header, node => node.type === 'StandardX')[0];
+      assert.equal(close.props.label, 'action.back'); close.props.onPress();
     } else { assert.equal(f.back.press(), true); }
     assert.equal(f.calls.at(-1), 'close');
   });
