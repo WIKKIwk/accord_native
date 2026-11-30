@@ -1,5 +1,6 @@
 import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
+import type { FlatList } from 'react-native';
 
 export type TransferIcon = { ios: SFSymbol; android: AndroidSymbol };
 
@@ -43,6 +44,32 @@ export type TransferDropZoneProps<T, Z> = {
   batchLabel(count: number): string;
   /** Each new value scrolls the list back to its first row. */
   scrollToTopKey?: number;
+  testID?: string;
+};
+
+/** State of one row, handed to a custom `renderItem`. */
+export type TransferListItem<T> = { item: T; index: number; first: boolean; last: boolean; content: TransferRowContent; selected: boolean; disabled: boolean };
+
+export type TransferListProps<T> = {
+  items: readonly T[];
+  itemId(item: T): string;
+  row(item: T): TransferRowContent;
+  /** Shown when the list has no items. */
+  empty: string;
+  selectedIds?: ReadonlySet<string>;
+  isItemDisabled?(item: T): boolean;
+  /** Omitted: rows are read-only. */
+  onPressItem?(item: T): void;
+  /** Pull to refresh; the spinner stays until the returned promise settles. */
+  onRefresh?(): Promise<unknown> | void;
+  /** Loads the next page near the end of the list. */
+  onEndReached?(): void;
+  /** Replaces the default `TransferRow`, e.g. to add a drag handle. */
+  renderItem?(row: TransferListItem<T>): ReactNode;
+  scrollEnabled?: boolean;
+  /** Re-renders rows when it changes. */
+  extraData?: unknown;
+  listRef?: RefObject<FlatList<T> | null>;
   testID?: string;
 };
 

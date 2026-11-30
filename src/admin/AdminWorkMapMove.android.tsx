@@ -1,27 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { PanGesture } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
 import { useBaseTheme } from '../components/useBaseTheme';
 import { WorkerIconButton } from '../components/WorkerIconButton';
 import { WorkerQueueConnectionProgress } from '../components/WorkerQueueConnectionProgress';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
-import { OrdersList } from '../shared/orders/OrdersList';
-import { TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
-import { AdminWorkMapMoveRow } from './AdminWorkMapMoveRow';
-import type { AdminWorkMapMovePane, AdminWorkMapMoveProps } from './adminWorkMapMoveTypes';
+import { TransferList, TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
+import type { AdminWorkMapMovePane, AdminWorkMapMoveProps, AdminWorkMapMoveRow } from './adminWorkMapMoveTypes';
 
 type ListContext = { active?: boolean; pagerGesture?: PanGesture };
-const passthrough = () => true;
+const rowId = (row: AdminWorkMapMoveRow) => row.id;
+const rowContent = (row: AdminWorkMapMoveRow) => ({ code: row.code, title: row.title, subtitle: row.supporting });
 const header = (pane: AdminWorkMapMovePane) => <TransferPickerHeader testID={`admin-move-${pane.id}-picker`} title={pane.name} icon={{ ios: 'gearshape.2', android: 'precision_manufacturing' }} onPress={pane.onPick} />;
 
-function MovePane({ pane, active = true, pagerGesture }: { pane: AdminWorkMapMovePane } & ListContext) {
-  const { colors } = useBaseTheme(), offset = useSharedValue(0), height = useSharedValue(0);
+/** Read-only shared transfer list: no order selection, detail, drag or transfer callback. */
+function MovePane({ pane }: { pane: AdminWorkMapMovePane }) {
+  const { colors } = useBaseTheme();
   return <View style={styles.fill}>
-    {!pane.loaded ? <View style={styles.fill} /> : !pane.rows.length ? <TransferMessage text={pane.empty} /> :
-      <OrdersList active={active} pagerGesture={pagerGesture} headerOffset={offset} headerHeight={height} topInset={0} onRefresh={pane.onRefresh}
-        rows={pane.rows} rowKey={row => row.id} passthrough={passthrough}
-        userScrollPagination={pane.hasMore && pane.error == null && !pane.loading ? { distance: 400, loadMore: () => { void pane.onMore(); } } : undefined}
-        renderRow={(row, index) => <AdminWorkMapMoveRow row={row} first={index === 0} last={index === pane.rows.length - 1} />}>{null}</OrdersList>}
+    {!pane.loaded ? <View style={styles.fill} /> : <TransferList testID={`admin-move-${pane.id}-list`} items={pane.rows} itemId={rowId} row={rowContent}
+      empty={pane.empty} onRefresh={pane.onRefresh} onEndReached={pane.hasMore && pane.error == null && !pane.loading ? () => { void pane.onMore(); } : undefined} />}
     {pane.error != null && <View style={styles.retry} testID={`admin-move-${pane.id}-retry`}>
       <Text style={[styles.message, { color: colors.onSurfaceVariant }]}>{pane.error}</Text>
       <WorkerIconButton icon="refresh" label={pane.retryLabel} onPress={() => { void pane.onRefresh(); }} />
@@ -29,7 +25,8 @@ function MovePane({ pane, active = true, pagerGesture }: { pane: AdminWorkMapMov
   </View>;
 }
 
-export function AdminWorkMapMove({ active = true, pagerGesture, ...props }: AdminWorkMapMoveProps & ListContext) {
+/** `active` and `pagerGesture` come from the work map pager; the native list scrolls on its own. */
+export function AdminWorkMapMove(props: AdminWorkMapMoveProps & ListContext) {
   const { colors } = useBaseTheme();
   const top = props.panes.find(pane => pane.id === 'top'), bottom = props.panes.find(pane => pane.id === 'bottom');
   return <View style={styles.fill}>
@@ -40,8 +37,8 @@ export function AdminWorkMapMove({ active = true, pagerGesture, ...props }: Admi
     {!!props.empty && <TransferMessage text={props.empty} />}
     <WorkerQueueConnectionProgress active={props.loading || props.panes.some(pane => pane.loading)} />
     {top && bottom && <View style={styles.split}>
-      <TwoPaneTransfer testID="admin-move" topHeader={header(top)} topBody={<MovePane pane={top} active={active} pagerGesture={pagerGesture} />}
-        bottomHeader={header(bottom)} bottomBody={<MovePane pane={bottom} active={active} pagerGesture={pagerGesture} />} />
+      <TwoPaneTransfer testID="admin-move" topHeader={header(top)} topBody={<MovePane pane={top} />}
+        bottomHeader={header(bottom)} bottomBody={<MovePane pane={bottom} />} />
     </View>}
   </View>;
 }

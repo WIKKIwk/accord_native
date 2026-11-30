@@ -151,8 +151,8 @@ const nodes = tree => tree && typeof tree === 'object' ? [tree, ...[tree.props?.
 test('Move picker headers reuse the shared transfer header with the apparatus icon and pane callback', () => {
   const component = load('admin/AdminWorkMapMove.ios.tsx', { '@expo/ui': { ListItem: 'ListItem' }, '@expo/ui/swift-ui': {}, '@expo/ui/swift-ui/modifiers': {},
     'react-native': { ActivityIndicator: 'ActivityIndicator', View: 'View' }, 'react-native-reanimated': { useSharedValue: value => ({ value }) },
-    '../components/BaseHost': { BaseHost: 'BaseHost' }, '../shared/orders/OrdersList': { OrdersList: 'OrdersList' }, './AdminWorkMapMoveRow': { AdminWorkMapMoveRow: 'MoveRow' },
-    '../shared/transfer': { TwoPaneTransfer: 'Split', TransferPickerHeader: 'Header', TransferMessage: 'MoveEmpty' } }).AdminWorkMapMove;
+    '../components/BaseHost': { BaseHost: 'BaseHost' }, 
+    '../shared/transfer': { TwoPaneTransfer: 'Split', TransferPickerHeader: 'Header', TransferMessage: 'MoveEmpty', TransferList: 'TransferList' } }).AdminWorkMapMove;
   let picked = 0; const pane = id => ({ id, name: `Pechat ${id}`, rows: [], loaded: true, onPick: () => picked++ });
   const split = nodes(component({ panes: [pane('top'), pane('bottom')] })).find(row => row.type === 'Split'), header = split.props.bottomHeader;
   assert.equal(header.type, 'Header'); assert.equal(header.props.testID, 'admin-move-bottom-picker'); assert.equal(header.props.title, 'Pechat bottom');
@@ -170,61 +170,28 @@ for (const platform of ['ios', 'android']) test(`${platform} passive Move panes 
     '../components/WorkerIconButton': { WorkerIconButton: 'WorkerIconButton' },
     '../components/WorkerQueueConnectionProgress': { WorkerQueueConnectionProgress: 'WorkerProgress' },
     '../components/WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
-    '../shared/orders/OrdersList': { OrdersList: 'OrdersList' }, './AdminWorkMapMoveRow': { AdminWorkMapMoveRow: 'MoveRow' },
-    '../shared/transfer': { TwoPaneTransfer: 'Split', TransferPickerHeader: 'Header', TransferMessage: 'MoveEmpty' } }).AdminWorkMapMove;
-  const pane = { id: 'top', name: 'Pechat A', rows: [{ id: 'o', position: '1', code: '1', title: 'Film', supporting: 'P' }],
+    
+    '../shared/transfer': { TwoPaneTransfer: 'Split', TransferPickerHeader: 'Header', TransferMessage: 'MoveEmpty', TransferList: 'TransferList' } }).AdminWorkMapMove;
+  const pane = { id: 'top', name: 'Pechat A', rows: [{ id: 'o', position: '1', code: '17', title: 'Film', supporting: 'Ana' }],
     loading: false, loaded: true, error: null, hasMore: true, empty: 'empty', retryLabel: 'retry', moreLabel: 'more',
     onRefresh: async () => calls.push('refresh'), onMore: async () => calls.push('more'), onPick: () => calls.push('pick') };
   const bottom = { ...pane, id: 'bottom', name: 'Pechat B' }, tree = component({ loading: false, error: null, empty: '', retryLabel: 'retry', onRetry() {}, panes: [pane, bottom] });
-  assert.equal(nodes(tree).some(row => row.type === 'NativeText' && row.props.children === 'partial'), false);
   const split = nodes(tree).find(row => row.type === 'Split'); assert.equal(split.props.topHeader.props.title, pane.name); assert.equal(split.props.bottomHeader.props.title, bottom.name);
-  const wrapped = split.props.topBody, rendered = wrapped.type(wrapped.props), all = nodes(rendered);
-  const list = all.find(row => row.type === 'OrdersList'); await list.props.onRefresh();
-  const moveRow = platform === 'android' ? list.props.renderRow(list.props.rows[0], 0) : all.find(row => row.type === 'MoveRow');
-  assert.equal(moveRow.props.row, pane.rows[0]); assert.equal(moveRow.props.onPress, undefined);
-  split.props.topHeader.props.onPress();
-  if (platform === 'android') {
-    assert.equal(list.props.rowKey(pane.rows[0]), 'o');
-    assert.equal(list.props.userScrollPagination.distance, 400); list.props.userScrollPagination.loadMore();
-  } else all.find(row => row.type === 'Button' && row.props.label === 'more').props.onPress();
-  await tick();
-  assert.deepEqual(calls, ['refresh', 'pick', 'more']); assert.equal(all.some(row => row.props.onLongPress || row.props.onMove || row.props.onToggleSelect), false);
-  const emptyPane = { ...pane, rows: [], loaded: true, loading: true, error: 'failed', hasMore: false }, emptyBody = wrapped.type({ pane: emptyPane }), emptyTree = nodes(emptyBody);
-  assert.equal(emptyTree.find(row => row.type === 'MoveEmpty').props.text, 'empty'); assert.equal(emptyTree.some(row => row.type === 'OrdersList'), false);
-  const error = emptyTree.find(row => platform === 'ios' ? row.type === 'HStack' : row.props.testID === 'admin-move-top-retry');
+  const wrapped = split.props.topBody, body = props => nodes(wrapped.type(props)), list = body(wrapped.props).find(row => row.type === 'TransferList');
+  assert.equal(list.props.items, pane.rows); assert.equal(list.props.itemId(pane.rows[0]), 'o'); assert.equal(list.props.empty, 'empty');
+  assert.deepEqual(list.props.row(pane.rows[0]), { code: '17', title: 'Film', subtitle: 'Ana' });
+  assert.equal(list.props.onPressItem, undefined, 'rows open no detail'); assert.equal(list.props.renderItem, undefined, 'rows carry no drag handle');
+  await list.props.onRefresh(); list.props.onEndReached(); split.props.topHeader.props.onPress(); await tick();
+  assert.deepEqual(calls, ['refresh', 'more', 'pick']);
+  const failed = body({ pane: { ...pane, rows: [], loading: true, error: 'failed', hasMore: false } });
+  assert.equal(failed.find(row => row.type === 'TransferList').props.onEndReached, undefined);
+  const error = failed.find(row => platform === 'ios' ? row.type === 'HStack' : row.props.testID === 'admin-move-top-retry');
   assert.ok(error.props.children.some(value => value?.type === 'NativeText' && value.props.children === 'failed'));
-  assert.equal(error.props.onPress, undefined);
-  const retry = error.props.children.find(value => value?.type === (platform === 'ios' ? 'Button' : 'WorkerIconButton'));
-  if (platform === 'android') assert.equal(retry.props.label, 'retry');
-  retry.props.onPress();
-  await tick(); assert.deepEqual(calls, ['refresh', 'pick', 'more', 'refresh']);
-  const retained = nodes(wrapped.type({ pane: { ...pane, error: 'failed', loaded: true, loading: false } })), retainedList = retained.find(row => row.type === 'OrdersList');
-  assert.ok(retainedList);
-  if (platform === 'android') assert.equal(retainedList.props.userScrollPagination, undefined);
-  else {
-    assert.ok(retained.some(row => row.type === 'MoveRow'));
-    assert.equal(retained.some(row => row.type === 'Button' && row.props.label === 'more'), false);
-  }
-  const unloaded = nodes(wrapped.type({ pane: { ...pane, rows: [], loaded: false, loading: true } }));
-  assert.equal(unloaded.some(row => row.type === 'MoveEmpty' || row.type === 'OrdersList'), false);
+  error.props.children.find(value => value?.type === (platform === 'ios' ? 'Button' : 'WorkerIconButton')).props.onPress(); await tick();
+  assert.deepEqual(calls, ['refresh', 'more', 'pick', 'refresh']);
+  assert.equal(body({ pane: { ...pane, rows: [], loaded: false, loading: true } }).some(row => row.type === 'TransferList'), false, 'an unloaded pane stays blank');
 });
 
-for (const platform of ['ios', 'android']) test(`${platform} Move row shows the source rank and distinct code/title without action affordances`, () => {
-  const modifiers = new Proxy({}, { get: (_target, key) => value => ({ key, value }) });
-  const View = load(`admin/AdminWorkMapMoveRow.${platform}.tsx`, { '@expo/ui': { ListItem: 'ListItem' }, '@expo/ui/swift-ui': { HStack: 'HStack', VStack: 'VStack', Spacer: 'Spacer', RNHostView: 'RNHostView', Text: 'NativeText' },
-    '@expo/ui/swift-ui/modifiers': modifiers, 'react-native': { PlatformColor: value => value, View: 'View', Text: 'NativeText', StyleSheet: { create: value => value } },
-    '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { surfaceContainerLowest: 'surface', onSurface: 'text', onSurfaceVariant: 'muted' } }) },
-    '../components/WorkerQueueCard.android': { WorkerQueueCard: 'Card' }, './AdminClosedHistoryAccessories': { AdminClosedRank: 'Rank' },
-  }).AdminWorkMapMoveRow;
-  const row = { id: 'o', position: '3', code: '17', title: 'Film', supporting: 'Ana' }, tree = View({ row, first: true, last: false }), all = nodes(tree);
-  const badge = all.find(value => value.type === 'Rank'); assert.equal(badge.props.position, '3');
-  if (platform === 'ios') assert.equal(tree.type, 'HStack');
-  assert.equal(tree.props.onPress, undefined); assert.equal(tree.props.onLongPress, undefined); assert.equal(tree.props.onMove, undefined);
-  assert.ok(all.some(value => value.type === 'NativeText' && value.props.children === '17 • '));
-  assert.ok(all.some(value => value.type === 'NativeText' && (value.props.children === 'Film' || Array.isArray(value.props.children) && value.props.children.includes('Film'))));
-  if (platform === 'android') { assert.equal(tree.type, 'Card'); assert.equal(tree.props.first, true); assert.equal(tree.props.last, false); }
-  const noCode = nodes(View({ row: { ...row, code: '', supporting: '' } })); assert.equal(noCode.some(value => value.type === 'NativeText' && value.props.children === '17 • '), false);
-});
 test('iOS Move picker retains source order, selected state and exact choice callbacks', () => {
   const native = { Text: 'NativeText', VStack: 'VStack' }, calls = [];
   const View = load('admin/AdminWorkMapMovePicker.ios.tsx', { '@expo/ui': { ListItem: 'ListItem' },

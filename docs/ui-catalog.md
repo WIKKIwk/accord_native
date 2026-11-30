@@ -35,6 +35,7 @@ Rol route’ida `ProfileScreen`ga `session` va `onLogout` bering. Tayyorlov kunl
 | `FilteredList` | Sarlavha, top bar, qidiruv, filtrlar va yangilanadigan ro‘yxatni birga ko‘rsatadi. | [src/shared/lists/FilteredList](../src/shared/lists/FilteredList.tsx) | iOS, Android | Tayyor |
 | `ToolbarSheet` | Ichidagi ro‘yxat surilganda sarlavha va ✓ yopish tugmasini tepada saqlaydigan katta bottom sheet. | [src/shared/sheets/ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) | iOS | Tayyor |
 | `ContentSheet` | Tafsilotlar, tanlovlar va amallar uchun bottom sheet. Balandligi sozlanadi, sarlavha va tugmalarni ichki mazmun bilan berish mumkin. | `src/shared/sheets/ContentSheet` | iOS, Android | Tayyor |
+| `TransferList` | Ko‘chirish ro‘yxati: raqam belgisi, `kod • nom` va qo‘shimcha matnli guruhlangan qatorlar. Faqat o‘qish uchun yoki bosiladigan qilib ishlatiladi, refresh va keyingi sahifani yuklashni qo‘llaydi. | [src/shared/transfer](../src/shared/transfer/index.ts) | iOS, Android | Tayyor |
 | `TwoPaneTransfer` | Ikki ro‘yxatni ustma-ust ko‘rsatadi va elementlarni biridan ikkinchisiga sudrab ko‘chirish imkonini beradi. Panellar orasidagi chiziqni tortib, ularning balandligini o‘zgartirish mumkin. | [src/shared/transfer](../src/shared/transfer/index.ts) | iOS, Android | Tayyor |
 | `QuickScanner` | Kichik kvadrat kamera oynasida QR yoki Data Matrix kodini o‘qiydi. Oyna ichida yo‘naltiruvchi to‘r, burchak belgilari va holat yozuvi bor. Sheet yoki sahifa ichiga joylanadi. | [src/shared/camera/QuickScanner](../src/shared/camera/QuickScanner.tsx) | iOS, Android | Tayyor |
 | `StandardAlert` | Qisqa xabar yoki tasdiqlash oynasini platformaning native dialogida ko‘rsatadi. | `src/shared/dialogs/StandardAlert` | iOS, Android | Tayyor |
@@ -92,7 +93,7 @@ Worker buyurtma tafsilotlarini standart balandlikda, uzoq bosish menyusini esa m
 
 Barcha qismlarni `src/shared/transfer`dan platforma suffiksisiz import qiling. `TwoPaneTransfer`ga to‘rtta slot bering: `topHeader`, `topBody`, `bottomHeader`, `bottomBody`. Pastki sarlavha panellar orasidagi chiziq ichida turadi. Chiziqni yoki uning ichidagi sarlavhani vertikal tortganda yuqori panel balandligi 24% dan 76% gacha o‘zgaradi. Sarlavhani oddiy bosish tanlash oynasini ochadi. Gorizontal surish chiziqda ushlanmaydi, shuning uchun tab pager’i ichida ham ishlaydi. Komponent sahifa sarlavhasi, safe area va ma’lumot yuklashni bilmaydi, shuning uchun alohida route’da ham, tab yoki modul ichida ham bir xil joylashadi. Faqat alohida route’da butun kontentni `TransferPage` bilan o‘rang: iOS’da u panellarni shaffof native sarlavha va pastki tab bar orasida saqlaydi. Tab yoki modul ichida `TransferPage` kerak emas, `TwoPaneTransfer`ni `flex: 1` konteynerga to‘g‘ridan-to‘g‘ri qo‘ying. Sarlavha uchun `TransferPickerHeader`dan foydalaning. Unga ko‘rinadigan nom, `icon: { ios, android }` va tanlash oynasini ochadigan `onPress` bering. Panel hali tanlanmagan bo‘lsa, `TransferMessage` ko‘rsating.
 
-Panel tanasi istalgan kontent bo‘lishi mumkin, masalan sahifalanadigan faqat o‘qish uchun ro‘yxat. Elementlarni sudrab ko‘chirish kerak bo‘lsa, tanaga `TransferDropZone` bering. Ekran unga panelning `zone` qiymatini, `items` ro‘yxatini, element ID’sini qaytaradigan `itemId`ni va ikki panel bir xilligini tekshiradigan `sameZone`ni beradi. Qator matni `row(item)` orqali `{ code, title, subtitle }` shaklida beriladi. Tanlangan ID’lar `selectedIds`da saqlanadi, qator bosilganda `onToggleSelect(id, zone)` chaqiriladi. `isItemDisabled` qatorni va uning ushlagichini o‘chiradi. `canMoveTo(item, target, source)` element qaysi panelga o‘ta olishini belgilaydi.
+Panel tanasi istalgan kontent bo‘lishi mumkin. Ko‘chirish ko‘rinishidagi ro‘yxat faqat ko‘rsatish uchun kerak bo‘lsa, `TransferList`dan foydalaning (pastda). Elementlarni sudrab ko‘chirish kerak bo‘lsa, tanaga `TransferDropZone` bering. U ham qatorlarni `TransferList` orqali chizadi, shuning uchun ro‘yxatdagi tuzatish ikkalasiga birdan tegadi. Ekran unga panelning `zone` qiymatini, `items` ro‘yxatini, element ID’sini qaytaradigan `itemId`ni va ikki panel bir xilligini tekshiradigan `sameZone`ni beradi. Qator matni `row(item)` orqali `{ code, title, subtitle }` shaklida beriladi. Tanlangan ID’lar `selectedIds`da saqlanadi, qator bosilganda `onToggleSelect(id, zone)` chaqiriladi. `isItemDisabled` qatorni va uning ushlagichini o‘chiradi. `canMoveTo(item, target, source)` element qaysi panelga o‘ta olishini belgilaydi.
 
 Drag ≡ ushlagichni uzoq bosish bilan boshlanadi. Tanlangan qator sudralsa, shu paneldagi barcha tanlangan va o‘chirilmagan elementlar birga ko‘chadi. Boshqa qoida kerak bo‘lsa, `dragItems`ni bering. Bo‘sh massiv qaytarilsa, drag boshlanmaydi. Drag paytida ko‘chayotgan qatorlar o‘z panelidan yig‘ilib turadi. Kamida bitta element o‘ta olmaydigan panel xiralashadi. iOS’da u qo‘shimcha ravishda blur bilan yopiladi. Element boshqa panelga tashlanganda `onMove(items, from, to)` chaqiriladi. Tasdiqlash oynasi, API so‘rovi va natijani ko‘rsatish ekranning o‘zida qoladi. Bir nechta element sudralganda barmoq ostidagi qator tagida `batchLabel(count)` matni chiqadi. `scrollToTopKey`ning har yangi qiymati ro‘yxatni boshiga qaytaradi.
 
@@ -125,10 +126,23 @@ Tab yoki modul ichida:
 Ishlatiladigan joylar:
 
 - Qolipchi → **Mahsulotga ko‘chirish**: alohida route, `TransferPage` bilan. Tanlash, 100 ta limit, tasdiqlash va ko‘chirish qoidalari `QolipProductTransferState`da qoladi. [Qolip ulanishi](../src/qolip/QolipProductTransferContent.tsx)
-- Admin → Ish xaritasi → **Ko‘chirish**: Ish xaritasi sahifasidagi modul, `TransferPage`siz. Panellar faqat o‘qish uchun buyurtmalar ro‘yxati, drag yo‘q. [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx)
+- Admin → Ish xaritasi → **Ko‘chirish**: Ish xaritasi sahifasidagi modul, `TransferPage`siz. Har bir panel faqat o‘qish uchun `TransferList`: refresh va keyingi sahifa bor, bosish va drag yo‘q. [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx)
 - Worker va Brigader → **Paddon ko‘chirish**: ikki Paddon `TransferDropZone` bilan. Tasdiqlash va ko‘chirish `useWorkerPaddonTransfer`da qoladi. [Panellar](../src/components/WorkerPaddonTransferPanes.tsx)
 
 [Props](../src/shared/transfer/transferTypes.ts)
+
+### TransferList
+
+Ko‘chirish sahifalaridagi ro‘yxatning o‘zi: har bir qatorda raqam belgisi, `kod • nom` va ostida qo‘shimcha matn. Qatorlar V2 kabi guruhlangan: iOS’da inset-grouped, Android’da M3 segmentli. `items`, `itemId`, `row(item)` (`{ code, title, subtitle }`) va bo‘sh ro‘yxat matni `empty`ni bering. `onPressItem` berilmasa, qatorlar faqat o‘qish uchun bo‘ladi. `selectedIds` raqam belgisini tanlangan rangga bo‘yaydi, `isItemDisabled` qatorni xiralashtiradi va bosishni o‘chiradi. `onRefresh` pastga tortib yangilashni yoqadi, spinner qaytarilgan promise tugaguncha turadi. `onEndReached` ro‘yxat oxiriga yaqinlashganda keyingi sahifani so‘raydi: sahifa yo‘q bo‘lsa, xato bo‘lsa yoki yuklanayotgan bo‘lsa, uni bermang. Drag ushlagichi kabi maxsus qator kerak bo‘lsa, `renderItem`dan foydalaning. `TransferDropZone` ham shunday qiladi.
+
+```tsx
+import { TransferList } from '../shared/transfer';
+
+<TransferList items={pane.rows} itemId={row => row.id} row={row => ({ code: row.code, title: row.title, subtitle: row.customer })}
+  empty="Zakaz yo‘q" onRefresh={pane.reload} onEndReached={pane.hasMore && !pane.loading ? () => { void pane.next(); } : undefined} />
+```
+
+Admin Ish xaritasi → Ko‘chirish panellari shu ro‘yxatdan foydalanadi. [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx), [Komponent](../src/shared/transfer/TransferList.tsx)
 
 ### QuickScanner
 
@@ -214,6 +228,7 @@ Worker menyusi uchun `Drawer`ga drawer holati, `displayName`, `active`, `onSelec
 | Profilni yangilash, ism va avatar tahriri | [ProfileScreen](../src/shared/profile/ProfileScreen.tsx) |
 | iOS sheet balandligi, scroll paytidagi sarlavha va ✓ tugmasi | [ToolbarSheet](../src/shared/sheets/ToolbarSheet.ios.tsx) |
 | `ContentSheet` balandligi, scroll va yopilish tartibi | [iOS](../src/shared/sheets/ContentSheet.ios.tsx), [Android](../src/shared/sheets/ContentSheet.android.tsx) |
+| Ko‘chirish ro‘yxati: bo‘sh holat, refresh, keyingi sahifa va qator holati | [TransferList](../src/shared/transfer/TransferList.tsx) |
 | Ikki panelli ko‘chirish: chiziq, drag, qabul qilish va xiralashish qoidalari | [TwoPaneTransfer](../src/shared/transfer/TwoPaneTransfer.tsx), [Umumiy qoidalar](../src/shared/transfer/transferModel.ts) |
 | Ko‘chirish qatori, sarlavha va ushlagich ko‘rinishi | [iOS](../src/shared/transfer/TransferParts.ios.tsx), [Android](../src/shared/transfer/TransferParts.android.tsx) |
 | Tezkor skaner kartasi, to‘r va holat yozuvi | [QuickScanner](../src/shared/camera/QuickScanner.tsx), [Android kamerani kesish](../src/shared/camera/cameraTexturePreview.ts) |

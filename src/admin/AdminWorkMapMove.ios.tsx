@@ -2,21 +2,19 @@ import { ListItem } from '@expo/ui';
 import { Button, HStack, Spacer, Text } from '@expo/ui/swift-ui';
 import { accessibilityLabel, labelStyle } from '@expo/ui/swift-ui/modifiers';
 import { ActivityIndicator, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import { BaseHost } from '../components/BaseHost';
-import { OrdersList } from '../shared/orders/OrdersList';
-import { TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
-import { AdminWorkMapMoveRow } from './AdminWorkMapMoveRow';
-import type { AdminWorkMapMovePane, AdminWorkMapMoveProps } from './adminWorkMapMoveTypes';
+import { TransferList, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
+import type { AdminWorkMapMovePane, AdminWorkMapMoveProps, AdminWorkMapMoveRow } from './adminWorkMapMoveTypes';
+
 const header = (pane: AdminWorkMapMovePane) => <TransferPickerHeader testID={`admin-move-${pane.id}-picker`} title={pane.name} icon={{ ios: 'gearshape.2', android: 'precision_manufacturing' }} onPress={pane.onPick} />;
+const rowId = (row: AdminWorkMapMoveRow) => row.id;
+const rowContent = (row: AdminWorkMapMoveRow) => ({ code: row.code, title: row.title, subtitle: row.supporting });
+
+/** Read-only shared transfer list: no order selection, detail, drag or transfer callback. */
 function MovePane({ pane }: { pane: AdminWorkMapMovePane }) {
-  const offset = useSharedValue(0), height = useSharedValue(0);
   return <View style={{ flex: 1 }}>
-    {!pane.loaded ? <View style={{ flex: 1 }} /> : !pane.rows.length ? <TransferMessage text={pane.empty} />
-      : <BaseHost style={{ flex: 1 }}><OrdersList active headerOffset={offset} headerHeight={height} topInset={0} onRefresh={pane.onRefresh}>
-        {pane.rows.map((row, index) => <AdminWorkMapMoveRow key={row.id} row={row} first={index === 0} last={index === pane.rows.length - 1} />)}
-        {pane.hasMore && pane.error == null && <Button label={pane.moreLabel} onPress={() => { void pane.onMore(); }} />}
-      </OrdersList></BaseHost>}
+    {!pane.loaded ? <View style={{ flex: 1 }} /> : <TransferList testID={`admin-move-${pane.id}-list`} items={pane.rows} itemId={rowId} row={rowContent}
+      empty={pane.empty} onRefresh={pane.onRefresh} onEndReached={pane.hasMore && pane.error == null && !pane.loading ? () => { void pane.onMore(); } : undefined} />}
     {pane.error != null && <BaseHost matchContents={{ vertical: true }}><HStack spacing={8}><Text>{pane.error}</Text><Spacer />
       <Button label={pane.retryLabel} systemImage="arrow.clockwise" onPress={() => { void pane.onRefresh(); }}
         modifiers={[labelStyle('iconOnly'), accessibilityLabel(pane.retryLabel)]} /></HStack></BaseHost>}

@@ -4,7 +4,8 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useBaseTheme } from '../../components/useBaseTheme';
-import { TransferBatchLabel, TransferDragHandle, TransferMessage, TransferRow, TransferVeil } from './TransferParts';
+import { TransferList } from './TransferList';
+import { TransferBatchLabel, TransferDragHandle, TransferRow, TransferVeil } from './TransferParts';
 import { transferAccepts, transferBlocked, transferContains, transferDragItems, transferFlex, TransferSplit, type TransferPoint, type TransferRect } from './transferModel';
 import type { TransferDropZoneProps, TwoPaneTransferProps } from './transferTypes';
 
@@ -108,9 +109,8 @@ export function TransferDropZone<T, Z>(props: TransferDropZoneProps<T, Z>) {
   const blocked = drag != null && transferBlocked(drag.items as T[], zone, drag.source as Z, sameZone, canMoveTo);
   return <View ref={view} collapsable={false} testID={testID} style={styles.zone}>
     <View pointerEvents={blocked ? 'none' : 'auto'} style={[styles.fill, blocked && styles.blocked]}>
-      {items.length ? <FlatList ref={list} data={items as T[]} keyExtractor={itemId} scrollEnabled={drag == null} extraData={drag}
+      <TransferList listRef={list} items={items} itemId={itemId} row={props.row} empty={empty} scrollEnabled={drag == null} extraData={drag}
         renderItem={({ item, index }) => <ZoneRow item={item} index={index} props={props} transfer={transfer} collapsed={dragging.has(itemId(item))} />} />
-        : <TransferMessage text={empty} />}
     </View>
     {blocked && <TransferVeil />}
   </View>;
