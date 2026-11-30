@@ -90,9 +90,9 @@ Worker buyurtma tafsilotlarini standart balandlikda, uzoq bosish menyusini esa m
 
 ### TwoPaneTransfer
 
-Barcha qismlarni `src/shared/transfer`dan platforma suffiksisiz import qiling. `TwoPaneTransfer`ga to‘rtta slot bering: `topHeader`, `topBody`, `bottomHeader`, `bottomBody`. Pastki sarlavha panellar orasidagi chiziq ichida turadi. Chiziqni yoki uning ichidagi sarlavhani vertikal tortganda yuqori panel balandligi 24% dan 76% gacha o‘zgaradi. Sarlavhani oddiy bosish tanlash oynasini ochadi. Butun sahifani `TransferPage` bilan o‘rang. iOS’da u panellarni shaffof native sarlavha va pastki tab bar orasida saqlaydi. Sarlavha uchun `TransferPickerHeader`dan foydalaning. Unga ko‘rinadigan nom, `icon: { ios, android }` va tanlash oynasini ochadigan `onPress` bering. Panel hali tanlanmagan bo‘lsa, `TransferMessage` ko‘rsating.
+Barcha qismlarni `src/shared/transfer`dan platforma suffiksisiz import qiling. `TwoPaneTransfer`ga to‘rtta slot bering: `topHeader`, `topBody`, `bottomHeader`, `bottomBody`. Pastki sarlavha panellar orasidagi chiziq ichida turadi. Chiziqni yoki uning ichidagi sarlavhani vertikal tortganda yuqori panel balandligi 24% dan 76% gacha o‘zgaradi. Sarlavhani oddiy bosish tanlash oynasini ochadi. Gorizontal surish chiziqda ushlanmaydi, shuning uchun tab pager’i ichida ham ishlaydi. Komponent sahifa sarlavhasi, safe area va ma’lumot yuklashni bilmaydi, shuning uchun alohida route’da ham, tab yoki modul ichida ham bir xil joylashadi. Faqat alohida route’da butun kontentni `TransferPage` bilan o‘rang: iOS’da u panellarni shaffof native sarlavha va pastki tab bar orasida saqlaydi. Tab yoki modul ichida `TransferPage` kerak emas, `TwoPaneTransfer`ni `flex: 1` konteynerga to‘g‘ridan-to‘g‘ri qo‘ying. Sarlavha uchun `TransferPickerHeader`dan foydalaning. Unga ko‘rinadigan nom, `icon: { ios, android }` va tanlash oynasini ochadigan `onPress` bering. Panel hali tanlanmagan bo‘lsa, `TransferMessage` ko‘rsating.
 
-Har bir panel tanasi `TransferDropZone`. Ekran unga panelning `zone` qiymatini, `items` ro‘yxatini, element ID’sini qaytaradigan `itemId`ni va ikki panel bir xilligini tekshiradigan `sameZone`ni beradi. Qator matni `row(item)` orqali `{ code, title, subtitle }` shaklida beriladi. Tanlangan ID’lar `selectedIds`da saqlanadi, qator bosilganda `onToggleSelect(id, zone)` chaqiriladi. `isItemDisabled` qatorni va uning ushlagichini o‘chiradi. `canMoveTo(item, target, source)` element qaysi panelga o‘ta olishini belgilaydi.
+Panel tanasi istalgan kontent bo‘lishi mumkin, masalan sahifalanadigan faqat o‘qish uchun ro‘yxat. Elementlarni sudrab ko‘chirish kerak bo‘lsa, tanaga `TransferDropZone` bering. Ekran unga panelning `zone` qiymatini, `items` ro‘yxatini, element ID’sini qaytaradigan `itemId`ni va ikki panel bir xilligini tekshiradigan `sameZone`ni beradi. Qator matni `row(item)` orqali `{ code, title, subtitle }` shaklida beriladi. Tanlangan ID’lar `selectedIds`da saqlanadi, qator bosilganda `onToggleSelect(id, zone)` chaqiriladi. `isItemDisabled` qatorni va uning ushlagichini o‘chiradi. `canMoveTo(item, target, source)` element qaysi panelga o‘ta olishini belgilaydi.
 
 Drag ≡ ushlagichni uzoq bosish bilan boshlanadi. Tanlangan qator sudralsa, shu paneldagi barcha tanlangan va o‘chirilmagan elementlar birga ko‘chadi. Boshqa qoida kerak bo‘lsa, `dragItems`ni bering. Bo‘sh massiv qaytarilsa, drag boshlanmaydi. Drag paytida ko‘chayotgan qatorlar o‘z panelidan yig‘ilib turadi. Kamida bitta element o‘ta olmaydigan panel xiralashadi. iOS’da u qo‘shimcha ravishda blur bilan yopiladi. Element boshqa panelga tashlanganda `onMove(items, from, to)` chaqiriladi. Tasdiqlash oynasi, API so‘rovi va natijani ko‘rsatish ekranning o‘zida qoladi. Bir nechta element sudralganda barmoq ostidagi qator tagida `batchLabel(count)` matni chiqadi. `scrollToTopKey`ning har yangi qiymati ro‘yxatni boshiga qaytaradi.
 
@@ -114,7 +114,21 @@ const zone = (product: Product | null) => product
   bottomBody={zone(target)} /></TransferPage>
 ```
 
-Qolipchi → **Mahsulotga ko‘chirish** sahifasi shu komponentdan foydalanadi. Tanlash, 100 ta limit, tasdiqlash va ko‘chirish qoidalari `QolipProductTransferState`da qoladi. [Qolip ulanishi](../src/qolip/QolipProductTransferContent.tsx), [Props](../src/shared/transfer/transferTypes.ts)
+Tab yoki modul ichida:
+
+```tsx
+<View style={{ flex: 1, paddingHorizontal: 4, paddingTop: 8 }}>
+  <TwoPaneTransfer topHeader={header(top)} topBody={<MovePane pane={top} />} bottomHeader={header(bottom)} bottomBody={<MovePane pane={bottom} />} />
+</View>
+```
+
+Ishlatiladigan joylar:
+
+- Qolipchi → **Mahsulotga ko‘chirish**: alohida route, `TransferPage` bilan. Tanlash, 100 ta limit, tasdiqlash va ko‘chirish qoidalari `QolipProductTransferState`da qoladi. [Qolip ulanishi](../src/qolip/QolipProductTransferContent.tsx)
+- Admin → Ish xaritasi → **Ko‘chirish**: Ish xaritasi sahifasidagi modul, `TransferPage`siz. Panellar faqat o‘qish uchun buyurtmalar ro‘yxati, drag yo‘q. [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx)
+- Worker va Brigader → **Paddon ko‘chirish**: ikki Paddon `TransferDropZone` bilan. Tasdiqlash va ko‘chirish `useWorkerPaddonTransfer`da qoladi. [Panellar](../src/components/WorkerPaddonTransferPanes.tsx)
+
+[Props](../src/shared/transfer/transferTypes.ts)
 
 ### QuickScanner
 

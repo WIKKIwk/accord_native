@@ -3,6 +3,7 @@ import type { Session } from '../auth';
 import { adminText, localizedGetter } from '../shared/localization';
 import { workerPaddonLocation, workerPaddonErrorText } from '../workerPaddonContent';
 import { workerPaddonMovable, type WorkerPaddon, type WorkerPaddonBatch } from '../workerPaddonModel';
+import { rezkaPaddonOrderSummary } from '../rezka/rezkaPaddonDisplay';
 import { rezkaPaddonWipContent } from '../rezka/rezkaPaddonWipModel';
 import { useWorkerPaddonOwner, useWorkerPaddonState } from './useWorkerPaddonOwner';
 import { useWorkerPaddonPresentation } from './useWorkerPaddonPresentation';
@@ -39,8 +40,15 @@ export function useWorkerPaddonTransfer({ session, apparatus = '' }: WorkerPaddo
       const snapshot = side === 'source' ? state.source : state.target, editable = controller.editable(snapshot);
       return { side, code: snapshot?.paddon.code ?? '', title: snapshot ? [snapshot.paddon.code, location(snapshot.paddon)].filter(Boolean).join(' • ')
         : p(`worker.paddon.transfer.${side}`), empty: p(snapshot ? 'worker.paddon.transfer.empty' : 'worker.paddon.transfer.choose'),
-        rows: (snapshot?.items ?? []).map(batch => ({ batch, ...rezkaPaddonWipContent(batch, state.catalog, session.profile, p),
-          selected: state.selectedCode === snapshot?.paddon.code && selected.has(batch.batch_id), selectable: editable && workerPaddonMovable(batch) && !blocked })),
+        editable, rows: (snapshot?.items ?? []).map(batch => {
+          const content = rezkaPaddonWipContent(batch, state.catalog, session.profile, p);
+          // @v2 TransferListRow: order summary over `quantity • QR`.
+          const payload = batch.payload_json && typeof batch.payload_json === 'object' && !Array.isArray(batch.payload_json) ? batch.payload_json as Record<string, unknown> : {};
+          const line = { title: rezkaPaddonOrderSummary({ order_id: String(batch.order_id ?? ''), label_item_name: String(batch.label_item_name ?? ''), payload_json: payload }), subtitle: [content.rows.find(row => row.key === 'worker.wip.info.quantity')?.value ?? '',
+            String(batch.qr_payload ?? '').trim()].filter(Boolean).join(' • ') };
+          return { batch, ...content, line, selected: state.selectedCode === snapshot?.paddon.code && selected.has(batch.batch_id),
+            selectable: editable && workerPaddonMovable(batch) && !blocked };
+        }),
       };
     });
   }, [state.source, state.target, state.selected, state.selectedCode, state.catalog, controller, session.profile, p, blocked, location]);

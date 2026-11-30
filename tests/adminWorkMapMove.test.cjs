@@ -148,45 +148,15 @@ test('changing only Move target invalidates old membership rather than reusing t
   pending[1].resolve(page('new')); await tick(); assert.equal(controller.getSnapshot().rows[0].id, 'new'); assert.equal(requests[1].target, c.id); controller.dispose();
 });
 const nodes = tree => tree && typeof tree === 'object' ? [tree, ...[tree.props?.children].flat(Infinity).flatMap(nodes)] : [];
-test('Move divider uses source delta/height, 24–76% bounds and rounded thousandths without transfer authority', () => {
-  const Split = load('admin/adminWorkMapMoveSplitState.ts').AdminWorkMapMoveSplit, split = new Split(); let changes = 0;
-  const unsubscribe = split.subscribe(() => changes++); assert.deepEqual(split.flex(), { top: 500, bottom: 500 });
-  split.start([{ identifier: 1, pageY: 100 }]); split.move([{ identifier: 1, pageY: 200 }]); assert.equal(split.getSnapshot(), 0.5);
-  split.setHeight(1000); split.move([{ identifier: 1, pageY: 300 }]); assert.equal(split.getSnapshot(), 0.6); assert.deepEqual(split.flex(), { top: 600, bottom: 400 });
-  split.move([{ identifier: 1, pageY: 700 }]); assert.equal(split.getSnapshot(), 0.76);
-  split.move([{ identifier: 1, pageY: 690 }]); assert.equal(split.getSnapshot(), 0.75); // Incremental reverse moves immediately after a clamp.
-  split.move([{ identifier: 1, pageY: -1000 }]); assert.equal(split.getSnapshot(), 0.24); assert.deepEqual(split.flex(), { top: 240, bottom: 760 });
-  split.start([{ identifier: 2, pageY: 0 }]); split.move([{ identifier: 2, pageY: 111.4 }]); assert.equal(split.flex().top, 351);
-  split.end([{ identifier: 2, pageY: 111.4 }]); const before = split.getSnapshot(); split.move([{ identifier: 2, pageY: 800 }]); assert.equal(split.getSnapshot(), before);
-  split.move([{ identifier: 1, pageY: -950 }]); assert.ok(Math.abs(split.getSnapshot() - (before + 0.05)) < 1e-12);
-  split.end([{ identifier: 1, pageY: -950 }]); unsubscribe(); const observed = changes; split.setHeight(Infinity); split.start([{ identifier: 3, pageY: 0 }]); split.move([{ identifier: 3, pageY: 100 }]);
-  assert.equal(changes, observed); assert.equal(Object.hasOwn(split, 'onMove'), false);
-});
-test('Move divider forwards boundary touch deltas without claiming taps and lays out both bodies', () => {
-  const Split = load('admin/adminWorkMapMoveSplitState.ts').AdminWorkMapMoveSplit; let instance;
-  const View = load('admin/AdminWorkMapMoveSplit.tsx', { react: { useMemo: fn => instance ??= fn(), useSyncExternalStore: (_subscribe, snapshot) => snapshot() },
-    'react-native': { View: 'View', StyleSheet: { create: value => value } }, '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { outlineVariant: 'outline' }, direction: 'rightToLeft' }) },
-    './adminWorkMapMoveSplitState': { AdminWorkMapMoveSplit: Split } }).AdminWorkMapMoveSplit;
-  const props = { topHeader: 'top header', topBody: 'top body', bottomHeader: 'bottom header', bottomBody: 'bottom body' };
-  let tree = nodes(View(props)), boundary = tree.find(row => row.props.testID === 'admin-move-divider'); assert.equal(tree[0].props.style[1].direction, 'rtl');
-  tree.find(row => row.props.onLayout).props.onLayout({ nativeEvent: { layout: { height: 500 } } });
-  const event = (id, pageY) => ({ nativeEvent: { changedTouches: [{ identifier: id, pageY }] } });
-  boundary.props.onTouchStart(event(1, 100)); boundary.props.onTouchMove(event(1, 150));
-  assert.equal(instance.getSnapshot(), 0.6); boundary.props.onTouchCancel(event(1, 150)); boundary.props.onTouchMove(event(1, 300)); assert.equal(instance.getSnapshot(), 0.6);
-  tree = nodes(View(props)); boundary = tree.find(row => row.props.testID === 'admin-move-divider');
-  assert.equal(tree.some(row => row.props.style?.flex === 600), true); assert.equal(tree.some(row => row.props.style?.flex === 400), true);
-  assert.deepEqual(boundary.props.children.map(row => row.props.children).filter(Boolean), ['bottom header']);
-  assert.equal(boundary.props.onStartShouldSetResponder, undefined); assert.equal(boundary.props.onMoveShouldSetResponder, undefined);
-});
-test('Move picker headers retain source apparatus icon, text, accessibility and their supplied callbacks', () => {
-  const Header = load('admin/AdminWorkMapMoveHeader.tsx', { 'expo-symbols': { SymbolView: 'SymbolView' },
-    'react-native': { Pressable: 'Pressable', Text: 'Text', StyleSheet: { create: value => value } },
-    '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { primaryContainer: 'bg', onPrimaryContainer: 'fg' }, direction: 'rightToLeft' }) } }).AdminWorkMapMoveHeader;
-  let picked = 0; const pane = { id: 'bottom', name: 'Pechat B', onPick: () => picked++ }, tree = nodes(Header({ pane })), button = tree[0];
-  assert.equal(button.props.testID, 'admin-move-bottom-picker'); assert.equal(button.props.accessibilityRole, 'button'); assert.equal(button.props.accessibilityLabel, pane.name); assert.equal(button.props.style[1].direction, 'rtl');
-  assert.deepEqual(tree.filter(row => row.type === 'SymbolView').map(row => row.props.name), [
-    { ios: 'gearshape.2', android: 'precision_manufacturing' }, { ios: 'chevron.down', android: 'expand_more' }]);
-  assert.equal(tree.find(row => row.type === 'Text').props.numberOfLines, 1); button.props.onPress(); assert.equal(picked, 1);
+test('Move picker headers reuse the shared transfer header with the apparatus icon and pane callback', () => {
+  const component = load('admin/AdminWorkMapMove.ios.tsx', { '@expo/ui': { ListItem: 'ListItem' }, '@expo/ui/swift-ui': {}, '@expo/ui/swift-ui/modifiers': {},
+    'react-native': { ActivityIndicator: 'ActivityIndicator', View: 'View' }, 'react-native-reanimated': { useSharedValue: value => ({ value }) },
+    '../components/BaseHost': { BaseHost: 'BaseHost' }, '../shared/orders/OrdersList': { OrdersList: 'OrdersList' }, './AdminWorkMapMoveRow': { AdminWorkMapMoveRow: 'MoveRow' },
+    '../shared/transfer': { TwoPaneTransfer: 'Split', TransferPickerHeader: 'Header', TransferMessage: 'MoveEmpty' } }).AdminWorkMapMove;
+  let picked = 0; const pane = id => ({ id, name: `Pechat ${id}`, rows: [], loaded: true, onPick: () => picked++ });
+  const split = nodes(component({ panes: [pane('top'), pane('bottom')] })).find(row => row.type === 'Split'), header = split.props.bottomHeader;
+  assert.equal(header.type, 'Header'); assert.equal(header.props.testID, 'admin-move-bottom-picker'); assert.equal(header.props.title, 'Pechat bottom');
+  assert.deepEqual(header.props.icon, { ios: 'gearshape.2', android: 'precision_manufacturing' }); header.props.onPress(); assert.equal(picked, 1);
 });
 for (const platform of ['ios', 'android']) test(`${platform} passive Move panes reuse native lists/summary rows with read-only refresh and pagination`, async () => {
   const calls = [], native = { Button: 'Button', HStack: 'HStack', Spacer: 'Spacer', Text: 'NativeText', IconButton: 'IconButton', RNHostView: 'RNHostView' },
@@ -200,19 +170,19 @@ for (const platform of ['ios', 'android']) test(`${platform} passive Move panes 
     '../components/WorkerIconButton': { WorkerIconButton: 'WorkerIconButton' },
     '../components/WorkerQueueConnectionProgress': { WorkerQueueConnectionProgress: 'WorkerProgress' },
     '../components/WorkerSheetButton': { WorkerSheetButton: 'WorkerSheetButton' },
-    '../shared/orders/OrdersList': { OrdersList: 'OrdersList' }, './AdminWorkMapMoveRow': { AdminWorkMapMoveRow: 'MoveRow' }, './AdminWorkMapMoveEmpty': { AdminWorkMapMoveEmpty: 'MoveEmpty' },
-    './AdminWorkMapMoveSplit': { AdminWorkMapMoveSplit: 'Split' }, './AdminWorkMapMoveHeader': { AdminWorkMapMoveHeader: 'Header' } }).AdminWorkMapMove;
+    '../shared/orders/OrdersList': { OrdersList: 'OrdersList' }, './AdminWorkMapMoveRow': { AdminWorkMapMoveRow: 'MoveRow' },
+    '../shared/transfer': { TwoPaneTransfer: 'Split', TransferPickerHeader: 'Header', TransferMessage: 'MoveEmpty' } }).AdminWorkMapMove;
   const pane = { id: 'top', name: 'Pechat A', rows: [{ id: 'o', position: '1', code: '1', title: 'Film', supporting: 'P' }],
     loading: false, loaded: true, error: null, hasMore: true, empty: 'empty', retryLabel: 'retry', moreLabel: 'more',
     onRefresh: async () => calls.push('refresh'), onMore: async () => calls.push('more'), onPick: () => calls.push('pick') };
   const bottom = { ...pane, id: 'bottom', name: 'Pechat B' }, tree = component({ loading: false, error: null, empty: '', retryLabel: 'retry', onRetry() {}, panes: [pane, bottom] });
   assert.equal(nodes(tree).some(row => row.type === 'NativeText' && row.props.children === 'partial'), false);
-  const split = nodes(tree).find(row => row.type === 'Split'); assert.equal(split.props.topHeader.props.pane, pane); assert.equal(split.props.bottomHeader.props.pane, bottom);
+  const split = nodes(tree).find(row => row.type === 'Split'); assert.equal(split.props.topHeader.props.title, pane.name); assert.equal(split.props.bottomHeader.props.title, bottom.name);
   const wrapped = split.props.topBody, rendered = wrapped.type(wrapped.props), all = nodes(rendered);
   const list = all.find(row => row.type === 'OrdersList'); await list.props.onRefresh();
   const moveRow = platform === 'android' ? list.props.renderRow(list.props.rows[0], 0) : all.find(row => row.type === 'MoveRow');
   assert.equal(moveRow.props.row, pane.rows[0]); assert.equal(moveRow.props.onPress, undefined);
-  split.props.topHeader.props.pane.onPick();
+  split.props.topHeader.props.onPress();
   if (platform === 'android') {
     assert.equal(list.props.rowKey(pane.rows[0]), 'o');
     assert.equal(list.props.userScrollPagination.distance, 400); list.props.userScrollPagination.loadMore();
@@ -255,13 +225,6 @@ for (const platform of ['ios', 'android']) test(`${platform} Move row shows the 
   if (platform === 'android') { assert.equal(tree.type, 'Card'); assert.equal(tree.props.first, true); assert.equal(tree.props.last, false); }
   const noCode = nodes(View({ row: { ...row, code: '', supporting: '' } })); assert.equal(noCode.some(value => value.type === 'NativeText' && value.props.children === '17 • '), false);
 });
-test('Move empty state centers the exact existing source text without a fake action', () => {
-  const View = load('admin/AdminWorkMapMoveEmpty.tsx', { 'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: value => value } },
-    '../components/useBaseTheme': { useBaseTheme: () => ({ colors: { onSurfaceVariant: 'muted' } }) } }).AdminWorkMapMoveEmpty;
-  const tree = View({ text: 'Tanlanmagan zakaz yo‘q' }); assert.equal(tree.props.style.alignItems, 'center'); assert.equal(tree.props.style.justifyContent, 'center');
-  assert.equal(tree.props.children.props.children, 'Tanlanmagan zakaz yo‘q'); assert.equal(tree.props.onPress, undefined);
-});
-
 test('iOS Move picker retains source order, selected state and exact choice callbacks', () => {
   const native = { Text: 'NativeText', VStack: 'VStack' }, calls = [];
   const View = load('admin/AdminWorkMapMovePicker.ios.tsx', { '@expo/ui': { ListItem: 'ListItem' },

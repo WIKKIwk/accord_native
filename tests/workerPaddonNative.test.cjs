@@ -342,38 +342,6 @@ for (const answer of ['No', 'Yes']) test(`iOS successor alert ${answer} preserve
     assert.equal(h.events.some(event => event[0] === 'successor'), answer === 'Yes');
   } finally { n.runner.dispose(); h.dispose(); }
 });
-test('Android Paddon transfer defers long-list rows while preserving selection and drag bindings', async () => {
-  const h = await setup('transfer', 'android'), n = native(h);
-  h.paddons.get('P1').items = Array.from({ length: 200 }, (_, index) => batch(`A${index}`));
-  await h.model.controller.load(); h.render();
-  h.files['components/useWorkerPaddonTransfer'] = { useWorkerPaddonTransfer: () => h.model };
-  h.files['components/useWorkerPaddonDrag'] = { useWorkerPaddonDrag: () => ({ drag: null, zone() {} }), WorkerPaddonDraggable: 'Draggable' };
-  const Component = h.load('components/WorkerPaddonTransfer.android').WorkerPaddonTransfer;
-  try {
-    let tree = n.render(Component, h.props), lists = walk(tree).filter(row => row.type === 'FlatList');
-    assert.equal(lists.length, 2); assert.equal(lists[0].props.data.length, 200);
-    assert.equal(node(tree, 'ScrollView'), undefined); assert.equal(node(tree, 'Draggable'), undefined);
-    const back = h.hardwareBack, item = lists[0].props.data[199], row = lists[0].props.renderItem({ item, index: 199 });
-    assert.equal(lists[0].props.keyExtractor(item), 'A199'); assert.equal(row.props.source, 'P1');
-    assert.equal(row.props.batch.batch_id, 'A199'); assert.equal(row.props.enabled, true);
-    row.props.onPress(); h.render(); tree = n.render(Component, h.props); lists = walk(tree).filter(row => row.type === 'FlatList');
-    assert.equal(lists[0].props.data[199].selected, true); assert.equal(h.hardwareBack, back);
-    assert(node(lists[1].props.ListEmptyComponent, 'Text'));
-  } finally { n.runner.dispose(); h.dispose(); }
-});
-test('long-press transfer checks the opposite native drop zone and rechecks its original account after asynchronous measurement', async () => {
-  const h = await setup('transfer'), n = native(h); h.paddons.get('P1').items = [batch('A'), batch('B')]; await h.model.controller.load(); h.render();
-  const useDrag = h.load('components/useWorkerPaddonDrag').useWorkerPaddonDrag, root = { current: { measureInWindow: callback => callback(0, 20) } };
-  const render = () => { n.runner.begin(); const result = useDrag(h.model, root); n.runner.flush(); return result; };
-  try {
-    h.model.controller.toggle('P1', 'A'); h.model.controller.toggle('P1', 'B'); h.render(); const drag = render();
-    drag.zone('P1', { measureInWindow: callback => callback(0, 0, 100, 100) });
-    let measure; drag.zone('P2', { measureInWindow: callback => { measure = callback; } });
-    drag.start('P1', batch('A'), { x: 10, y: 20 }); const ending = drag.end({ x: 10, y: 220 });
-    h.expire(); measure(0, 200, 100, 100); await ending;
-    assert.equal(h.events.some(e => e[0] === 'move'), false); assert.equal(h.model.presentation.data, null);
-  } finally { n.runner.dispose(); h.dispose(); }
-});
 test('iOS Paddon detail keeps the back button and action menu clear of the tab bar', async () => {
   const h = await setup('detail', 'ios'), n = native(h);
   h.paddons.get('P1').items = [batch('A', { bobina_kg: 1 }), batch('B', { bobina_kg: 12 }), batch('C', { bobina_kg: 151 }), batch('D', { bobina_kg: null })];
@@ -421,32 +389,44 @@ test('iOS Paddon detail menu preserves scan cancellation and confirmation', asyn
     assert.deepEqual(h.events.find(event => event[0] === 'add'), ['add', ['A']]); assert.equal(h.model.state.scanning, false);
   } finally { n.runner.dispose(); h.dispose(); }
 });
-test('a valid drop carries the selected batch to the opposite Paddon and cancellation never moves it', async () => {
-  const h = await setup('transfer'), n = native(h); h.paddons.get('P1').items = [batch('A'), batch('B')]; await h.model.controller.load(); h.render();
-  const useDrag = h.load('components/useWorkerPaddonDrag').useWorkerPaddonDrag;
-  const render = () => { n.runner.begin(); const result = useDrag(h.model, { current: null }); n.runner.flush(); return result; };
+const transferMocks = { TwoPaneTransfer: 'TwoPaneTransfer', TransferDropZone: 'TransferDropZone', TransferMessage: 'TransferMessage', TransferPickerHeader: 'TransferPickerHeader' };
+function transferPanes(h) { h.files['shared/transfer'] = transferMocks; const Panes = h.load('components/WorkerPaddonTransferPanes').WorkerPaddonTransferPanes; return () => Panes({ h: h.model }); }
+test('Paddon transfer binds both Paddons to the shared TwoPaneTransfer with V2 rows and one-sided selection', async () => {
+  const h = await setup('transfer', 'android');
+  h.paddons.get('P1').items = Array.from({ length: 200 }, (_, index) => batch(`A${index}`)); await h.model.controller.load(); h.render();
+  const render = transferPanes(h);
   try {
-    h.model.controller.toggle('P1', 'A'); h.model.controller.toggle('P1', 'B'); h.render(); const drag = render();
-    drag.zone('P2', { measureInWindow: callback => callback(0, 200, 100, 100) });
-    drag.start('P1', batch('A'), { x: 10, y: 10 }); drag.cancel(); await drag.end({ x: 10, y: 220 });
-    assert.equal(h.model.presentation.data, null);
-    drag.start('P1', batch('A'), { x: 10, y: 10 }); const operation = drag.end({ x: 10, y: 220 }); await tick(); h.render();
-    assert.match(h.model.presentation.data.message, /"count":2/); assert.equal(h.events.some(e => e[0] === 'move'), false);
-    await h.close(); await operation; assert.deepEqual(h.events.find(e => e[0] === 'move'), ['move', 'P1', 'P2', ['A', 'B']]);
-  } finally { n.runner.dispose(); h.dispose(); }
+    let tree = render(), top = tree.props.topBody, bottom = tree.props.bottomBody;
+    assert.equal(tree.type, 'TwoPaneTransfer'); assert.equal(tree.props.topHeader.type, 'TransferPickerHeader');
+    assert.equal(top.type, 'TransferDropZone'); assert.equal(top.props.zone, 'P1'); assert.equal(top.props.items.length, 200);
+    assert.equal(top.props.itemId(top.props.items[199]), 'A199'); assert.equal(typeof top.props.row(top.props.items[0]).title, 'string');
+    assert.equal(top.props.isItemDisabled(top.props.items[0]), false); assert.equal(bottom.props.zone, 'P2'); assert.equal(bottom.props.items.length, 0);
+    top.props.onToggleSelect('A199', 'P1'); h.render(); tree = render();
+    assert.equal(tree.props.topBody.props.selectedIds.has('A199'), true); assert.equal(tree.props.bottomBody.props.selectedIds.size, 0);
+    assert.equal(tree.props.topBody.props.canMoveTo(tree.props.topBody.props.items[0], 'P2', 'P1'), true);
+    assert.equal(tree.props.topBody.props.canMoveTo(tree.props.topBody.props.items[0], 'P1', 'P1'), false);
+  } finally { h.dispose(); }
 });
-test('the native long-press recognizer starts without release, suppresses a tap, and drops only on a noncancelled end', async () => {
-  const h = await setup(), n = native(h), calls = [], Component = h.load('components/useWorkerPaddonDrag').WorkerPaddonDraggable;
-  const props = { source: 'P1', batch: batch('A'), enabled: true, onPress: () => calls.push('tap'), children: jsx.jsx('Card', {}),
-    drag: { start: (...args) => calls.push(['start', ...args]), update: point => calls.push(['update', point]), end: point => calls.push(['end', point]), cancel: () => calls.push('cancel') } };
+test('a drag carries the selected batches to the opposite Paddon through the V2 confirmation', async () => {
+  const h = await setup('transfer'); h.paddons.get('P1').items = [batch('A'), batch('B'), batch('C')]; await h.model.controller.load(); h.render();
+  const render = transferPanes(h);
   try {
-    const tree = n.render(Component, props), gesture = tree.props.gesture, pressable = node(tree, 'Pressable');
-    assert.equal(gesture.activateAfterLongPress, 500); pressable.props.onPressIn(); gesture.onActivate({ absoluteX: 10, absoluteY: 20 });
-    assert.equal(calls[0][0], 'start'); pressable.props.onPress(); assert.equal(calls.includes('tap'), false);
-    gesture.onDeactivate({ canceled: true }); assert.equal(calls.some(e => e[0] === 'end'), false); gesture.onFinalize();
-    gesture.onActivate({ absoluteX: 10, absoluteY: 20 }); gesture.onDeactivate({ canceled: false, absoluteX: 30, absoluteY: 240 });
-    assert.deepEqual(calls.at(-1), ['end', { x: 30, y: 240 }]);
-  } finally { n.runner.dispose(); h.dispose(); }
+    h.model.controller.toggle('P1', 'A'); h.model.controller.toggle('P1', 'B'); h.render();
+    const zone = render().props.topBody.props, [a, , c] = zone.items;
+    assert.deepEqual(zone.dragItems(a, 'P1', zone.items).map(zone.itemId), ['A', 'B']);
+    assert.deepEqual(zone.dragItems(c, 'P1', zone.items).map(zone.itemId), ['C'], 'an unselected batch moves alone');
+    zone.onMove(zone.dragItems(a, 'P1', zone.items), 'P1', 'P2'); await tick(); h.render();
+    assert.match(h.model.presentation.data.message, /"count":2/); assert.equal(h.events.some(e => e[0] === 'move'), false);
+    await h.close(); await tick(); assert.deepEqual(h.events.find(e => e[0] === 'move'), ['move', 'P1', 'P2', ['A', 'B']]);
+  } finally { h.dispose(); }
+});
+test('a drop after the account changed never opens the transfer confirmation', async () => {
+  const h = await setup('transfer'); h.paddons.get('P1').items = [batch('A')]; await h.model.controller.load(); h.render();
+  const render = transferPanes(h);
+  try {
+    const zone = render().props.topBody.props; h.expire(); zone.onMove(zone.items, 'P1', 'P2'); await tick();
+    assert.equal(h.model.presentation.data, null); assert.equal(h.events.some(e => e[0] === 'move'), false);
+  } finally { h.dispose(); }
 });
 test('drawer destinations include only current assigned active cutting apparatus and discard a retired catalog response', async () => {
   const h = await setup('list'), runner = hooks(); h.packages.react = runner.react;

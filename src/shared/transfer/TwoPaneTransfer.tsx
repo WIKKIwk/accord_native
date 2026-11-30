@@ -58,7 +58,8 @@ export function TwoPaneTransfer({ topHeader, topBody, bottomHeader, bottomBody, 
   const lifted = useAnimatedStyle(() => ({ transform: [{ translateY: lift.get() }] }));
   const flex = transferFlex(ratio);
   // The whole divider row drags, including the bottom header; a tap still reaches the header.
-  const divider = usePanGesture({ activeOffsetY: [-6, 6], runOnJS: true,
+  // A horizontal swipe fails here so a surrounding tab pager keeps it.
+  const divider = usePanGesture({ activeOffsetY: [-6, 6], failOffsetX: [-12, 12], runOnJS: true,
     onActivate: () => split.begin(),
     onUpdate: event => split.drag(event.translationY),
   });
