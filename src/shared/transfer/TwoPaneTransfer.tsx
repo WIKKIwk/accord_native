@@ -110,6 +110,7 @@ export function TransferDropZone<T, Z>(props: TransferDropZoneProps<T, Z>) {
   return <View ref={view} collapsable={false} testID={testID} style={styles.zone}>
     <View pointerEvents={blocked ? 'none' : 'auto'} style={[styles.fill, blocked && styles.blocked]}>
       <TransferList listRef={list} items={items} itemId={itemId} row={props.row} empty={empty} scrollEnabled={drag == null} extraData={drag}
+        onRefresh={props.onRefresh} onEndReached={drag == null ? props.onEndReached : undefined}
         renderItem={({ item, index }) => <ZoneRow item={item} index={index} props={props} transfer={transfer} collapsed={dragging.has(itemId(item))} />} />
     </View>
     {blocked && <TransferVeil />}

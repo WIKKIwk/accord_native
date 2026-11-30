@@ -92,7 +92,8 @@ test('actual workspace catalog generation reaches the transport before a retired
   const controller = load('admin/adminWorkMapController', { './dartJsonString': dart, './adminWorkMapCurrent': current,
     './adminWorkMapAuditModel': audit, './adminWorkMapClosedModel': closed });
   const model = load('admin/adminWorkMapMoveModel', { './dartJsonString': dart });
-  const move = load('admin/adminWorkMapMoveController', { './adminWorkMapCurrent': current, './adminWorkMapController': controller, './adminWorkMapMoveModel': model });
+  const rules = load('admin/adminWorkMapMoveRules', { './adminWorkMapMoveModel': model, './productionMapPechatRules': load('admin/productionMapPechatRules') });
+  const move = load('admin/adminWorkMapMoveController', { './adminWorkMapCurrent': current, './adminWorkMapController': controller, './adminWorkMapMoveModel': model, './adminWorkMapMoveRules': rules });
   const Workspace = load('admin/adminWorkMapWorkspace', { './adminWorkMapCurrent': current, './adminWorkMapController': controller, './adminWorkMapMoveController': move }).AdminWorkMapWorkspace;
   const workspace = new Workspace({ isCurrent: f.witness, read: async () => null,
     readCatalog: operation => f.api.adminWorkMapCatalogReader(f.session, () => f.witness() && operation())(),

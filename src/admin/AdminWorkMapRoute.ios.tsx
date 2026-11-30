@@ -23,16 +23,19 @@ import { AdminWorkMapApparatusFilter, AdminWorkMapModules } from './AdminWorkMap
 import { adminWorkMapPresentation } from './adminWorkMapPresentation';
 import { adminWorkMapText } from './adminWorkMapText';
 import { useAdminShell } from './AdminShellContext';
+import { useAdminShellNotice } from './AdminShellNoticeProvider';
 import { useAdminWorkMapView } from './useAdminWorkMapView';
 
 function BoundWorkMap({ footer }: { footer?: ReactNode }) {
-  const view = useAdminWorkMapView(), { shell, locale, state, controller } = view, insets = useSafeAreaInsets();
+  const notice = useAdminShellNotice();
+  const view = useAdminWorkMapView(notice.showTopNotice), { shell, locale, state, controller } = view, insets = useSafeAreaInsets();
   const { chromeBackground } = useAdminShellTheme();
   const headerOffset = useSharedValue(0), headerHeight = useSharedValue(0), label = adminWorkMapText(locale);
   return <><Stack.Screen options={{ headerShown: false }} />
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: chromeBackground }}>
       <OrdersHeader search={view.query} searchPlaceholder={productionText('worker.queue.search.open', locale)} onSearchChange={view.search}
         onBack={view.goBack} onProfile={view.onProfile} profileAction={<AdminShellProfileAction />} />
+      {notice.topNotice}
       <AdminShellBodyFrame hasFooter={footer != null} testID="admin-work-map-body-frame">
       <BaseHost matchContents={{ vertical: true }}><AdminWorkMapModules {...view.controls} /></BaseHost>
       {view.controls.module === 'move' ? <AdminWorkMapMove {...view.move} /> : <BaseHost style={{ flex: 1 }}><OrdersList active headerOffset={headerOffset} headerHeight={headerHeight} topInset={0}

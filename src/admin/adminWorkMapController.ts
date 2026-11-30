@@ -12,7 +12,8 @@ export type AdminWorkMapPage = { projection: string; version: string; epoch: str
   total?: number; sequence_rows?: Record<string, any>; sequence_positions?: Record<string, number>;
   offset: number; length: number; next_cursor: string | null; order_ids: string[]; pending_ids: string[];
   order_rows: Record<string, any>; pending_rows: Record<string, any>; pending_orders: any[]; closed_orders: AdminWorkMapClosedOrder[];
-  workflow_audit: AdminWorkMapAuditReport | null; snapshot: { maps: any[]; revision?: number | null; order_customers?: Record<string, string> } | null };
+  workflow_audit: AdminWorkMapAuditReport | null; snapshot: { maps: any[]; revision?: number | null; order_customers?: Record<string, string>;
+    queue_states?: Record<string, Record<string, string>>; queue_action_controls?: Record<string, Record<string, any>> } | null };
 export type AdminWorkMapDetailTicket = { generation: number; id: string; kind: 'pending' | 'order'; epoch: string; revision: number | null;
   apparatus?: string; ordersSummary?: true };
 export type AdminWorkMapState = { query: string; rows: readonly AdminWorkMapRow[]; loading: boolean; loaded: boolean; error: string | null; hasMore: boolean; total: number; audit: AdminWorkMapAuditReport | null; closed: readonly AdminWorkMapClosedOrder[] };
@@ -116,6 +117,16 @@ export class AdminWorkMapController {
       ...(this.request?.view === 'sequence' ? { apparatus: this.request.apparatus } : {}) });
     this.detailTickets.add(ticket);
     return ticket;
+  }
+  /** Pages that may certify a Move action: the current, fully loaded and settled `move` window only. */
+  actionPages(): readonly AdminWorkMapPage[] | null {
+    if (this.request?.view !== 'move' || !this.current(this.generation) || !this.state.loaded || this.state.loading || this.state.error != null) return null;
+    return this.pages;
+  }
+  /** Epoch and revision of the loaded pages, for reconciling two Move windows. */
+  revision(): { epoch: string; revision: number | null } | null {
+    const first = this.pages[0];
+    return first && this.state.loaded && !this.state.loading ? { epoch: first.epoch, revision: first.revision } : null;
   }
   detailIsCurrent(ticket: AdminWorkMapDetailTicket): boolean {
     return !!ticket && this.detailTickets.has(ticket) && this.current(ticket.generation) &&

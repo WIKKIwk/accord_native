@@ -7,10 +7,14 @@ import { adminText, localizedGetter, productionText } from '../shared/localizati
 import { localeController } from '../shared/localization/runtime';
 import { AdminWorkMapDetail } from './AdminWorkMapDetail';
 import { AdminWorkMapMovePicker } from './AdminWorkMapMovePicker';
-import { adminWorkMapMoveIsUnassigned, adminWorkMapMoveName, adminWorkMapMoveRow, adminWorkMapMoveSame } from './adminWorkMapMoveModel';
+import { adminWorkMapMoveIsUnassigned, adminWorkMapMoveName, adminWorkMapMoveRow, adminWorkMapMoveSame, type AdminWorkMapMoveSelection } from './adminWorkMapMoveModel';
+import { adminWorkMapMoveOrders } from './adminWorkMapMoveCommands';
+import { adminWorkMapMoveCanMove, adminWorkMapMoveDragIds, adminWorkMapMoveUnassignedCandidate } from './adminWorkMapMoveRules';
+import { adminWorkMapMoveWriter } from './adminWorkMapMoveWriter';
+import { AdminWorkMapTransferReason } from './AdminWorkMapTransferReason';
 import { dartTrim } from './dartJsonString';
 import { adminWorkMapText } from './adminWorkMapText';
-import type { AdminWorkMapMoveProps } from './adminWorkMapMoveTypes';
+import type { AdminWorkMapMoveProps, AdminWorkMapMoveRow } from './adminWorkMapMoveTypes';
 import { adminWorkMapClosedRows } from './adminWorkMapClosedModel';
 import { adminWorkMapAuditPresentation } from './adminWorkMapAuditPresentation';
 import type { AdminWorkMapModule, AdminWorkMapRow } from './adminWorkMapController';
@@ -18,7 +22,12 @@ import { useAdminShell } from './AdminShellContext';
 import { useAdminWorkMap } from './useAdminWorkMap';
 const subscribeLocale = (listener: () => void) => localeController.addListener(listener);
 const localeNow = () => localeController.locale;
-export function useAdminWorkMapView() {
+type Notify = (message: string, tone: 'success' | 'error') => void;
+const noNotice: Notify = () => {};
+const rowId = (row: AdminWorkMapMoveRow) => row.id;
+
+/** `notify` shows the Admin top notice for Move results. */
+export function useAdminWorkMapView(notify: Notify = noNotice) {
   const shell = useAdminShell(), locale = useSyncExternalStore(subscribeLocale, localeNow, localeNow), sheet = useNativeSheet();
   const { state, controller, workspace, workspaceState } = useAdminWorkMap(shell.session, shell.isCurrent), [query, setQuery] = useState('');
   const [filterExpanded, setFilterExpanded] = useState(false);
@@ -70,6 +79,25 @@ export function useAdminWorkMapView() {
   const sequenceCurrent = useCallback(() => shell.isCurrent() && workspace.getSnapshot().module === 'sequence', [shell, workspace]);
   const { role, ref } = shell.session.profile;
   const filterProfileRef = role === 'admin' || role === 'brigader' ? String(ref ?? '') : '';
+  // @v2 _MoveModulePage: sales managers never move orders; every check reads the live authority at call time.
+  const moveAllowed = role !== 'sales_manager', allowAlternativeMove = !!pair.top && !!pair.bottom &&
+    !adminWorkMapMoveIsUnassigned(pair.top) && !adminWorkMapMoveIsUnassigned(pair.bottom);
+  const moveOrder = (row: AdminWorkMapMoveRow) => workspace.move.authority()?.orders.get(row.id.trim()) ?? null;
+  const askReason = ({ count, from, to }: { count: number; from: { name: string }; to: { name: string } }) => new Promise<string | null>(resolve => {
+    let answered = false; const answer = (value: string | null) => { if (!answered) { answered = true; resolve(value); } };
+    const text = { title: adminText('production.transfer.title', locale), reason: adminText('production.transfer.reason', locale),
+      message: adminText('production.transfer.message', locale, { count, from: from.name, to: to.name }), hint: adminText('production.transfer.hint', locale),
+      required: adminText('production.transfer.required', locale), move: adminText('production.transfer.move', locale), cancel: adminText('action.cancel', locale) };
+    sheet.open(<AdminWorkMapTransferReason text={text} onSubmit={reason => { answer(reason); sheet.close(); }} onCancel={() => { answer(null); sheet.close(); }} />,
+      { compact: true, fitContent: true, dismissible: true, onDismiss: () => answer(null) });
+  });
+  const moveRows = (rows: readonly AdminWorkMapMoveRow[], from: AdminWorkMapMoveSelection, to: AdminWorkMapMoveSelection) => {
+    if (!shell.isCurrent() || !moveAllowed) return;
+    void adminWorkMapMoveOrders({ begin: () => workspace.move.begin(), isCurrent: () => shell.isCurrent() && workspace.getSnapshot().module === 'move',
+      authority: () => workspace.move.authority(), allowed: moveAllowed, askReason, notify, text: (key, values) => adminText(key, locale, values),
+      writer: () => adminWorkMapMoveWriter(shell.session, shell.isCurrent), settled: ids => workspace.move.forget(ids),
+      refresh: () => workspace.move.reload(), now: () => Date.now() * 1000 }, rows.map(rowId), from, to);
+  };
   const move: AdminWorkMapMoveProps = { loading: workspaceState.catalogLoading, error: workspaceState.catalogError,
     empty: workspaceState.catalogLoaded && (!pair.top || !pair.bottom) ? adminText('production.move.no_equipment', locale) : '', retryLabel,
     onRetry: () => workspace.reload(), panes: !pair.top || !pair.bottom ? [] : (['top', 'bottom'] as const).map(id => {
@@ -78,7 +106,15 @@ export function useAdminWorkMapView() {
       return { id, name: adminWorkMapMoveName(apparatus), loading: pane.loading, loaded: pane.loaded, error: pane.error, hasMore: pane.hasMore,
         rows: pane.rows.map((row, index) => adminWorkMapMoveRow(row, index, productionText('worker.order.fallback', locale))),
         empty: adminWorkMapMoveIsUnassigned(apparatus) ? 'Tanlanmagan zakaz yo‘q' : `${apparatus.name} uchun zakaz yo‘q`, moreLabel: label.more, retryLabel,
-        onRefresh: () => controller.reload(), onMore: () => controller.next(), onPick: () => openMovePicker(id) };
+        // Both panes refresh together so a move keeps one certified revision.
+        onRefresh: () => workspace.move.reload(), onMore: () => controller.next(), onPick: () => openMovePicker(id),
+        zone: apparatus, selectedIds: pair.selected,
+        isItemDisabled: row => { const order = moveOrder(row); return !moveAllowed || (!allowAlternativeMove && !!order && adminWorkMapMoveUnassignedCandidate(order, apparatus)); },
+        canMoveTo: (row, target, source) => { const order = moveOrder(row); return moveAllowed && !!order && adminWorkMapMoveCanMove(order, target, source); },
+        dragItems: (row, _zone, rows) => { const ids = new Set(adminWorkMapMoveDragIds(row.id, rows.map(rowId), workspace.getSnapshot().move.selected));
+          return rows.filter(item => ids.has(item.id)); },
+        onToggleSelect: (rowIdValue: string) => { if (moveAllowed) workspace.move.toggle(rowIdValue); },
+        onMove: moveRows, batchLabel: (count: number) => `${count} ta buyurtma` };
     }) };
   return { shell, locale, state, controller, controls, error, loading, emptyText, move, closed: adminWorkMapClosedRows(state.closed ?? []), audit: adminWorkMapAuditPresentation(state.audit ?? null, error, loading, locale), refresh: () => workspace.reload(), next, sequenceCurrent, filterProfileRef, query, goBack, onProfile, search, open };
 }

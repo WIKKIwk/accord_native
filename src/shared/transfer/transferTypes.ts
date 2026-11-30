@@ -44,6 +44,10 @@ export type TransferDropZoneProps<T, Z> = {
   batchLabel(count: number): string;
   /** Each new value scrolls the list back to its first row. */
   scrollToTopKey?: number;
+  /** Pull to refresh, as in `TransferList`. */
+  onRefresh?(): Promise<unknown> | void;
+  /** Loads the next page near the end of the list. */
+  onEndReached?(): void;
   testID?: string;
 };
 

@@ -126,14 +126,14 @@ Tab yoki modul ichida:
 Ishlatiladigan joylar:
 
 - Qolipchi → **Mahsulotga ko‘chirish**: alohida route, `TransferPage` bilan. Tanlash, 100 ta limit, tasdiqlash va ko‘chirish qoidalari `QolipProductTransferState`da qoladi. [Qolip ulanishi](../src/qolip/QolipProductTransferContent.tsx)
-- Admin → Ish xaritasi → **Ko‘chirish**: Ish xaritasi sahifasidagi modul, `TransferPage`siz. Har bir panel faqat o‘qish uchun `TransferList`: refresh va keyingi sahifa bor, bosish va drag yo‘q. [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx)
+- Admin → Ish xaritasi → **Ko‘chirish**: Ish xaritasi sahifasidagi modul, `TransferPage`siz. Har bir panel `TransferDropZone`: buyurtmani tanlash, sudrab boshqa apparatga ko‘chirish, refresh va keyingi sahifa. Ruxsat, sabab so‘rash va server so‘rovlari `adminWorkMapMoveCommands`da qoladi. [Hook](../src/admin/useAdminWorkMapView.tsx) [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx)
 - Worker va Brigader → **Paddon ko‘chirish**: ikki Paddon `TransferDropZone` bilan. Tasdiqlash va ko‘chirish `useWorkerPaddonTransfer`da qoladi. [Panellar](../src/components/WorkerPaddonTransferPanes.tsx)
 
 [Props](../src/shared/transfer/transferTypes.ts)
 
 ### TransferList
 
-Ko‘chirish sahifalaridagi ro‘yxatning o‘zi: har bir qatorda raqam belgisi, `kod • nom` va ostida qo‘shimcha matn. Qatorlar V2 kabi guruhlangan: iOS’da inset-grouped, Android’da M3 segmentli. `items`, `itemId`, `row(item)` (`{ code, title, subtitle }`) va bo‘sh ro‘yxat matni `empty`ni bering. `onPressItem` berilmasa, qatorlar faqat o‘qish uchun bo‘ladi. `selectedIds` raqam belgisini tanlangan rangga bo‘yaydi, `isItemDisabled` qatorni xiralashtiradi va bosishni o‘chiradi. `onRefresh` pastga tortib yangilashni yoqadi, spinner qaytarilgan promise tugaguncha turadi. `onEndReached` ro‘yxat oxiriga yaqinlashganda keyingi sahifani so‘raydi: sahifa yo‘q bo‘lsa, xato bo‘lsa yoki yuklanayotgan bo‘lsa, uni bermang. Drag ushlagichi kabi maxsus qator kerak bo‘lsa, `renderItem`dan foydalaning. `TransferDropZone` ham shunday qiladi.
+Ko‘chirish sahifalaridagi ro‘yxatning o‘zi. `TransferDropZone` ham `onRefresh` va `onEndReached`ni shu ro‘yxatga uzatadi: har bir qatorda raqam belgisi, `kod • nom` va ostida qo‘shimcha matn. Qatorlar V2 kabi guruhlangan: iOS’da inset-grouped, Android’da M3 segmentli. `items`, `itemId`, `row(item)` (`{ code, title, subtitle }`) va bo‘sh ro‘yxat matni `empty`ni bering. `onPressItem` berilmasa, qatorlar faqat o‘qish uchun bo‘ladi. `selectedIds` raqam belgisini tanlangan rangga bo‘yaydi, `isItemDisabled` qatorni xiralashtiradi va bosishni o‘chiradi. `onRefresh` pastga tortib yangilashni yoqadi, spinner qaytarilgan promise tugaguncha turadi. `onEndReached` ro‘yxat oxiriga yaqinlashganda keyingi sahifani so‘raydi: sahifa yo‘q bo‘lsa, xato bo‘lsa yoki yuklanayotgan bo‘lsa, uni bermang. Drag ushlagichi kabi maxsus qator kerak bo‘lsa, `renderItem`dan foydalaning. `TransferDropZone` ham shunday qiladi.
 
 ```tsx
 import { TransferList } from '../shared/transfer';
@@ -142,7 +142,7 @@ import { TransferList } from '../shared/transfer';
   empty="Zakaz yo‘q" onRefresh={pane.reload} onEndReached={pane.hasMore && !pane.loading ? () => { void pane.next(); } : undefined} />
 ```
 
-Admin Ish xaritasi → Ko‘chirish panellari shu ro‘yxatdan foydalanadi. [iOS](../src/admin/AdminWorkMapMove.ios.tsx), [Android](../src/admin/AdminWorkMapMove.android.tsx), [Komponent](../src/shared/transfer/TransferList.tsx)
+Uchala ko‘chirish ekrani ham bu ro‘yxatni `TransferDropZone` orqali ishlatadi. [Komponent](../src/shared/transfer/TransferList.tsx)
 
 ### QuickScanner
 

@@ -35,9 +35,9 @@ import { useAdminWorkMapView } from './useAdminWorkMapView';
 const passthrough = () => true;
 
 function BoundWorkMap({ footer }: { footer?: ReactNode } = {}) {
-  const view = useAdminWorkMapView(), { shell, locale, state, controls } = view;
-  const { chromeBackground, colors } = useAdminShellTheme(), insets = useSafeAreaInsets();
   const notice = useAdminShellNotice();
+  const view = useAdminWorkMapView(notice.showTopNotice), { shell, locale, state, controls } = view;
+  const { chromeBackground, colors } = useAdminShellTheme(), insets = useSafeAreaInsets();
   const logSheet = useAdminClosedLogSheetOwner();
   const headerOffset = useSharedValue(0), headerHeight = useSharedValue(0), goBack = view.goBack;
   const focused = useIsFocused(), navigation = useNavigation();

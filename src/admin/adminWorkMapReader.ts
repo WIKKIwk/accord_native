@@ -16,7 +16,7 @@ import { dartTrim } from './dartJsonString';
 import { adminClosedOrderDetail } from './adminClosedOrderDetailApi';
 
 /** Capture one witness and one read scope for this screen; never recapture a stale operation. */
-function adminWorkMapGuard(session: Session, isWitnessCurrent: () => boolean) {
+export function adminWorkMapGuard(session: Session, isWitnessCurrent: () => boolean) {
   const scope = sessionReadScope(session);
   let retired = false;
   const readWitness = () => {

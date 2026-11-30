@@ -140,15 +140,17 @@ test('opening a detail requires the current shell, enabled destination and a lis
   const pending = { id: 'p', kind: 'pending' }; view.open(pending); assert.equal(opened[1].options.dismissible, true);
 });
 
-test('Move headers open the source picker and bind a ticket to each choice', () => {
+test('Move headers open the source picker and bind a ticket to each choice', async () => {
   const dart = load('admin/dartJsonString.ts'), model = load('admin/adminWorkMapMoveModel.ts', { './dartJsonString': dart });
   const a = { id: 'a', name: ' A ' }, b = { id: 'b', name: 'B' }, ticket = { side: 'top', generation: 8, selected: a,
     options: [model.adminWorkMapMoveUnassigned, a] }, opened = [], chosen = []; let current = true, closes = 0;
   const shell = { session: { profile: { role: 'admin', ref: 'ADMIN-A' } }, isCurrent: () => current, destination: () => '/ios-admin/work-map' };
   const window = { rows: [{ id: 'o', kind: 'order', code: ' 17 ', title: '', customer: ' Ana ' }], loading: false, loaded: true, error: null, hasMore: false };
+  const moveCalls = [], movable = { map: { id: 'o', roll_count: null, width_mm: null, print_val_size_mm: null, nodes: [] } };
   const move = { picker: side => side === 'top' ? ticket : null, choose: (issued, selection) => { chosen.push([issued, selection]); return true; },
-    topWindow: { reload() {}, next() {} }, bottomWindow: { reload() {}, next() {} } };
-  const workspace = { move, reload() {}, setQuery() {}, selectModule() {}, selectApparatus() {} };
+    topWindow: { reload() {}, next() {} }, bottomWindow: { reload() {}, next() {} },
+    authority: () => ({ orders: new Map([['o', movable]]) }), toggle: id => moveCalls.push(['toggle', id]), reload: async () => { moveCalls.push('reload'); } };
+  const workspace = { move, reload() {}, setQuery() {}, selectModule() {}, selectApparatus() {}, getSnapshot: () => ({ module: 'move', move: { selected: new Set(['p']) } }) };
   const mocks = { react: { useCallback: fn => fn, useState: value => [value, () => {}], useSyncExternalStore: (_s, g) => g() },
     'expo-router': { router: { canGoBack: () => false, replace() {}, push() {} } }, 'react-native': { Platform: { OS: 'ios' } },
     '../nativeSheet': { useNativeSheet: () => ({ open: (value, options) => opened.push({ value, options }), close: () => closes++ }) },
@@ -157,13 +159,21 @@ test('Move headers open the source picker and bind a ticket to each choice', () 
     '../shared/localization': { productionText: key => key, adminText: key => key, localizedGetter: key => key },
     './AdminWorkMapDetail': { AdminWorkMapDetail: 'Detail' }, './AdminWorkMapMovePicker': { AdminWorkMapMovePicker: 'Picker' },
     './adminWorkMapMoveModel': model, './dartJsonString': dart, './AdminShellContext': { useAdminShell: () => shell },
+    './adminWorkMapMoveRules': { adminWorkMapMoveCanMove: (saved, target, source) => saved === movable && target === b && source === a,
+      adminWorkMapMoveUnassignedCandidate: () => true, adminWorkMapMoveDragIds: (id, ids, selected) => [...selected, id] },
     './adminWorkMapText': { adminWorkMapText: () => ({ partial: 'partial', more: 'more' }) }, './adminWorkMapPresentation': {},
     './adminWorkMapClosedModel': { adminWorkMapClosedRows: () => [] }, './adminWorkMapAuditPresentation': { adminWorkMapAuditPresentation: () => ({}) },
     './useAdminWorkMap': { useAdminWorkMap: () => ({ state: {}, controller: {}, workspace,
       workspaceState: { module: 'move', catalog: [a, b], selected: null, catalogLoaded: true, catalogLoading: false,
-        move: { top: a, bottom: b, topWindow: window, bottomWindow: window } } }) } };
+        move: { top: a, bottom: b, topWindow: window, bottomWindow: window, selected: new Set(['p']) } } }) } };
   const view = load('admin/useAdminWorkMapView.tsx', mocks).useAdminWorkMapView();
   assert.deepEqual(view.move.panes[0].rows[0], { id: 'o', position: '1', code: '17', title: 'worker.order.fallback', supporting: 'Ana' });
+  const top = view.move.panes[0], orderRow = top.rows[0], other = { ...orderRow, id: 'p' };
+  assert.equal(top.zone, a); assert.deepEqual([...top.selectedIds], ['p']);
+  assert.equal(top.canMoveTo(orderRow, b, a), true); assert.equal(top.canMoveTo({ ...orderRow, id: 'unknown' }, b, a), false, 'no certified map, no move');
+  assert.equal(top.isItemDisabled(orderRow), false, 'two real apparatus allow alternative candidates');
+  assert.deepEqual(top.dragItems(orderRow, a, [other, orderRow]).map(row => row.id), ['p', 'o']); assert.equal(top.batchLabel(3), '3 ta buyurtma');
+  top.onToggleSelect('o'); await top.onRefresh(); assert.deepEqual(moveCalls, [['toggle', 'o'], 'reload'], 'refresh re-reads both panes');
   current = false; view.move.panes[0].onPick(); assert.equal(opened.length, 0); current = true;
   view.move.panes[0].onPick(); assert.equal(opened.length, 1); assert.deepEqual(opened[0].options, { compact: true, dismissible: true });
   assert.equal(opened[0].value.props.title, 'worker.queue.select_apparatus');

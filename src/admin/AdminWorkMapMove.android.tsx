@@ -4,7 +4,8 @@ import { useBaseTheme } from '../components/useBaseTheme';
 import { WorkerIconButton } from '../components/WorkerIconButton';
 import { WorkerQueueConnectionProgress } from '../components/WorkerQueueConnectionProgress';
 import { WorkerSheetButton } from '../components/WorkerSheetButton';
-import { TransferList, TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
+import { TransferDropZone, TransferMessage, TransferPickerHeader, TwoPaneTransfer } from '../shared/transfer';
+import { adminWorkMapMoveSame, type AdminWorkMapMoveSelection } from './adminWorkMapMoveModel';
 import type { AdminWorkMapMovePane, AdminWorkMapMoveProps, AdminWorkMapMoveRow } from './adminWorkMapMoveTypes';
 
 type ListContext = { active?: boolean; pagerGesture?: PanGesture };
@@ -12,12 +13,15 @@ const rowId = (row: AdminWorkMapMoveRow) => row.id;
 const rowContent = (row: AdminWorkMapMoveRow) => ({ code: row.code, title: row.title, subtitle: row.supporting });
 const header = (pane: AdminWorkMapMovePane) => <TransferPickerHeader testID={`admin-move-${pane.id}-picker`} title={pane.name} icon={{ ios: 'gearshape.2', android: 'precision_manufacturing' }} onPress={pane.onPick} />;
 
-/** Read-only shared transfer list: no order selection, detail, drag or transfer callback. */
+/** @v2 _MoveDropZone: select orders and drag them by the handle into the other pane. */
 function MovePane({ pane }: { pane: AdminWorkMapMovePane }) {
   const { colors } = useBaseTheme();
   return <View style={styles.fill}>
-    {!pane.loaded ? <View style={styles.fill} /> : <TransferList testID={`admin-move-${pane.id}-list`} items={pane.rows} itemId={rowId} row={rowContent}
-      empty={pane.empty} onRefresh={pane.onRefresh} onEndReached={pane.hasMore && pane.error == null && !pane.loading ? () => { void pane.onMore(); } : undefined} />}
+    {!pane.loaded ? <View style={styles.fill} /> : <TransferDropZone<AdminWorkMapMoveRow, AdminWorkMapMoveSelection> testID={`admin-move-${pane.id}-list`}
+      zone={pane.zone} items={pane.rows} itemId={rowId} sameZone={adminWorkMapMoveSame} row={rowContent} selectedIds={pane.selectedIds}
+      isItemDisabled={row => pane.isItemDisabled(row)} canMoveTo={pane.canMoveTo} dragItems={pane.dragItems}
+      onToggleSelect={id => pane.onToggleSelect(id)} onMove={pane.onMove} empty={pane.empty} batchLabel={pane.batchLabel}
+      onRefresh={pane.onRefresh} onEndReached={pane.hasMore && pane.error == null && !pane.loading ? () => { void pane.onMore(); } : undefined} />}
     {pane.error != null && <View style={styles.retry} testID={`admin-move-${pane.id}-retry`}>
       <Text style={[styles.message, { color: colors.onSurfaceVariant }]}>{pane.error}</Text>
       <WorkerIconButton icon="refresh" label={pane.retryLabel} onPress={() => { void pane.onRefresh(); }} />
