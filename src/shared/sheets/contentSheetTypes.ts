@@ -12,4 +12,6 @@ export type ContentSheetProps = {
   /** Use a measured detent for compact, fitted content on iOS. */
   measureContent?: boolean;
   heightFraction?: number;
+  /** Starts the native dismissal animation; `onClose` runs once, after it finishes. */
+  dismissRequested?: boolean;
 };

@@ -25,7 +25,7 @@ function hooks() {
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const guard = load('shared/profileSessionGuard.ts');
 function setup() {
-  const h = hooks(), pending = [], stack = [], unmount = new Map(), popped = [];
+  const h = hooks(), pending = [], stack = [], unmount = new Map(), popped = [], nativeSheets = new Map();
   const native = load('nativeSheet.tsx', { react: h.react, 'expo-router': { router: { push: route => pending.push(route.params.id) } },
     './components/WorkerSecurity': { SecurityContext: {} } });
   const sheet = h.render('screen', native.useNativeSheet);
@@ -42,33 +42,37 @@ function setup() {
       routes: [{ name: 'index', key: 'root-screen' }, ...stack.map(sheetId => ({ name: 'sheet/[id]', key: routeKey(sheetId), params: { id: sheetId } }))] }),
       dispatch: action => { assert.equal(action.target, 'root'); remove(stack.findIndex(sheetId => routeKey(sheetId) === action.source)); } };
     const Route = load('app/sheet/[id].tsx', { 'expo-router': { useLocalSearchParams: () => ({ id }), useRoute: () => ({ key: routeKey(id) }), useNavigation: () => navigation },
-      react: { useCallback: callback => callback, useEffect: effect => unmount.set(id, effect()), useSyncExternalStore: (_subscribe, snapshot) => snapshot() },
+      react: { useCallback: callback => callback, useRef: value => ({ current: value }), useEffect: effect => unmount.set(id, effect()), useSyncExternalStore: (_subscribe, snapshot) => snapshot() },
       '../../components/WorkerSecurity': { SecurityContext: { Provider: 'Security' } }, '../../shared/sheets/ContentSheet': { ContentSheet: 'NativeSheet' },
       '../../nativeSheet': native, '../../admin/adminClosedSheetTarget': load('admin/adminClosedSheetTarget.ts') }).default;
-    assert.equal(Route().props.children.type, 'NativeSheet');
+    const tree = Route(); assert.equal(tree.props.children.type, 'NativeSheet');
+    nativeSheets.set(id, tree.props.children.props);
     return id;
   }
   const selection = label => ({ detail: { order_id: label }, log: { event_id: label }, isCurrent: () => true });
   const open = label => owner.open({ selection: selection(label), history: {}, window: {}, catalog: [] });
-  return { native, pending, stack, popped, owner, selection, open, mountNext, other: () => h.render('other', native.useNativeSheet) };
+  // The route waits for the native sheet to finish hiding; this plays that callback.
+  const hidden = id => nativeSheets.get(id)?.onClose();
+  return { native, pending, stack, popped, owner, selection, open, mountNext, hidden, other: () => h.render('other', native.useNativeSheet) };
 }
 test('screen-scoped Closed sheet rejects queued double taps across rows and pops the intended route', async () => {
   const f = setup(); f.open('A'); f.open('A'); f.open('B'); assert.equal(f.pending.length, 1);
   const a = f.mountNext(), entry = f.native.getNativeSheet(a); assert.equal(entry.content.props.selection.detail.order_id, 'A');
   assert.equal(entry.options.dismissible, true); f.open('B'); assert.equal(f.pending.length, 0);
-  entry.content.props.close(); assert.deepEqual(f.popped, [{ intended: a, actual: a }]); await tick();
+  entry.content.props.close(); assert.deepEqual(f.popped, [], 'the route stays while the sheet animates closed');
+  f.hidden(a); assert.deepEqual(f.popped, [{ intended: a, actual: a }]); await tick();
   assert.equal(f.native.getNativeSheet(a), null); assert.deepEqual(f.stack, []);
   f.open('B'); assert.equal(f.pending.length, 1); const b = f.mountNext();
   assert.equal(f.native.getNativeSheet(b).content.props.selection.detail.order_id, 'B');
-  f.native.closeNativeSheet(b); assert.deepEqual(f.popped, [{ intended: a, actual: a }, { intended: b, actual: b }]); await tick();
+  f.native.closeNativeSheet(b); f.hidden(b); assert.deepEqual(f.popped, [{ intended: a, actual: a }, { intended: b, actual: b }]); await tick();
   assert.equal(f.native.getNativeSheet(b), null); assert.deepEqual(f.stack, []);
 });
 test('dismissing A then retiring its old row cannot dismiss newer B', async () => {
   const f = setup(); f.open('A'); const a = f.mountNext(), oldClose = f.native.getNativeSheet(a).content.props.close;
-  f.native.closeNativeSheet(a); await tick(); f.open('B'); const b = f.mountNext();
+  f.native.closeNativeSheet(a); f.hidden(a); await tick(); f.open('B'); const b = f.mountNext();
   oldClose(); assert.deepEqual(f.stack, [b]); assert.equal(f.native.getNativeSheet(b).closing, false);
   assert.deepEqual(f.popped, [{ intended: a, actual: a }]);
-  f.native.closeNativeSheet(b); await tick(); assert.deepEqual(f.popped, [{ intended: a, actual: a }, { intended: b, actual: b }]);
+  f.native.closeNativeSheet(b); f.hidden(b); await tick(); assert.deepEqual(f.popped, [{ intended: a, actual: a }, { intended: b, actual: b }]);
 });
 test('invalid selections cannot open, and a rejected native open does not reserve the coordinator', () => {
   const f = setup(), invalid = f.selection('A'); invalid.isCurrent = () => false;
@@ -83,7 +87,7 @@ test('invalid selections cannot open, and a rejected native open does not reserv
 test('a lower history sheet retires its own route while a newer sheet remains active', async () => {
   const f = setup(); f.open('A'); const a = f.mountNext(), oldClose = f.native.getNativeSheet(a).content.props.close;
   f.other().open('unrelated'); const unrelated = f.mountNext(); assert.deepEqual(f.stack, [a, unrelated]);
-  oldClose();
+  oldClose(); f.hidden(a);
   assert.deepEqual(f.popped, [{ intended: a, actual: a }]); assert.deepEqual(f.stack, [unrelated]);
   await tick(); assert.equal(f.native.getNativeSheet(a), null); assert.equal(f.native.getNativeSheet(unrelated).closing, false);
 });
@@ -97,6 +101,14 @@ test('a reentrant selection witness cannot reserve a competing row sheet', () =>
 test('a finish notification cannot reserve a successor until the dismissed token clears', async () => {
   const f = setup(); f.open('A'); const a = f.mountNext(); let attempted = false;
   f.native.subscribeNativeSheet(a, () => { if (!f.native.getNativeSheet(a)) { attempted = true; f.open('B'); } });
-  f.native.closeNativeSheet(a); await tick(); assert.equal(attempted, true); assert.equal(f.pending.length, 0);
-  f.open('B'); assert.equal(f.pending.length, 1); const b = f.mountNext(); f.native.closeNativeSheet(b); await tick();
+  f.native.closeNativeSheet(a); f.hidden(a); await tick(); assert.equal(attempted, true); assert.equal(f.pending.length, 0);
+  f.open('B'); assert.equal(f.pending.length, 1); const b = f.mountNext(); f.native.closeNativeSheet(b); f.hidden(b); await tick();
+});
+
+test('a user swipe closes and removes the route once; a silent native sheet is removed by the fallback', async () => {
+  const f = setup(); f.open('A'); const a = f.mountNext();
+  f.hidden(a); assert.deepEqual(f.popped, [{ intended: a, actual: a }]); f.hidden(a); assert.equal(f.popped.length, 1);
+  await tick(); assert.equal(f.native.getNativeSheet(a), null);
+  f.open('B'); const b = f.mountNext(); f.native.closeNativeSheet(b); assert.equal(f.popped.length, 1);
+  await new Promise(resolve => setTimeout(resolve, 1100)); assert.deepEqual(f.popped.at(-1), { intended: b, actual: b });
 });

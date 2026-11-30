@@ -1,6 +1,6 @@
 import { BottomSheet, Group, Host, RNHostView } from '@expo/ui/swift-ui';
 import { interactiveDismissDisabled, presentationBackground, presentationDetents, presentationDragIndicator, presentationSizing, type PresentationDetent } from '@expo/ui/swift-ui/modifiers';
-import { useCallback, useRef, useState, type Context, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type Context, type ReactNode } from 'react';
 import { PlatformColor, ScrollView, useWindowDimensions, View, VirtualizedList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBaseTheme } from '../../components/useBaseTheme';
@@ -10,7 +10,7 @@ import type { ContentSheetProps } from './contentSheetTypes';
 const scrollContext = (ScrollView as unknown as { Context?: Context<unknown> }).Context;
 const listContext = (VirtualizedList as unknown as { contextType?: Context<unknown> }).contextType;
 
-export function ContentSheet({ children, onClose, onDismissStart, dismissible = false, preventDismiss = false, compact = false, fitContent = false, measureContent = false, heightFraction }: ContentSheetProps) {
+export function ContentSheet({ children, onClose, onDismissStart, dismissible = false, preventDismiss = false, compact = false, fitContent = false, measureContent = false, heightFraction, dismissRequested = false }: ContentSheetProps) {
   const fraction = heightFraction ?? (compact ? 0.5 : 0.9);
   const fixedDetent: PresentationDetent = fraction === 1 ? 'large' : { fraction };
   const [presented, setPresented] = useState(true);
@@ -24,6 +24,7 @@ export function ContentSheet({ children, onClose, onDismissStart, dismissible = 
     onDismissStart?.();
     setPresented(false);
   }, [onDismissStart]);
+  useEffect(() => { if (dismissRequested) close(); }, [dismissRequested, close]);
   const { height, width } = useWindowDimensions(), insets = useSafeAreaInsets();
   const maxHeight = Math.round((height - insets.top - insets.bottom) * (heightFraction ?? (compact ? 0.65 : 0.86)));
   const measured = compact && fitContent && measureContent;

@@ -121,6 +121,7 @@ const byId = (tree, id) => nodes(tree, item => item.props.modifiers?.some(modifi
 
 test('Android compact sheet fits its content and limits tall menus to the available screen', () => {
   const { ContentSheet } = load('shared/sheets/ContentSheet.android.tsx', {
+    react: { useRef: value => ({ current: value }), useCallback: fn => fn, useEffect: () => {}, useImperativeHandle: () => {} }, 
     '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: 'ModalBottomSheet', RNHostView: 'RNHostView' },
     'react-native': { ScrollView: 'ScrollView', View: 'View', useWindowDimensions: () => ({ width: 400, height: 800 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 16 }) },
@@ -330,7 +331,7 @@ test('order actions use system glass controls on iOS 26 and native bordered cont
 test('iOS full-height sheets use the native large detent in compact and tall viewports', () => {
   for (const height of [568, 844]) {
     const { ContentSheet } = load('shared/sheets/ContentSheet.ios.tsx', {
-      ...mocks, react: { useCallback: fn => fn, useState: value => [value, () => {}], useRef: value => ({ current: value }) },
+      ...mocks, react: { useCallback: fn => fn, useState: value => [value, () => {}], useRef: value => ({ current: value }), useEffect: () => {} },
       'react-native': { PlatformColor: name => name, View: 'View', ScrollView: 'ScrollView', VirtualizedList: {}, useWindowDimensions: () => ({ width: 390, height }) },
       'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 59, bottom: 34 }) },
       '../../components/useBaseTheme': { useBaseTheme: () => ({ mode: 'dark', colors: {}, direction: 'leftToRight' }) },
@@ -346,7 +347,7 @@ test('iOS full-height sheets use the native large detent in compact and tall vie
 
 test('iOS action sheet fits measured content with bounded scrolling and no half/full-screen snap points', () => {
   const { ContentSheet } = load('shared/sheets/ContentSheet.ios.tsx', {
-    ...mocks, react: { useCallback: fn => fn, useState: value => [value, () => {}], useRef: value => ({ current: value }) },
+    ...mocks, react: { useCallback: fn => fn, useState: value => [value, () => {}], useRef: value => ({ current: value }), useEffect: () => {} },
     'react-native': { PlatformColor: name => name, View: 'View', ScrollView: 'ScrollView', VirtualizedList: {},
       useWindowDimensions: () => ({ width: 390, height: 844 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 59, bottom: 34 }) },

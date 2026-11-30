@@ -96,7 +96,7 @@ test('assignment sheet opens with cached choices, retries errors and ignores lat
 
 test('fit-content sheet stays capped and existing compact sheets keep their fixed height', () => {
   const sheet = Object.assign(function Sheet() {}, {});
-  const mocks = { 'react/jsx-runtime': jsx, '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: sheet, RNHostView: 'RNHostView' },
+  const mocks = { 'react/jsx-runtime': jsx, react: { useRef: value => ({ current: value }), useCallback: fn => fn, useEffect: () => {}, useImperativeHandle: () => {} }, '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: sheet, RNHostView: 'RNHostView' },
     'react-native': { View: 'View', ScrollView: 'ScrollView', useWindowDimensions: () => ({ width: 400, height: 800 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 20 }) },
     '../../components/useBaseTheme': { useBaseTheme: () => ({ colors: {} }) }, './contentSheetContext': { ContentSheetCloseContext: { Provider: 'Provider' } } };

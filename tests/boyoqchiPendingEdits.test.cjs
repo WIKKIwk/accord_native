@@ -99,6 +99,7 @@ test('an open named dialog blocks its fields, submit and dismiss handlers while 
 
 test('Android shared sheet disables drag and outside dismissal but its native Back option remains open', () => {
   const { ContentSheet } = compile('shared/sheets/ContentSheet.android.tsx', {
+    react: { useRef: value => ({ current: value }), useCallback: fn => fn, useEffect: () => {}, useImperativeHandle: () => {} }, 
     '@expo/ui/jetpack-compose': { Host: 'Host', ModalBottomSheet: 'ModalBottomSheet', RNHostView: 'RNHostView' },
     'react-native': { ScrollView: 'ScrollView', View: 'View', useWindowDimensions: () => ({ width: 300, height: 600 }) },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
@@ -130,7 +131,7 @@ test('role sheet changes its native dismissible option while a save is pending',
 
 test('iOS shared sheet disables pan-down when the role marks the save busy', () => {
   const { ContentSheet } = compile('shared/sheets/ContentSheet.ios.tsx', {
-    react: { useCallback: fn => fn, useRef: value => ({ current: value }), useState: value => [value, () => {}] },
+    react: { useCallback: fn => fn, useRef: value => ({ current: value }), useState: value => [value, () => {}], useEffect: () => {} },
     '@expo/ui/swift-ui': { BottomSheet: 'BottomSheet', Host: 'Host', Group: 'Group', RNHostView: 'RNHostView' },
     '@expo/ui/swift-ui/modifiers': new Proxy({}, { get: (_target, name) => (...args) => ({ name, args }) }),
     'react-native': { ScrollView: 'ScrollView', View: 'View', VirtualizedList: 'VirtualizedList', PlatformColor: value => value,
